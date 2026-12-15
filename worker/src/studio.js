@@ -18,7 +18,8 @@ export async function loadStudio(g, sid, origin = '') {
   }
   const studio = {
     spreadsheetId: sid,
-    spreadsheetUrl: `https://docs.google.com/spreadsheets/d/${sid}/edit`,
+    spreadsheetUrl: g && g.isD1 ? '' : `https://docs.google.com/spreadsheets/d/${sid}/edit`,
+    storageMode: g && g.isD1 ? 'd1' : 'sheets',
     clientLink: `${origin}/Pagina_Cliente.html?s=${sid}`,
     setupConcluido: String(cfgMap['SETUP_CONCLUIDO'] || 'NAO').toUpperCase() === 'SIM',
     nome: cfgMap['STUDIO_NOME'] || 'Meu Studio de Unhas',

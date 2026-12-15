@@ -1355,8 +1355,16 @@
             </details>
           </div>
 
-          <!-- 5.2 Gerenciar Planilha Google Manualmente -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
+          <!-- 5.2 Armazenamento na Nuvem / Planilha -->
+          <div id="cloudStorageCard" class="hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:16px; padding:14px;">
+            <div style="font-weight:800; font-size:0.9rem; color:#166534; margin-bottom:4px;">
+              ☁️ Banco de Dados na Nuvem Ativo
+            </div>
+            <p style="font-size:0.8rem; color:#15803d; margin:0; line-height:1.45;">
+              Todos os seus serviços, clientes, horários e agendamentos são salvos automaticamente na nuvem com backup seguro — sem precisar de planilhas.
+            </p>
+          </div>
+          <div id="sheetManageCard" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
             <div style="font-weight:800; font-size:0.9rem; color:#1e293b; margin-bottom:4px;">
               📊 Planilha Google Conectada (Banco de Dados)
             </div>
@@ -1375,11 +1383,11 @@
           <!-- 5.3 Conta & PIN Manual -->
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
             <div style="font-weight:800; font-size:0.9rem; color:#1e293b; margin-bottom:10px;">
-              🔐 E-mail Titular & PIN Manual
+              🔐 E-mail Titular & PIN
             </div>
             <div class="field">
-              <label>E-mail da Conta Google Conectada</label>
-              <input type="text" id="cfgLoginId" class="inp" placeholder="Seu e-mail Google" readonly style="background:#f1f5f9;">
+              <label>E-mail da Conta</label>
+              <input type="text" id="cfgLoginId" class="inp" placeholder="Seu e-mail" readonly style="background:#f1f5f9;">
             </div>
             <div class="field">
               <label>Trocar PIN (Opcional)</label>
@@ -2366,7 +2374,7 @@
       const btn = document.getElementById('btnUnlock');
       const oldHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando na Planilha...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Entrando...';
       try {
         const res = await rpc('authenticateAdmin', { loginId, pin });
         adminToken = res.token;
@@ -2548,6 +2556,11 @@
     function renderDashboard(data) {
       document.body.setAttribute('data-theme', data.studio.temaCor || 'pink-gold');
       document.getElementById('hdrStudioName').textContent = data.studio.nome || 'Meu Studio';
+      const isCloudD1 = data.studio.storageMode === 'd1' || !data.studio.spreadsheetUrl;
+      const shCard = document.getElementById('sheetManageCard');
+      const clCard = document.getElementById('cloudStorageCard');
+      if (shCard) shCard.classList.toggle('hidden', isCloudD1);
+      if (clCard) clCard.classList.toggle('hidden', !isCloudD1);
       if (data.studio.spreadsheetUrl) {
         document.getElementById('hdrSheetLink').href = data.studio.spreadsheetUrl;
         const shInp = document.getElementById('mySheetUrlInput');
@@ -2729,7 +2742,7 @@
         clearCatCrud();
         renderDashboard(res);
         document.getElementById('srvCat').value = nome;
-        showToast('Categoria salva na Planilha Google!');
+        showToast('Categoria salva com sucesso!');
       } catch (e) {
         showToast(e.message);
       } finally {
@@ -2983,7 +2996,7 @@
       }
 
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gravando na Planilha...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
       try {
         const res = await rpc('adminCreateManualBookingOrBlock', payload);
         dashState = res;
@@ -3000,7 +3013,7 @@
 
     async function bookingAction(id, action) {
       try {
-        showToast('Atualizando na Planilha Google...');
+        showToast('Atualizando...');
         const res = await rpc('adminUpdateBookingStatus', id, action);
         dashState = res;
         renderDashboard(res);
@@ -3208,7 +3221,7 @@
       const btn = document.getElementById('btnSaveSrv');
       const oldHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gravando na Planilha...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
       try {
         const res = await rpc('adminSaveService', obj);
         dashState = res;
@@ -3227,11 +3240,11 @@
 
     async function delSrv(id) {
       try {
-        showToast('Removendo da Planilha...');
+        showToast('Removendo...');
         const res = await rpc('adminDeleteService', id);
         dashState = res;
         renderDashboard(res);
-        showToast('Removido da Planilha!');
+        showToast('Removido com sucesso!');
       } catch (e) { showToast(e.message); }
     }
 
@@ -3270,7 +3283,7 @@
       const btn = document.getElementById('btnSaveCfg');
       const oldHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gravando na Planilha Google...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando configurações...';
       try {
         if (novoPin) {
           const pinRes = await rpc('adminSetPin', { novoPin });
@@ -3289,7 +3302,7 @@
         }
         dashState = res;
         renderDashboard(res);
-        showToast('Configurações gravadas na Planilha Google!');
+        showToast('Configurações salvas com sucesso!');
       } catch (e) {
         if (horariosSemanaToSave) weekEditorDirty = true;
         showToast(e.message);
@@ -3397,7 +3410,7 @@
       document.body.setAttribute('data-theme', themeName);
       const sel = document.getElementById('cfgTema');
       if (sel) sel.value = themeName;
-      showToast('🎨 Tema aplicado! Clique em Salvar Tudo para gravar na planilha.');
+      showToast('🎨 Tema aplicado! Clique em Salvar Configurações para gravar.');
     }
 
     function testMyPixModal() {
