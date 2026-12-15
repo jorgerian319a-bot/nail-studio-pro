@@ -1,6 +1,5 @@
 package com.example.nailstudiopro
 
-import android.accounts.AccountManager
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ClipData
@@ -11,9 +10,11 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.Message
+import android.provider.MediaStore
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -21,226 +22,322 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import androidx.lifecycle.lifecycleScope
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import java.io.File
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
+/**
+ * Nail Studio Pro — casca Android (WebView) unificada para o backend Cloudflare Worker.
+ *
+ * Recursos nativos:
+ * - Login Google em 1 toque via Credential Manager (devolve ID Token ao frontend -> RPC authGoogleNative).
+ * - Fluxo OAuth externo restrito a /api/oauth/start para Google Agenda + retorno nailstudiopro://auth.
+ * - Upload de fotos com seletor combinado (Câmera via FileProvider + Galeria múltipla).
+ * - Share sheet nativo (Intent.ACTION_SEND), área de transferência thread-safe e tela offline amigável.
+ */
 class MainActivity : ComponentActivity() {
 
     companion object {
-        // TROQUE pela URL real do Worker após o deploy (veja worker/README.md)
-        const val BASE_URL = "https://nail-studio-pro.SEU-SUBDOMINIO.workers.dev"
-
-        /**
-         * true só para https no mesmo host do Worker. Comparar texto com startsWith(BASE_URL)
-         * aceitaria "https://<host-do-worker>.outro-site.com".
-         */
-        fun isWorkerUrl(uri: Uri): Boolean {
-            val base = Uri.parse(BASE_URL)
-            return uri.scheme.equals("https", ignoreCase = true) &&
-                uri.host != null &&
-                uri.host.equals(base.host, ignoreCase = true) &&
-                (uri.port == -1 || uri.port == 443)
-        }
+        val BASE_URL: String = UrlPolicy.normalizeBaseUrl(BuildConfig.WORKER_BASE_URL)
+        private val DEFAULT_WEB_CLIENT_ID: String = BuildConfig.GOOGLE_WEB_CLIENT_ID.trim()
+        private const val CAMERA_CACHE_MAX_AGE_MS = 60L * 60L * 1000L
     }
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraUri: Uri? = null
+    private var pendingCameraFile: File? = null
+    private var lastTargetUrl: String = UrlPolicy.buildManicureUrl(BASE_URL)
 
-    // Seletor Nativo de Contas Google Reais cadastradas no aparelho Android (AccountManager)
-    private val accountPickerLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val email = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-            val accType = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_TYPE)
-            if (!email.isNullOrBlank() && (accType == null || accType == "com.google")) {
-                val safeEmail = email.trim().lowercase().replace("'", "").replace("\\", "")
-                webView.post {
-                    webView.evaluateJavascript(
-                        "if (typeof window.onAndroidDeviceGoogleAccountSelected === 'function') { window.onAndroidDeviceGoogleAccountSelected('$safeEmail'); }",
-                        null
-                    )
-                }
-            }
-        }
-    }
+    private val credentialManager by lazy { CredentialManager.create(this) }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         val callback = filePathCallback
+        val cameraUri = pendingCameraUri
+        val cameraFile = pendingCameraFile
         filePathCallback = null
-        if (callback == null) return@registerForActivityResult
+        pendingCameraUri = null
+        pendingCameraFile = null
+
+        if (callback == null) {
+            cleanupTempFile(cameraFile)
+            return@registerForActivityResult
+        }
 
         if (result.resultCode == Activity.RESULT_OK) {
             val data = result.data
             val results: Array<Uri>? = when {
                 data?.clipData != null -> {
-                    val count = data.clipData!!.itemCount
-                    Array(count) { i -> data.clipData!!.getItemAt(i).uri }
+                    cleanupTempFile(cameraFile)
+                    val clip = data.clipData!!
+                    Array(clip.itemCount) { i -> clip.getItemAt(i).uri }
                 }
-                data?.data != null -> arrayOf(data.data!!)
-                else -> null
+                data?.data != null -> {
+                    cleanupTempFile(cameraFile)
+                    arrayOf(data.data!!)
+                }
+                cameraUri != null && cameraFile != null && cameraFile.exists() && cameraFile.length() > 0L -> {
+                    arrayOf(cameraUri)
+                }
+                else -> {
+                    cleanupTempFile(cameraFile)
+                    null
+                }
             }
             callback.onReceiveValue(results)
         } else {
+            cleanupTempFile(cameraFile)
             callback.onReceiveValue(null)
         }
     }
 
+    private fun cleanupTempFile(file: File?) {
+        try {
+            if (file != null && file.exists()) {
+                file.delete()
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun createCameraPhotoTarget(): Pair<File, Uri>? {
+        return try {
+            val dir = File(cacheDir, "camera").apply { mkdirs() }
+            val cutoff = System.currentTimeMillis() - CAMERA_CACHE_MAX_AGE_MS
+            dir.listFiles()?.forEach { old ->
+                if (old.isFile && old.lastModified() < cutoff) {
+                    old.delete()
+                }
+            }
+            val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+            file to uri
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Chama uma função global da página com argumento de texto escapado via JSON. */
+    private fun sendJs(function: String, value: String) {
+        val arg = JSONObject.quote(value)
+        webView.post {
+            webView.evaluateJavascript(
+                "if (typeof window.$function === 'function') { window.$function($arg); }",
+                null
+            )
+        }
+    }
+
+    // --------------------------------------------------- LOGIN GOOGLE NATIVO
+    private fun startGoogleSignIn(requestedClientId: String?) {
+        val webClientId = UrlPolicy.resolveWebClientId(requestedClientId, DEFAULT_WEB_CLIENT_ID)
+        if (webClientId == null) {
+            sendJs(
+                "onNativeGoogleError",
+                "GOOGLE_WEB_CLIENT_ID não configurado no APK. Defina -PGOOGLE_WEB_CLIENT_ID no build."
+            )
+            return
+        }
+
+        val option = GetSignInWithGoogleOption.Builder(webClientId).build()
+        val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+
+        lifecycleScope.launch {
+            try {
+                val result = credentialManager.getCredential(this@MainActivity, request)
+                val credential = result.credential
+                if (credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val google = GoogleIdTokenCredential.createFrom(credential.data)
+                    sendJs("onNativeGoogleIdToken", google.idToken)
+                } else {
+                    sendJs("onNativeGoogleError", "O Android devolveu um tipo de login inesperado.")
+                }
+            } catch (_: GetCredentialCancellationException) {
+                sendJs("onNativeGoogleError", "CANCELADO")
+            } catch (_: NoCredentialException) {
+                sendJs(
+                    "onNativeGoogleError",
+                    "Nenhuma conta Google encontrada neste celular. Adicione em Configurações > Contas e tente novamente."
+                )
+            } catch (_: GoogleIdTokenParsingException) {
+                sendJs("onNativeGoogleError", "Resposta do Google inválida. Tente novamente.")
+            } catch (e: GetCredentialException) {
+                sendJs(
+                    "onNativeGoogleError",
+                    "Falha no login Google (${e.type}). Verifique o cliente OAuth Android (SHA-1) no Google Cloud."
+                )
+            }
+        }
+    }
+
+    private fun signOutGoogle() {
+        lifecycleScope.launch {
+            try {
+                credentialManager.clearCredentialState(ClearCredentialStateRequest())
+            } catch (_: Exception) {}
+        }
+    }
+
+    // --------------------------------------------------- PONTE JAVASCRIPT
     inner class AndroidNativeBridge(private val context: Context) {
+
         @JavascriptInterface
         fun copyToClipboard(text: String) {
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("NailStudioPro", text)
-            clipboard.setPrimaryClip(clip)
+            runOnUiThread {
+                try {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    val clip = ClipData.newPlainText("NailStudioPro", text)
+                    clipboard.setPrimaryClip(clip)
+                } catch (_: Exception) {}
+            }
         }
 
         @JavascriptInterface
         fun openExternalUrl(url: String) {
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                context.startActivity(intent)
-            } catch (_: Exception) {}
+            runOnUiThread { openExternally(url) }
         }
 
-        /**
-         * Abre o seletor oficial do Sistema Android mostrando apenas as Contas Google reais ("com.google")
-         * cadastradas neste celular.
-         */
         @JavascriptInterface
-        fun pickDeviceGoogleAccount() {
+        fun shareText(title: String, text: String) {
             runOnUiThread {
                 try {
-                    @Suppress("DEPRECATION")
-                    val intent = AccountManager.newChooseAccountIntent(
-                        null,
-                        null,
-                        arrayOf("com.google"),
-                        null,
-                        null,
-                        null,
-                        null
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        if (title.isNotBlank()) {
+                            putExtra(Intent.EXTRA_SUBJECT, title)
+                        }
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    val chooser = Intent.createChooser(
+                        sendIntent,
+                        title.ifBlank { "Compartilhar" }
                     )
-                    accountPickerLauncher.launch(intent)
-                } catch (_: Exception) {
-                    // Sem seletor de contas no aparelho: a usuária digita o e-mail na página.
-                }
+                    startActivity(chooser)
+                } catch (_: Exception) {}
             }
         }
 
+        @JavascriptInterface
+        fun hasNativeGoogleSignIn(): Boolean =
+            UrlPolicy.resolveWebClientId(null, DEFAULT_WEB_CLIENT_ID) != null
+
+        @JavascriptInterface
+        fun signInWithGoogle() {
+            runOnUiThread { startGoogleSignIn(null) }
+        }
+
+        @JavascriptInterface
+        fun signInWithGoogle(webClientId: String?) {
+            runOnUiThread { startGoogleSignIn(webClientId) }
+        }
+
+        @JavascriptInterface
+        fun signOut() {
+            runOnUiThread { signOutGoogle() }
+        }
+
         /**
-         * Abre no navegador do sistema (o Google bloqueia login dentro de WebView).
-         * Só aceita o início do fluxo OAuth do próprio Worker.
+         * Abre o início do OAuth no navegador do sistema (para Google Agenda / OAuth web).
+         * Estritamente restrito a HTTPS no host do Worker e path /api/oauth/start.
          */
         @JavascriptInterface
         fun openInSystemBrowser(url: String) {
-            val uri = Uri.parse(url)
-            if (!isWorkerUrl(uri) || uri.path != "/api/oauth/start") return
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            if (!UrlPolicy.isWorkerOAuthStartUrl(url, BASE_URL)) return
+            runOnUiThread { openExternally(url) }
+        }
+
+        /** Recarrega a última URL do Worker a partir da tela offline amigável. */
+        @JavascriptInterface
+        fun retryLastUrl() {
+            runOnUiThread {
+                val target = if (UrlPolicy.isWorkerUrl(lastTargetUrl, BASE_URL)) {
+                    lastTargetUrl
+                } else {
+                    UrlPolicy.buildManicureUrl(BASE_URL)
                 }
-                context.startActivity(intent)
-            } catch (_: Exception) {}
+                webView.loadUrl(target)
+            }
+        }
+
+        @JavascriptInterface
+        fun appVersion(): String = BuildConfig.VERSION_NAME
+    }
+
+    private fun openExternally(url: String): Boolean {
+        if (!UrlPolicy.isAllowedExternalUrl(url)) return false
+        return try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
-    private fun hideSystemBars() {
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
-    }
-
     /**
-     * Trata o retorno do OAuth: nailstudiopro://auth?<query> vira
-     * BASE_URL/App_Manicure.html?r=<agora>#<query> (a página lê o resultado só do fragmento).
+     * Trata o retorno do OAuth via deep link: nailstudiopro://auth?<query>
+     * carrega BASE_URL/App_Manicure.html?r=<ts>#<query>.
      */
     private fun handleAuthIntent(intent: Intent?) {
         val data = intent?.data ?: return
         if (data.scheme == "nailstudiopro" && data.host == "auth") {
-            val q = data.encodedQuery ?: ""
-            // ?r= força recarga (só o fragmento mudaria a navegação sem recarregar a página)
-            webView.loadUrl("$BASE_URL/App_Manicure.html?r=${System.currentTimeMillis()}#$q")
+            val target = UrlPolicy.buildAuthReturnUrl(BASE_URL, data.encodedQuery, System.currentTimeMillis())
+            lastTargetUrl = target
+            webView.loadUrl(target)
         }
     }
 
     /**
-     * Intercepta URLs para abrir WhatsApp nativo, Instagram, Google Maps, Planilha Google ou rotas internas
+     * Rotas do próprio Worker (e offline.html) ficam no WebView; qualquer domínio terceiro
+     * abre fora do app, impedindo acesso de terceiros à ponte AndroidNative.
      */
-    private fun handleUrl(url: String): Boolean {
-        try {
-            val uri = Uri.parse(url)
-            val scheme = uri.scheme?.lowercase() ?: ""
-            val host = uri.host?.lowercase() ?: ""
-
-            // 1. WhatsApp: wa.me, api.whatsapp.com ou whatsapp://
-            if (scheme == "whatsapp" || host == "wa.me" || host == "api.whatsapp.com" || url.contains("api.whatsapp.com") || url.contains("wa.me")) {
-                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                try {
-                    startActivity(intent)
-                    return true
-                } catch (e: Exception) {
-                    val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    startActivity(webIntent)
-                    return true
-                }
-            }
-
-            // 2. Telefone (tel:), E-mail (mailto:), Instagram ou Google Maps
-            if (
-                scheme == "tel" ||
-                scheme == "mailto" ||
-                host.contains("instagram.com") ||
-                host.contains("maps.google.com") ||
-                url.contains("google.com/maps")
-            ) {
-                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                startActivity(intent)
-                return true
-            }
-
-            // 3. Links externos como Planilha Google (docs.google.com), Drive, etc. (exceto accounts.google.com para OAuth)
-            if (host.contains("docs.google.com") || host.contains("drive.google.com") || host.contains("calendar.google.com")) {
-                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                startActivity(intent)
-                return true
-            }
-
-            // Rotas do Worker (App_Manicure.html, Pagina_Cliente.html e API) ficam no WebView
-            if (isWorkerUrl(uri)) {
+    private fun handleNavigation(url: String, loadWorkerInMainWebView: Boolean = false): Boolean {
+        if (UrlPolicy.isLocalOfflineAsset(url)) {
+            return false
+        }
+        if (UrlPolicy.isWorkerUrl(url, BASE_URL)) {
+            lastTargetUrl = url
+            if (loadWorkerInMainWebView) {
                 webView.loadUrl(url)
                 return true
             }
-
-            // Qualquer outro endereço abre no navegador do sistema
-            startActivity(Intent(Intent.ACTION_VIEW, uri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK })
-            return true
-        } catch (e: Exception) {
-            e.printStackTrace()
             return false
         }
+        openExternally(url)
+        return true
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Modo Imersivo: recolhe barra de notificação do topo e comandos de navegação de baixo
+        // Edge-to-edge limpo mantendo relógio/bateria visíveis e respeitando notch/cutout e teclado
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        hideSystemBars()
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -252,11 +349,8 @@ class MainActivity : ComponentActivity() {
             settings.allowUniversalAccessFromFileURLs = false
             settings.setSupportMultipleWindows(true)
             settings.javaScriptCanOpenWindowsAutomatically = true
-            settings.cacheMode = WebSettings.LOAD_NO_CACHE
-            clearCache(true)
-            // Remove "; wv" para evitar bloqueio 403 disallowed_useragent no login Google OAuth
-            val cleanUa = settings.userAgentString.replace("; wv", "").replace("wv", "")
-            settings.userAgentString = "$cleanUa NailStudioProAndroidApp/2.2"
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.userAgentString = "${settings.userAgentString} NailStudioProAndroidApp/4.1"
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
 
@@ -265,22 +359,38 @@ class MainActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
-                    hideSystemBars()
+                    if (url != null && UrlPolicy.isWorkerUrl(url, BASE_URL)) {
+                        lastTargetUrl = url
+                    }
                 }
 
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean {
                     val url = request?.url?.toString() ?: return false
-                    return handleUrl(url)
+                    return handleNavigation(url, loadWorkerInMainWebView = false)
                 }
 
-                @Deprecated("Deprecated in Java")
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                    val u = url ?: return false
-                    return handleUrl(u)
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: WebResourceError?
+                ) {
+                    if (request?.isForMainFrame == true) {
+                        val failedUrl = request.url?.toString() ?: ""
+                        if (!UrlPolicy.isLocalOfflineAsset(failedUrl)) {
+                            if (UrlPolicy.isWorkerUrl(failedUrl, BASE_URL)) {
+                                lastTargetUrl = failedUrl
+                            }
+                            view?.loadUrl(UrlPolicy.LOCAL_OFFLINE_ASSET)
+                            return
+                        }
+                    }
+                    super.onReceivedError(view, request, error)
                 }
             }
 
-            // Suporte a upload de fotos do catálogo (<input type="file">) e janelas popup (target="_blank")
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
                     webView: WebView?,
@@ -288,15 +398,63 @@ class MainActivity : ComponentActivity() {
                     fileChooserParams: FileChooserParams?
                 ): Boolean {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    cleanupTempFile(pendingCameraFile)
+                    pendingCameraUri = null
+                    pendingCameraFile = null
                     this@MainActivity.filePathCallback = filePathCallback
+
                     return try {
-                        val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        val acceptTypes = fileChooserParams?.acceptTypes
+                            ?.filter { it.isNotBlank() }
+                            .orEmpty()
+                        val wantsImage = acceptTypes.isEmpty() ||
+                            acceptTypes.any { it.startsWith("image/") || it == "*/*" }
+                        val allowMultiple = fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+
+                        val contentIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE)
-                            type = "image/*"
+                            type = if (acceptTypes.size == 1) acceptTypes.first() else "image/*"
+                            if (acceptTypes.size > 1) {
+                                putExtra(Intent.EXTRA_MIME_TYPES, acceptTypes.toTypedArray())
+                            }
+                            if (allowMultiple) {
+                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            }
                         }
-                        fileChooserLauncher.launch(intent)
+
+                        var cameraIntent: Intent? = null
+                        if (wantsImage) {
+                            val probe = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                            if (probe.resolveActivity(packageManager) != null) {
+                                val target = createCameraPhotoTarget()
+                                if (target != null) {
+                                    pendingCameraFile = target.first
+                                    pendingCameraUri = target.second
+                                    cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                                        putExtra(MediaStore.EXTRA_OUTPUT, target.second)
+                                        addFlags(
+                                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        val chooserIntent = Intent(Intent.ACTION_CHOOSER).apply {
+                            putExtra(Intent.EXTRA_INTENT, contentIntent)
+                            putExtra(Intent.EXTRA_TITLE, "Selecionar ou tirar foto")
+                            if (cameraIntent != null) {
+                                putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cameraIntent))
+                            }
+                        }
+
+                        fileChooserLauncher.launch(chooserIntent)
                         true
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
+                        cleanupTempFile(pendingCameraFile)
+                        pendingCameraUri = null
+                        pendingCameraFile = null
                         this@MainActivity.filePathCallback = null
                         false
                     }
@@ -308,47 +466,63 @@ class MainActivity : ComponentActivity() {
                     isUserGesture: Boolean,
                     resultMsg: Message?
                 ): Boolean {
-                    val transport = resultMsg?.obj as? WebView.WebViewTransport
-                    val tempWebView = WebView(this@MainActivity)
-                    tempWebView.webViewClient = object : WebViewClient() {
-                        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                            val url = request?.url?.toString() ?: return false
-                            return handleUrl(url)
-                        }
-
-                        @Deprecated("Deprecated in Java")
-                        override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                            val u = url ?: return false
-                            return handleUrl(u)
+                    val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
+                    val temp = WebView(this@MainActivity)
+                    temp.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean {
+                            val url = request?.url?.toString()
+                            if (!url.isNullOrBlank()) {
+                                handleNavigation(url, loadWorkerInMainWebView = true)
+                            }
+                            temp.destroy()
+                            return true
                         }
                     }
-                    transport?.webView = tempWebView
-                    resultMsg?.sendToTarget()
+                    transport.webView = temp
+                    resultMsg.sendToTarget()
                     return true
                 }
             }
-
         }
 
-        // Ajusta automaticamente o padding inferior quando o teclado virtual (IME) sobe no modo imersivo
+        // Respeita systemBars (status/navegação), displayCutout (notch/câmera) e teclado virtual (IME)
         ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
-            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.setPadding(0, 0, 0, imeInsets.bottom)
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(
+                bars.left,
+                bars.top,
+                bars.right,
+                maxOf(bars.bottom, ime.bottom)
+            )
             insets
         }
 
         setContentView(webView)
+        ViewCompat.requestApplyInsets(webView)
 
         // Abertura normal ou retorno do OAuth (nailstudiopro://auth?...)
         if (intent?.data?.scheme == "nailstudiopro") {
             handleAuthIntent(intent)
         } else {
-            webView.loadUrl("$BASE_URL/App_Manicure.html")
+            val initialUrl = UrlPolicy.buildManicureUrl(BASE_URL)
+            lastTargetUrl = initialUrl
+            webView.loadUrl(initialUrl)
         }
 
-        // Integração do Botão Voltar físico/gesto do Android com as gavetas, modais e abas do App
+        // Botão Voltar físico/gesto integrado com modais/abas do app web
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (UrlPolicy.isLocalOfflineAsset(webView.url)) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    return
+                }
                 webView.evaluateJavascript(
                     "(typeof window.handleAndroidBackButton === 'function') ? window.handleAndroidBackButton() : 'NONE'"
                 ) { result ->
@@ -373,19 +547,12 @@ class MainActivity : ComponentActivity() {
         handleAuthIntent(intent)
     }
 
-    override fun onResume() {
-        super.onResume()
-        hideSystemBars()
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            hideSystemBars()
-        }
-    }
-
     override fun onDestroy() {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
+        cleanupTempFile(pendingCameraFile)
+        pendingCameraFile = null
+        pendingCameraUri = null
         webView.destroy()
         super.onDestroy()
     }

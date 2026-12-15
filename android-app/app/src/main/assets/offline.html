@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Sem conexão — Nail Studio Pro</title>
+  <style>
+    :root {
+      --bg-top: #240c18;
+      --bg-bottom: #3b1227;
+      --card: rgba(255, 255, 255, 0.96);
+      --primary: #ff1675;
+      --primary-dark: #d80e62;
+      --text: #2a1220;
+      --muted: #6b4b5c;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 32px 24px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(255, 22, 117, 0.25);
+    }
+    .brand span {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--bg-top);
+      letter-spacing: -0.02em;
+    }
+    .icon-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: #ffe6f0;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 10px 24px rgba(255, 22, 117, 0.32);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+    .btn:disabled {
+      opacity: 0.65;
+    }
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #8c6a7c;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="brand">
+      <img src="icon-192.png" alt="Nail Studio Pro">
+      <span>Nail Studio Pro</span>
+    </div>
+
+    <div class="icon-wrap" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="2" y1="2" x2="22" y2="22"></line>
+        <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+        <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+        <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+        <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path>
+        <path d="M5 13a10 10 0 0 1 5.24-2.76"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+
+    <h1>Sem conexão com a internet</h1>
+    <p>Não foi possível carregar o Nail Studio Pro agora. Verifique seu Wi-Fi ou dados móveis e tente novamente.</p>
+
+    <button id="btnRetry" class="btn" type="button" onclick="retryNow()">
+      Tentar novamente
+    </button>
+
+    <p class="hint" id="statusHint">Assim que o sinal voltar, sua agenda será carregada normalmente.</p>
+  </main>
+
+  <script>
+    function retryNow() {
+      var btn = document.getElementById('btnRetry');
+      var hint = document.getElementById('statusHint');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Reconectando...';
+      }
+      if (hint) {
+        hint.textContent = 'Tentando reconectar ao servidor...';
+      }
+      if (window.AndroidNative && typeof window.AndroidNative.retryLastUrl === 'function') {
+        window.AndroidNative.retryLastUrl();
+      } else {
+        window.location.reload();
+      }
+    }
+
+    window.addEventListener('online', function () {
+      retryNow();
+    });
+  </script>
+</body>
+</html>
