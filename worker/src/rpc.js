@@ -18,6 +18,7 @@ const add = (access, handlers) => {
   }
 };
 add('open', pick(authHandlers, ['authenticateAdmin', 'authGoogleNative']));
+add('open', pick(onboardingHandlers, ['registerStudioDirect', 'getAuthCapabilities']));
 add('public', publicHandlers);
 add('studio', pick(adminAuthHandlers, ['adminSetPin', 'checkAuthStatus', 'adminLogoutAllDevices']));
 add('studio', adminHandlers);

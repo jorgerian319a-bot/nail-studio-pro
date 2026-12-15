@@ -149,4 +149,68 @@ export const onboardingHandlers = {
     const token = await issueStudioSession(env, { sid, email }, ctx.now);
     return { token, spreadsheetId: sid, ownershipStatus };
   },
+
+  async getAuthCapabilities(ctx) {
+    const env = ctx.env || {};
+    return {
+      directSignup: true,
+      googleOAuth: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+      storage: ctx.g && ctx.g.isD1 ? 'd1' : 'sheets',
+    };
+  },
+
+  async registerStudioDirect(ctx, p = {}) {
+    const { env, g } = ctx;
+    p = p || {};
+    const email = String(p.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new UserError('Informe um e-mail válido.');
+    }
+    const studioNome = String(p.studioNome || '').trim();
+    const profissionalNome = String(p.profissionalNome || '').trim();
+    const whatsappRaw = String(p.whatsapp || '').trim();
+    if (!studioNome || !profissionalNome || !whatsappRaw) {
+      throw new UserError('Preencha Nome do Studio, Seu Nome e WhatsApp!');
+    }
+    const whatsapp = normalizeBrPhone(whatsappRaw);
+    if (whatsapp.length < 10 || whatsapp.length > 11) {
+      throw new UserError('WhatsApp inválido: use DDD + número (11 dígitos).');
+    }
+    const pin = validateNewPin(p.pin);
+
+    if (await findAccountByEmail(g, env, email)) {
+      throw new UserError('Já existe uma conta cadastrada com este e-mail. Faça login com seu PIN.');
+    }
+
+    const d = {
+      email: s(email),
+      rawEmail: email,
+      rawStudioNome: studioNome,
+      studioNome: s(studioNome),
+      profissionalNome: s(profissionalNome),
+      whatsapp,
+      pixChave: s(String(p.pixChave || '').trim()),
+      pinHash: await hashPin(pin),
+      criadoEm: nowBr(),
+    };
+
+    const { sid, ownershipStatus } = await provisionNewSheet(g, d);
+    const clientUrl = `${ctx.origin}/Pagina_Cliente.html?s=${sid}`;
+    await g.appendRow(env.MASTER_SPREADSHEET_ID || '__MASTER__', 'Contas_Manicures', [
+      d.email, d.profissionalNome, d.studioNome, sid,
+      g.isD1 ? '' : sheetUrl(sid),
+      clientUrl, d.pinHash, '', d.criadoEm,
+    ]);
+
+    const token = await issueStudioSession(env, { sid, email }, ctx.now);
+    return {
+      token,
+      spreadsheetId: sid,
+      studioId: sid,
+      email,
+      nomeStudio: studioNome,
+      ownershipStatus,
+      storage: g.isD1 ? 'd1' : 'sheets',
+    };
+  },
 };

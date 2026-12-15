@@ -11,6 +11,11 @@ run_worker_first = ["/", "/api/*"]
 binding = "RATE_LIMIT"
 id = "feece2e1d4c04f81a7ad99351c1fadbe"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "nail-studio-pro-db"
+database_id = "b99e37e8-f866-45ed-8fb8-5b0c6cf87795"
+
 # Opcional (recomendado para fotos reais do catálogo > 45 KB até 2,5 MB):
 # Crie com `npx wrangler r2 bucket create nail-studio-pro-photos` e descomente abaixo.
 # [[r2_buckets]]
@@ -18,4 +23,4 @@ id = "feece2e1d4c04f81a7ad99351c1fadbe"
 # bucket_name = "nail-studio-pro-photos"
 
 [vars]
-MASTER_SPREADSHEET_ID = "1rfDFh6lQOhq6MOvbqFcEALWOciWoxKxW51J45IYTZ0Q"
+MASTER_SPREADSHEET_ID = "__MASTER__"

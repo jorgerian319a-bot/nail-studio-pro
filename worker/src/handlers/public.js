@@ -27,13 +27,22 @@ async function known(ctx) {
   return loadStudio(ctx.g, ctx.sid, ctx.origin);
 }
 
-// Lock curto em memória + KV opcional por (sid, data, hora) para reduzir TOCTOU em cliques simultâneos.
+// Lock atômico em D1 (quando disponível) ou memória + KV por (sid, data, hora) contra cliques simultâneos.
 async function withSlotLock(ctx, key, fn) {
   if (activeSlotLocks.has(key)) {
     throw new UserError('Horário indisponível: este horário acabou de ser preenchido! Escolha outro horário.');
   }
   activeSlotLocks.set(key, Date.now());
-  const kv = (ctx.env && (ctx.env.BOOKING_LOCK || ctx.env.RATE_LIMIT)) || null;
+  let d1Locked = false;
+  if (ctx.g && typeof ctx.g.acquireSlotLock === 'function') {
+    const ok = await ctx.g.acquireSlotLock(key, 15000);
+    if (!ok) {
+      activeSlotLocks.delete(key);
+      throw new UserError('Horário indisponível: este horário acabou de ser preenchido! Escolha outro horário.');
+    }
+    d1Locked = true;
+  }
+  const kv = !d1Locked && ((ctx.env && (ctx.env.BOOKING_LOCK || ctx.env.RATE_LIMIT)) || null);
   const kvKey = `lock:${key}`;
   let kvAcquired = false;
   if (kv) {
@@ -54,6 +63,9 @@ async function withSlotLock(ctx, key, fn) {
     return await fn();
   } finally {
     activeSlotLocks.delete(key);
+    if (d1Locked) {
+      await ctx.g.releaseSlotLock(key);
+    }
     if (kv && kvAcquired) {
       try { await kv.delete(kvKey); } catch {}
     }

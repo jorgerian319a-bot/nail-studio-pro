@@ -1,7 +1,13 @@
 // Entrada do Worker: /api/rpc, /api/oauth/*, /api/photos/*, redirecionamento de / e assets estáticos.
 import { createGoogle } from './google.js';
+import { createD1Store } from './d1Store.js';
 import { handleRpc } from './rpc.js';
 import { handleOAuthStart, handleOAuthCallback } from './oauth.js';
+
+function createStore(env, fetchImpl) {
+  const google = createGoogle(env, fetchImpl);
+  return env && env.DB ? createD1Store(env.DB, env, google) : google;
+}
 
 const PHOTO_RE = /^\/api\/photos\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp))$/;
 
@@ -35,11 +41,11 @@ export function createWorker({ fetchImpl = fetch } = {}) {
       const { pathname } = url;
       try {
         if (pathname === '/api/rpc') {
-          return await handleRpc(request, env, createGoogle(env, fetchImpl), execCtx);
+          return await handleRpc(request, env, createStore(env, fetchImpl), execCtx);
         }
         if (pathname === '/api/oauth/start') return await handleOAuthStart(request, env);
         if (pathname === '/api/oauth/callback') {
-          return await handleOAuthCallback(request, env, createGoogle(env, fetchImpl));
+          return await handleOAuthCallback(request, env, createStore(env, fetchImpl));
         }
         if (pathname.startsWith('/api/photos/')) {
           return await handlePhoto(request, env, pathname);
