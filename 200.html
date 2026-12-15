@@ -6,13 +6,13 @@
   <title>Nail Studio Pro</title>
   <!-- Página de redirecionamento. O app agora roda no Cloudflare Worker.
        Troque a constante WORKER_URL (e a URL no meta refresh) pelo endereço real após o deploy (veja worker/README.md). -->
-  <meta http-equiv="refresh" content="2; url=https://nail-studio-pro.tecbumper.workers.dev/App_Manicure.html">
+  <meta http-equiv="refresh" content="2; url=https://nail-studio-pro.nail-studio-pro-worker.workers.dev/App_Manicure.html">
   <script>
-    var WORKER_URL = 'https://nail-studio-pro.tecbumper.workers.dev';
+    var WORKER_URL = 'https://nail-studio-pro.nail-studio-pro-worker.workers.dev';
     location.replace(WORKER_URL + '/App_Manicure.html' + location.search + location.hash);
   </script>
 </head>
 <body>
-  <p>Redirecionando para o Nail Studio Pro&hellip; <a href="https://nail-studio-pro.tecbumper.workers.dev/App_Manicure.html">Clique aqui</a> se nada acontecer.</p>
+  <p>Redirecionando para o Nail Studio Pro&hellip; <a href="https://nail-studio-pro.nail-studio-pro-worker.workers.dev/App_Manicure.html">Clique aqui</a> se nada acontecer.</p>
 </body>
 </html>

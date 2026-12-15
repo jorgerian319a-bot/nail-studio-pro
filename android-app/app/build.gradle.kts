@@ -7,7 +7,7 @@ fun quoteBuildConfig(value: String): String =
 
 val workerBaseUrl = (providers.gradleProperty("WORKER_BASE_URL").orNull
     ?.takeIf { it.isNotBlank() }
-    ?: "https://nail-studio-pro.tecbumper.workers.dev")
+    ?: "https://nail-studio-pro.nail-studio-pro-worker.workers.dev")
     .trim()
     .trimEnd('/')
 
