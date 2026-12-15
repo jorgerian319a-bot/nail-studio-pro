@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ff1675">
+  <link rel="icon" type="image/png" href="assets/icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <title>Agendamento Online | Catálogo & Horários</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="assets/brand.js"></script>
+
+  <style>
+    :root, [data-theme="pink-gold"] {
+      --primary: #ff1675;
+      --primary-dark: #b8004b;
+      --primary-soft: #ffe6f0;
+      --primary-glow: rgba(255, 22, 117, 0.24);
+      --gradient: linear-gradient(135deg, #ff1675 0%, #ff5c97 55%, #f59e0b 100%);
+      --bg-app: #fdf7fa;
+      --bg-card: #ffffff;
+      --text-main: #240c18;
+      --text-muted: #6e4e5e;
+      --border: #f3cce0;
+    }
+    [data-theme="purple-neon"] {
+      --primary: #8b2cf5;
+      --primary-dark: #5b10b3;
+      --primary-soft: #f2e8ff;
+      --primary-glow: rgba(139, 44, 245, 0.24);
+      --gradient: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
+      --bg-app: #faf6ff;
+      --bg-card: #ffffff;
+      --text-main: #1a0b2e;
+      --text-muted: #644f82;
+      --border: #e5d4ff;
+    }
+    [data-theme="rose-luxury"] {
+      --primary: #e11d48;
+      --primary-dark: #9f1239;
+      --primary-soft: #ffe4e6;
+      --primary-glow: rgba(225, 29, 72, 0.24);
+      --gradient: linear-gradient(135deg, #be123c 0%, #f43f5e 55%, #d97706 100%);
+      --bg-app: #fff9f9;
+      --bg-card: #ffffff;
+      --text-main: #290d14;
+      --text-muted: #754d56;
+      --border: #fecdd3;
+    }
+    [data-theme="emerald-chic"] {
+      --primary: #059669;
+      --primary-dark: #065f46;
+      --primary-soft: #d1fae5;
+      --primary-glow: rgba(5, 150, 105, 0.22);
+      --gradient: linear-gradient(135deg, #047857 0%, #10b981 55%, #f59e0b 100%);
+      --bg-app: #f4fbf8;
+      --bg-card: #ffffff;
+      --text-main: #0a261d;
+      --text-muted: #48695e;
+      --border: #b2f2d6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      max-width: 100%;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      position: relative;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      padding-bottom: 80px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Topo Hero Mobile */
+    .hero {
+      background: var(--gradient);
+      color: #fff;
+      padding: max(18px, env(safe-area-inset-top, 18px)) 16px 20px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 8px 24px var(--primary-glow);
+      width: 100%;
+    }
+    .hero-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.22);
+      border: 2px solid rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    /* Container Principal Mobile-First */
+    .container {
+      max-width: 480px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .grid-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    /* Barra de Categorias Horizontal com Scroll Touch */
+    .chips-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 2px 12px;
+      width: 100%;
+    }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.active {
+      background: var(--gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* Cards de Serviços Otimizados para Celular */
+    .srv-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+    .srv-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+    .srv-img {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      display: block;
+    }
+    .srv-photo {
+      position: relative;
+      padding: 0;
+      border: none;
+      background: none;
+      border-radius: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .srv-photo .count {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+      line-height: 1.2;
+    }
+
+    /* Galeria de fotos do serviço */
+    .gallery-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top, 14px)) 14px max(16px, env(safe-area-inset-bottom, 16px));
+      color: #fff;
+    }
+    .gallery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .gallery-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      max-width: 560px;
+      width: 100%;
+      margin: 10px auto;
+      min-height: 0;
+    }
+    .gallery-stage img {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 18px;
+      object-fit: contain;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    }
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-nav.prev { left: 6px; }
+    .gallery-nav.next { right: 6px; }
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .gallery-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.35);
+      transition: all 0.2s;
+    }
+    .gallery-dots span.on {
+      width: 20px;
+      background: #fff;
+    }
+    .gallery-foot {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .day-pill.special {
+      border-color: #f59e0b;
+    }
+
+    /* Caixa da Agenda (Escolha Data e Horário) */
+    .drawer-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      width: 100%;
+    }
+
+    /* Barra de Dias */
+    .days-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+    .day-pill {
+      min-width: 60px;
+      padding: 8px 4px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .day-pill.active {
+      background: var(--gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* Grid de Horários Perfeito para Mobile (3 colunas automáticas) */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+    @media (max-width: 340px) {
+      .slots-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .slot {
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .slot.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    .slot.busy {
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    /* Inputs e Opções de Pagamento */
+    .inp {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      font-size: 16px; /* 16px impede o zoom automático chato do iOS e Chrome ao focar */
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .inp:focus {
+      border-color: var(--primary);
+    }
+    .pay-card {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-app);
+      width: 100%;
+    }
+    .pay-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Botão Principal Call to Action */
+    .btn-cta {
+      white-space: nowrap;
+      white-space: nowrap;
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--gradient);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--primary-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Bottom Sheet Modal para Celular */
+    .sheet-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 9999;
+      padding: 0;
+    }
+    .sheet-modal.open { display: flex; }
+    .sheet-card {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 16px 28px;
+      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+
+    
+    /* Pílulas do Studio no Topo (Instagram / Mapa / WhatsApp) */
+    .studio-top-pills {
+      max-width: 480px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .studio-pill {
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.55);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Segmented Control: Agendar vs Meus Horários */
+    .client-mode-tabs {
+      display: flex;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 4px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    .c-mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .c-mode-btn.active {
+      background: var(--gradient);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* Card de Resumo do Procedimento Selecionado na Gaveta */
+    .selected-srv-banner {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Ticket Resumo no Modal */
+    .ticket-summary-card {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .ticket-row strong {
+      color: #0f172a;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body data-theme="pink-gold">
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="avatar">💅</div>
+      <div style="flex:1;">
+        <h1 id="cStudioName" style="font-size:1.35rem; line-height:1.15;">Carregando Studio...</h1>
+        <p id="cProName" style="font-size:0.82rem; opacity:0.92; margin-top:2px;">Agendamento Online • Escolha seu horário</p>
+      </div>
+    </div>
+    <div id="cStudioTopPills" class="studio-top-pills"></div>
+  </header>
+
+  <main class="container">
+    <!-- MENSAGEM DE BOAS-VINDAS / POLÍTICA DO STUDIO -->
+    <div id="cWelcome" class="drawer-box hidden" style="margin-bottom:14px; padding:12px 14px; font-size:0.84rem; line-height:1.45;"></div>
+
+    <!-- BARRA DE MODO: AGENDAR EM 3 TOQUES vs MEUS HORÁRIOS -->
+    <div class="client-mode-tabs">
+      <button type="button" id="tabBtnBook" class="c-mode-btn active" onclick="switchClientView('book')">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Agendar Horário
+      </button>
+      <button type="button" id="tabBtnMy" class="c-mode-btn" onclick="switchClientView('my')">
+        <i class="fa-regular fa-calendar-check"></i> Meus Horários <span id="myBookingsBadge" class="hidden" style="background:#fff; color:var(--primary-dark); padding:1px 7px; border-radius:99px; font-size:0.72rem;">0</span>
+      </button>
+    </div>
+
+    <!-- VISÃO 2: MEUS HORÁRIOS AGENDADOS (CONSULTA, PIX, AGENDA E CANCELAMENTO) -->
+    <div id="cMyBookingsView" class="hidden">
+      <div class="drawer-box" style="margin-bottom:16px;">
+        <h2 style="font-size:1.08rem; margin-bottom:6px;"><i class="fa-solid fa-user-check" style="color:var(--primary)"></i> Consultar Meus Agendamentos</h2>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+          Digite seu WhatsApp com DDD para ver seus horários reservados, segunda via do QR Code Pix ou falar com o Studio:
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="tel" id="cLookupWhats" class="inp" placeholder="(11) 99999-9999" style="margin-bottom:0; flex:1;" oninput="maskBrPhoneInput(this)" onkeydown="if(event.key==='Enter') searchMyBookings()">
+          <button type="button" class="btn-cta" style="width:auto; min-height:46px; padding:0 16px; font-size:0.86rem;" onclick="searchMyBookings()">
+            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+          </button>
+        </div>
+        <div id="cMyBookingsList"></div>
+      </div>
+    </div>
+
+    <div id="cBookingMainGrid" class="grid-layout">
+      <!-- CATÁLOGO DA CLIENTE -->
+      <div>
+        <div id="cChips" class="chips-bar no-scrollbar"></div>
+        <div id="cCatalog"></div>
+      </div>
+
+      <!-- AGENDA DA CLIENTE -->
+      <div id="cDrawer" class="drawer-box">
+        <h2 style="font-size:1.1rem; margin-bottom:12px;"><i class="fa-regular fa-calendar-check" style="color:var(--primary)"></i> Escolha Data e Horário</h2>
+        <div id="cPrompt" style="text-align:center; padding:24px 10px; color:var(--text-muted); font-size:0.86rem;">
+          Toque em um procedimento do catálogo para ver os horários disponíveis.
+        </div>
+
+        <div id="cScheduleArea" class="hidden">
+          <div id="cSelectedSrvBanner" class="selected-srv-banner"></div>
+          <div id="cDays" class="days-row no-scrollbar"></div>
+          <div id="cSlots" class="slots-grid"></div>
+
+          <div id="cForm" class="hidden" style="border-top:1px dashed var(--border); padding-top:14px;">
+            <input type="text" id="cNome" class="inp" placeholder="Seu Nome Completo *">
+            <input type="tel" id="cWhats" class="inp" placeholder="Seu WhatsApp (Ex: 11 99999-9999)" oninput="maskBrPhoneInput(this)">
+            <input type="text" id="cObs" class="inp" maxlength="200" placeholder="Observação opcional (ex: cor, alergia, formato)">
+
+            <div style="font-size:0.78rem; font-weight:700; margin:6px 0;">Como deseja pagar?</div>
+            <div id="payCardPixTotal" class="pay-card active" onclick="setPay('PIX_TOTAL', this)">
+              <i class="fa-brands fa-pix" style="color:var(--primary); font-size:1.2rem;"></i>
+              <div>
+                <div style="font-weight:800; font-size:0.85rem;">Pix Valor Total (QR Code Agora)</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Gera QR Code e Copia e Cola imediato</div>
+              </div>
+            </div>
+            <div id="payCardSinal" class="pay-card" onclick="setPay('PIX_SINAL_50', this)">
+              <i class="fa-solid fa-percent" style="color:var(--primary); font-size:1.1rem;"></i>
+              <div>
+                <div style="font-weight:800; font-size:0.85rem;">Sinal de 50% via Pix</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Metade agora e metade no Studio</div>
+              </div>
+            </div>
+            <div id="payCardLocal" class="pay-card" onclick="setPay('NO_LOCAL', this)">
+              <i class="fa-solid fa-store" style="color:var(--primary); font-size:1.1rem;"></i>
+              <div>
+                <div style="font-weight:800; font-size:0.85rem;">Pagar no Studio</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Acertar diretamente no atendimento</div>
+              </div>
+            </div>
+
+            <button id="cBtnSubmit" class="btn-cta" onclick="submitBooking()">
+              Confirmar Meu Horário
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL QR CODE PIX DA CLIENTE -->
+  <div id="cPixModal" class="sheet-modal">
+    <div class="sheet-card">
+      <div style="width:50px; height:50px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin:0 auto 10px;">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3>Horário Reservado!</h3>
+      <p id="cModalSummary" style="font-size:0.84rem; color:var(--text-muted); margin:4px 0 10px;"></p>
+      <div id="cTicketBox" class="ticket-summary-card"></div>
+
+      <div id="cPixBox">
+        <div id="cPixVal" style="font-size:1.55rem; font-weight:900; color:var(--primary); margin-bottom:4px;">R$ 0,00</div>
+        <div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;">Pague via Pix Copia e Cola ou escaneie o QR Code:</div>
+
+        <!-- QR CODE PIX -->
+        <div id="cQrCanvas" style="display:inline-block; padding:12px; background:#fff; border:2px solid #e2e8f0; border-radius:18px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,0.06);"></div>
+
+        <!-- BOTAO COPIAR PIX COPIA E COLA -->
+        <div style="margin-bottom:10px;">
+          <button id="cBtnCopyPix" type="button" class="btn-cta" style="width:100%; min-height:46px; font-size:0.88rem; background:linear-gradient(135deg, #10b981, #059669); color:#fff; display:flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:12px; font-weight:800; cursor:pointer;" onclick="handleCopyPixCopiaCola()">
+            <i class="fa-regular fa-copy"></i> Copiar Pix Copia e Cola
+          </button>
+          <div id="cPixCopyFeedback" style="display:none; margin-top:6px; font-size:0.78rem; color:#10b981; font-weight:700;">✅ Código Copiado! Abra o app do seu banco e cole.</div>
+        </div>
+
+        <!-- CHAVE PIX DIRETA (OPCAO ALTERNATIVA) -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:12px; text-align:left;">
+          <div style="font-size:0.72rem; color:#64748b; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Chave Pix Direta:</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="font-family:monospace; font-size:0.85rem; font-weight:700; color:#1e293b; word-break:break-all;" id="cChavePixText">---</div>
+            <button type="button" class="btn-sm" style="background:#e2e8f0; color:#334155; padding:6px 10px; font-size:0.75rem; border:none; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap;" onclick="handleCopyChavePix()">
+              <i class="fa-regular fa-copy"></i> Copiar
+            </button>
+          </div>
+          <div id="cTitularPixText" style="font-size:0.75rem; color:#64748b; margin-top:4px;">Titular: ---</div>
+        </div>
+
+        <!-- CODIGO COMPLETO EXPANSIVEL -->
+        <div style="margin-bottom:12px;">
+          <details style="font-size:0.72rem; color:#94a3b8; text-align:left;">
+            <summary style="cursor:pointer; font-weight:600;">Ver código Pix completo</summary>
+            <div id="cPixRaw" style="background:#f1f5f9; padding:8px; border-radius:8px; font-family:monospace; word-break:break-all; margin-top:4px;"></div>
+          </details>
+        </div>
+
+        <button id="cBtnPaid" type="button" class="btn-cta" style="width:100%; min-height:42px; font-size:0.84rem; background:#0ea5e9; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:10px; cursor:pointer;" onclick="notifyPaid()">
+          <i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio
+        </button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a id="cWhatsLink" href="#" target="_blank" class="btn-cta" style="flex:1; min-height:42px; font-size:0.8rem; background:#25d366; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </a>
+        <a id="cGCalLink" href="#" target="_blank" class="btn-cta" style="flex:1; min-height:42px; font-size:0.8rem; background:#3b82f6; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
+          <i class="fa-regular fa-calendar-plus"></i> Salvar na Agenda
+        </a>
+        <button id="cIcsBtn" type="button" style="padding:10px 12px; border-radius:12px; border:none; background:#f1f5f9; color:#334155; font-weight:700; cursor:pointer; font-size:0.78rem;" title="Baixar arquivo .ics (iPhone/Outlook)">.ics</button>
+        <button onclick="document.getElementById('cPixModal').classList.remove('open')" style="padding:10px 14px; border-radius:12px; border:none; background:#e2e8f0; font-weight:700; cursor:pointer;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GALERIA DE FOTOS DO SERVIÇO -->
+  <div id="cGallery" class="gallery-modal hidden" role="dialog" aria-modal="true" aria-label="Fotos do serviço">
+    <div class="gallery-head">
+      <div style="min-width:0;">
+        <div id="gTitle" style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        <div id="gCount" style="font-size:0.75rem; opacity:0.78;"></div>
+      </div>
+      <button type="button" onclick="closeGallery()" style="width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:1.3rem; cursor:pointer; flex-shrink:0;" aria-label="Fechar galeria">&times;</button>
+    </div>
+    <div id="gStage" class="gallery-stage">
+      <button type="button" class="gallery-nav prev" onclick="galleryStep(-1)" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
+      <img id="gImg" src="" alt="">
+      <button type="button" class="gallery-nav next" onclick="galleryStep(1)" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="gallery-foot">
+      <div id="gDots" class="gallery-dots"></div>
+      <button id="gChoose" type="button" class="btn-cta" style="min-height:46px; font-size:0.92rem;">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Quero este! Escolher horário
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let pubData = { studio: {}, categorias: [], catalogo: [] };
+    let activeCat = 'Todos';
+    let selSrv = null;
+    let selDate = '';
+    let selSlot = '';
+    let payOpt = 'PIX_TOTAL';
+    let lastRes = null;
+
+    // Normaliza telefone brasileiro para o formato do WhatsApp: 55 + DDD + número
+    function normalizeBrPhone(v) {
+      let d = String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+      if (!d) return '';
+      if (d.startsWith('55') && (d.length === 12 || d.length === 13)) return d;
+      if (d.length === 10 || d.length === 11) return '55' + d;
+      return d;
+    }
+    function isValidBrPhone(v) {
+      const d = normalizeBrPhone(v);
+      return d.startsWith('55') && (d.length === 12 || d.length === 13);
+    }
+
+    function getLocalIsoDate(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function downloadIcs(r) {
+      const d = String(r.data || '').replace(/-/g, '');
+      const t = s => String(s || '').replace(':', '') + '00';
+      const escI = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+      const st = pubData.studio || {};
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nail Studio Pro//PT-BR', 'BEGIN:VEVENT',
+        'UID:' + r.id + '@nailstudiopro', 'DTSTART:' + d + 'T' + t(r.horaInicio), 'DTEND:' + d + 'T' + t(r.horaFim || r.horaInicio),
+        'SUMMARY:' + escI('💅 ' + r.servicoNome + ' - ' + (st.nome || 'Studio')),
+        'LOCATION:' + escI(st.endereco || ''), 'DESCRIPTION:' + escI('Reserva #' + r.id),
+        'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI('Seu horário no ' + (st.nome || 'Studio')), 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'meu-horario-' + r.id + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    function buildGoogleCalendarUrl(ag, studioName) {
+      const cleanDate = String(ag.data || '').replace(/-/g, '');
+      const cleanStart = String(ag.horaInicio || '09:00').replace(/:/g, '') + '00';
+      const cleanEnd = String(ag.horaFim || '10:00').replace(/:/g, '') + '00';
+      const dates = cleanDate + 'T' + cleanStart + '/' + cleanDate + 'T' + cleanEnd;
+      const title = encodeURIComponent('💅 ' + (ag.servicoNome || 'Procedimento') + ' - ' + (ag.clienteNome || 'Cliente'));
+      const details = encodeURIComponent(
+        'Cliente: ' + (ag.clienteNome || '') +
+        '\nWhatsApp: ' + (ag.clienteWhatsApp || '') +
+        '\nProcedimento: ' + (ag.servicoNome || '') +
+        '\nValor: R$ ' + Number(ag.valor || 0).toFixed(2) +
+        '\nPagamento: ' + (ag.metodoPagamento || '') + ' (' + (ag.statusPagamento || '') + ')' +
+        '\nCódigo Reserva: ' + (ag.id || '')
+      );
+      return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + dates + '&details=' + details;
+    }
+
+
+    // Copiador universal compatível com todos os navegadores, WebViews e mobile
+    function copyToClipboardUniversal(text, label) {
+      if (window.AndroidNative && typeof window.AndroidNative.copyToClipboard === 'function' && text) {
+        window.AndroidNative.copyToClipboard(String(text));
+        showToast('✅ ' + (label || 'Código') + ' copiado com sucesso!');
+        return;
+      }
+      if (!text) {
+        alert('Nenhum dado para copiar.');
+        return;
+      }
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('✅ ' + (label || 'Código') + ' copiado com sucesso!');
+          }).catch(() => {
+            fallbackCopy(text, label);
+          });
+          return;
+        }
+      } catch (err) {}
+      fallbackCopy(text, label);
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        const success = document.execCommand('copy');
+        if (success) {
+          showToast('✅ ' + (label || 'Código') + ' copiado com sucesso!');
+        } else {
+          prompt('Copie o código abaixo manualmente:', text);
+        }
+      } catch (e) {
+        prompt('Copie o código abaixo manualmente:', text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      let t = document.getElementById('appToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'appToast';
+        t.style.cssText = 'position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 20px; border-radius:30px; font-size:0.85rem; font-weight:700; z-index:99999; box-shadow:0 8px 24px rgba(0,0,0,0.2); transition:opacity 0.3s; opacity:0; pointer-events:none;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      setTimeout(() => { t.style.opacity = '0'; }, 3500);
+    }
+
+    // Toda leitura e gravação passa pelo servidor (/api/rpc); o studio vem do ?s= do link.
+    const STUDIO_SID = new URLSearchParams(window.location.search).get('s') || '';
+
+    async function rpc(fn, ...args) {
+      let res;
+      try {
+        res = await fetch('/api/rpc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fn, args, sid: STUDIO_SID })
+        });
+      } catch (e) {
+        throw new Error('Sem conexão. Verifique sua internet e tente de novo.');
+      }
+      let json = null;
+      try { json = await res.json(); } catch (e) {}
+      if (!json || !json.ok) throw new Error((json && json.error) || 'Erro inesperado. Tente novamente.');
+      return json.data;
+    }
+
+
+    function maskBrPhoneInput(inp) {
+      let d = String(inp.value || '').replace(/\D/g, '');
+      if (d.startsWith('55') && d.length > 11) d = d.slice(2);
+      d = d.slice(0, 11);
+      if (d.length > 6) {
+        inp.value = '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
+      } else if (d.length > 2) {
+        inp.value = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+      } else if (d.length > 0) {
+        inp.value = '(' + d;
+      }
+    }
+
+    function renderStudioTopPills() {
+      const box = document.getElementById('cStudioTopPills');
+      if (!box || !pubData || !pubData.studio) return;
+      const st = pubData.studio;
+      let pillsHtml = '';
+
+      if (st.whatsapp) {
+        const cleanW = normalizeBrPhone(st.whatsapp);
+        const urlW = 'https://api.whatsapp.com/send?phone=' + cleanW + '&text=' + encodeURIComponent('Olá! Vim pela página de agendamento online do ' + (st.nome || 'Studio') + '.');
+        pillsHtml += `<a href="${esc(urlW)}" class="studio-pill"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`;
+      }
+      if (st.instagram) {
+        const cleanInsta = String(st.instagram).replace(/^@/, '').replace(/https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\//g, '').trim();
+        if (cleanInsta) {
+          pillsHtml += `<a href="https://instagram.com/${encodeURIComponent(cleanInsta)}" target="_blank" class="studio-pill"><i class="fa-brands fa-instagram"></i> @${esc(cleanInsta)}</a>`;
+        }
+      }
+      if (st.endereco) {
+        const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.endereco);
+        pillsHtml += `<a href="${esc(mapUrl)}" target="_blank" class="studio-pill"><i class="fa-solid fa-location-dot"></i> Como Chegar</a>`;
+      }
+      box.innerHTML = pillsHtml;
+    }
+
+    function switchClientView(mode) {
+      const bookGrid = document.getElementById('cBookingMainGrid');
+      const myView = document.getElementById('cMyBookingsView');
+      const bBook = document.getElementById('tabBtnBook');
+      const bMy = document.getElementById('tabBtnMy');
+      if (mode === 'my') {
+        if (bookGrid) bookGrid.classList.add('hidden');
+        if (myView) myView.classList.remove('hidden');
+        if (bBook) bBook.classList.remove('active');
+        if (bMy) bMy.classList.add('active');
+        const savedWhats = localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+        const lookupInp = document.getElementById('cLookupWhats');
+        if (savedWhats && lookupInp && !lookupInp.value) {
+          lookupInp.value = savedWhats;
+          maskBrPhoneInput(lookupInp);
+        }
+        if (lookupInp && lookupInp.value) {
+          searchMyBookings();
+        }
+      } else {
+        if (myView) myView.classList.add('hidden');
+        if (bookGrid) bookGrid.classList.remove('hidden');
+        if (bMy) bMy.classList.remove('active');
+        if (bBook) bBook.classList.add('active');
+      }
+    }
+
+    let myBookingsCache = [];
+
+    async function searchMyBookings(silent = false) {
+      const inp = document.getElementById('cLookupWhats');
+      const phone = inp ? inp.value.trim() : (localStorage.getItem('NAIL_CLIENT_WHATS') || '');
+      const listEl = document.getElementById('cMyBookingsList');
+      if (!phone || normalizeBrPhone(phone).length < 10) {
+        if (!silent && listEl) {
+          listEl.innerHTML = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.84rem;">Digite seu WhatsApp com DDD acima para consultar seus agendamentos.</div>';
+        }
+        return;
+      }
+      localStorage.setItem('NAIL_CLIENT_WHATS', phone);
+      if (!silent && listEl) {
+        listEl.innerHTML = '<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Buscando seus horários...</div>';
+      }
+      try {
+        const items = await rpc('getClientBookingsByPhone', phone);
+        myBookingsCache = items || [];
+        const activeCount = myBookingsCache.filter(x => x.statusReserva !== 'CANCELADO' && x.statusReserva !== 'CONCLUIDO').length;
+        const badge = document.getElementById('myBookingsBadge');
+        if (badge) {
+          if (activeCount > 0) {
+            badge.textContent = activeCount;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+        if (!listEl) return;
+        if (!myBookingsCache.length) {
+          listEl.innerHTML = '<div style="text-align:center; padding:18px; background:var(--bg-app); border-radius:14px; color:var(--text-muted); font-size:0.84rem;">Nenhum agendamento encontrado para este WhatsApp.</div>';
+          return;
+        }
+        listEl.innerHTML = myBookingsCache.map((r, idx) => {
+          const [y, m, d] = String(r.data || '').split('-');
+          const dFmt = d ? `${d}/${m}/${y}` : r.data;
+          const isCancel = r.statusReserva === 'CANCELADO';
+          const isDone = r.statusReserva === 'CONCLUIDO';
+          const isPix = r.metodoPagamento.includes('PIX') && r.statusPagamento !== 'PIX_CONFIRMADO' && !isCancel && !isDone;
+          const statusBadge = isCancel
+            ? '<span style="background:#fee2e2; color:#991b1b; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Cancelado</span>'
+            : (isDone
+              ? '<span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Concluído</span>'
+              : (r.statusPagamento === 'PIX_CONFIRMADO'
+                ? '<span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">✅ Pix Confirmado</span>'
+                : (isPix
+                  ? '<span style="background:#fef3c7; color:#b45309; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">⏳ Aguardando Pix</span>'
+                  : '<span style="background:#e0e7ff; color:#3730a3; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Pagar no Studio</span>')));
+
+          const studioW = normalizeBrPhone(r.whatsappStudio || pubData.studio.whatsapp || '');
+          const msgReagendar = `Olá! Sou *${r.clienteNome}*. Gostaria de falar sobre meu agendamento de *${r.servicoNome}* do dia ${dFmt} às ${r.horaInicio} (Reserva #${r.id}).`;
+          const waUrl = 'https://api.whatsapp.com/send?phone=' + studioW + '&text=' + encodeURIComponent(msgReagendar);
+
+          return `
+            <div style="background:var(--bg-app); border:1.5px solid var(--border); border-radius:16px; padding:13px; margin-bottom:10px; opacity:${isCancel ? '0.72' : '1'};">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+                <div>
+                  <div style="font-weight:800; font-size:0.95rem; color:var(--text-main);">💅 ${esc(r.servicoNome)}</div>
+                  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">📅 <strong>${esc(dFmt)}</strong> • ⏰ <strong>${esc(r.horaInicio)} às ${esc(r.horaFim)}</strong></div>
+                  <div style="font-size:0.8rem; font-weight:800; color:var(--primary-dark); margin-top:2px;">💵 R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')} • <span style="font-weight:600; color:var(--text-muted);">#${esc(r.id)}</span></div>
+                </div>
+                ${statusBadge}
+              </div>
+              ${!isCancel && !isDone ? `
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+                  ${r.metodoPagamento.includes('PIX') ? `<button type="button" data-act="my-pix" data-idx="${idx}" style="flex:1; min-height:38px; border:none; border-radius:10px; background:var(--gradient); color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-pix"></i> QR Code Pix</button>` : ''}
+                  ${studioW ? `<a href="${esc(waUrl)}" style="flex:1; min-height:38px; border-radius:10px; background:#25d366; color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
+                  <button type="button" data-act="my-cancel" data-idx="${idx}" style="min-height:38px; border:none; border-radius:10px; background:#fee2e2; color:#991b1b; font-weight:800; font-size:0.75rem; padding:6px 10px; cursor:pointer;"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                </div>
+              ` : `
+                <div style="margin-top:10px;">
+                  <button type="button" data-act="my-rebook" data-idx="${idx}" style="width:100%; min-height:38px; border:none; border-radius:10px; background:var(--gradient); color:#fff; font-weight:800; font-size:0.78rem; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;"><i class="fa-solid fa-rotate-right"></i> Agendar de novo</button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        if (!silent && listEl) listEl.innerHTML = '<div style="color:#dc2626; font-size:0.82rem; padding:10px;">Erro ao consultar: ' + esc(e.message) + '</div>';
+      }
+    }
+
+    function bookAgain(servicoId, servicoNome) {
+      switchClientView('book');
+      const srv = (pubData.catalogo || []).find(x => x.id === servicoId) || (pubData.catalogo || []).find(x => x.nome === servicoNome);
+      if (!srv) return showToast('Esse serviço não está mais no catálogo. Escolha outro abaixo 💅');
+      activeCat = 'Todos';
+      renderChips();
+      renderCatalog();
+      const card = [...document.querySelectorAll('.srv-card')].find(c => c.dataset.id === srv.id);
+      if (card) card.click();
+    }
+
+    function reopenBookingModal(idx) {
+      const r = myBookingsCache[idx];
+      if (!r) return;
+      lastRes = r;
+      showModal(r);
+    }
+
+    async function cancelMyBooking(reservaId) {
+      if (!confirm('Deseja realmente cancelar este horário? A vaga será liberada na agenda do Studio.')) return;
+      const phone = document.getElementById('cLookupWhats').value || localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+      try {
+        showToast('Cancelando horário...');
+        await rpc('cancelCustomerBooking', reservaId, phone);
+        showToast('✅ Horário cancelado e vaga liberada!');
+        await searchMyBookings();
+        if (selSrv && selDate) loadSlots();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Auto-preenchimento inteligente ("Lembrar de Mim" - 0 digitação no retorno)
+      const savedName = localStorage.getItem('NAIL_CLIENT_NAME') || '';
+      const savedWhats = localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+      if (savedName && document.getElementById('cNome')) document.getElementById('cNome').value = savedName;
+      if (savedWhats && document.getElementById('cWhats')) {
+        document.getElementById('cWhats').value = savedWhats;
+        maskBrPhoneInput(document.getElementById('cWhats'));
+      }
+
+      try {
+        pubData = await rpc('getPublicBootstrapData');
+      } catch (e) {
+        showToast(e.message);
+        return;
+      }
+      applyStudioOptions();
+      document.body.setAttribute('data-theme', pubData.studio.temaCor || 'pink-gold');
+      document.getElementById('cStudioName').textContent = pubData.studio.nome;
+      document.getElementById('cProName').textContent = pubData.studio.profissional + (pubData.studio.endereco ? ' • 📍 ' + pubData.studio.endereco : '');
+      renderStudioTopPills();
+      renderChips();
+      renderCatalog();
+      renderDays();
+
+      if (savedWhats) {
+        searchMyBookings(true);
+      }
+    });
+
+    function applyStudioOptions() {
+      const st = pubData.studio || {};
+      const w = document.getElementById('cWelcome');
+      const parts = [];
+      if (st.mensagemBoasVindas) parts.push('<div>' + esc(st.mensagemBoasVindas) + '</div>');
+      if (st.politicaCancelamento) parts.push('<div style="margin-top:6px; font-size:0.78rem; color:var(--text-muted);"><i class="fa-solid fa-circle-info"></i> ' + esc(st.politicaCancelamento) + '</div>');
+      if (st.cancelamentoMinHoras > 0) parts.push('<div style="margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Cancelamento online até ' + Number(st.cancelamentoMinHoras) + 'h antes do horário.</div>');
+      if (w && parts.length) { w.innerHTML = parts.join(''); w.classList.remove('hidden'); }
+      const hasPix = !!st.pixChave;
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
+      show('payCardPixTotal', hasPix);
+      show('payCardSinal', hasPix);
+      show('payCardLocal', st.aceitaPagarNoStudio !== false || !hasPix);
+      if (!hasPix) setPay('NO_LOCAL', document.getElementById('payCardLocal'));
+    }
+
+    function renderChips() {
+      const usedCats = [...new Set((pubData.catalogo || []).map(s => s.categoria || 'Geral'))];
+      const cats = ['Todos', ...usedCats];
+      const bar = document.getElementById('cChips');
+      bar.innerHTML = '';
+      cats.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (activeCat === c ? ' active' : '');
+        b.innerHTML = (window.NailBrand ? NailBrand.iconHtml(c === 'Todos' ? 'geral' : c, 20) + ' ' : '') + esc(c);
+        b.onclick = () => { activeCat = c; renderChips(); renderCatalog(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function openStudioWhatsAppFallback() {
+      const w = (pubData && pubData.studio && pubData.studio.whatsapp) ? pubData.studio.whatsapp : '';
+      const cleanW = normalizeBrPhone(w);
+      if (!cleanW) return showToast('WhatsApp do Studio não informado.');
+      const txt = encodeURIComponent('Olá! Gostaria de agendar um horário no Studio.');
+      window.location.href = 'https://wa.me/' + cleanW + '?text=' + txt;
+    }
+
+    function renderCatalog() {
+      const box = document.getElementById('cCatalog');
+      box.innerHTML = '';
+      if (!pubData.catalogo || pubData.catalogo.length === 0) {
+        box.innerHTML = `
+          <div style="background:var(--bg-card); border:1.5px dashed var(--primary); border-radius:22px; padding:28px 20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.05);">
+            <div style="font-size:2.4rem; margin-bottom:10px;">💅✨</div>
+            <h3 style="font-size:1.15rem; margin-bottom:8px; color:var(--text-main);">Agendamento Online</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">
+              Seja muito bem-vinda ao nosso Studio! Para escolher seu procedimento ou agendar um horário exclusivo, fale diretamente conosco pelo WhatsApp:
+            </p>
+            <button type="button" onclick="openStudioWhatsAppFallback()" style="display:inline-flex; align-items:center; gap:8px; background:#25d366; color:#fff; border:none; padding:12px 22px; border-radius:14px; font-weight:800; font-size:0.9rem; cursor:pointer; box-shadow:0 4px 14px rgba(37,211,102,0.3);">
+              <i class="fa-brands fa-whatsapp" style="font-size:1.15rem;"></i> Agendar pelo WhatsApp
+            </button>
+          </div>
+        `;
+        return;
+      }
+      const list = activeCat === 'Todos' ? pubData.catalogo : pubData.catalogo.filter(s => s.categoria === activeCat);
+      list.forEach(s => {
+        const own = window.NailBrand ? NailBrand.ownPhotos(s) : (s.fotoUrl ? [s.fotoUrl] : []);
+        const photoSrc = window.NailBrand ? NailBrand.servicePhoto(s) : (s.fotoUrl || '');
+        const isSel = selSrv && selSrv.id === s.id;
+        const el = document.createElement('div');
+        el.className = 'srv-card' + (isSel ? ' selected' : '');
+        el.dataset.id = s.id;
+        el.onclick = () => {
+          selSrv = s;
+          selSlot = '';
+          renderCatalog();
+          document.getElementById('cPrompt').classList.add('hidden');
+          document.getElementById('cScheduleArea').classList.remove('hidden');
+          const bnr = document.getElementById('cSelectedSrvBanner');
+          if (bnr) {
+            bnr.innerHTML = `<div><div style="font-size:0.7rem; font-weight:800; color:var(--primary); text-transform:uppercase;">Procedimento Escolhido</div><div style="font-weight:800; font-size:0.95rem;">💅 ${esc(s.nome)}</div></div><div style="text-align:right;"><div style="font-weight:900; font-size:1.05rem; color:var(--primary-dark);">R$ ${Number(s.preco).toFixed(2).replace('.', ',')}</div><div style="font-size:0.72rem; color:var(--text-muted);">⏱️ ${esc(s.duracaoMin)} min</div></div>`;
+          }
+          loadSlots();
+          setTimeout(() => {
+            const drawer = document.getElementById('cDrawer');
+            if (drawer) {
+              const topPos = drawer.getBoundingClientRect().top + window.pageYOffset - 16;
+              window.scrollTo({ top: topPos, behavior: 'smooth' });
+            }
+          }, 80);
+        };
+        const imgHtml = `<img class="srv-img" src="${esc(photoSrc)}" alt="${esc(s.nome)}" loading="lazy">`;
+        const mediaHtml = own.length
+          ? `<button type="button" class="srv-photo" data-act="open-gallery" data-srv-id="${esc(s.id)}" aria-label="Ver fotos de ${esc(s.nome)}">${imgHtml}${own.length > 1 ? `<span class="count">📷 ${own.length}</span>` : ''}</button>`
+          : imgHtml;
+        el.innerHTML = `
+          ${mediaHtml}
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.68rem; font-weight:800; color:var(--primary); text-transform:uppercase; display:flex; align-items:center; gap:5px;">${window.NailBrand ? NailBrand.iconHtml(s.categoria, 16) : ''} ${esc(s.categoria)} • ${esc(s.duracaoMin)} min</div>
+            <div style="font-weight:800; font-size:1rem; margin:2px 0;">${esc(s.nome)}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">${esc(s.descricao)}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:1.15rem; color:var(--primary-dark);">R$ ${Number(s.preco).toFixed(2).replace('.', ',')}</strong>
+              <span style="background:var(--gradient); color:#fff; padding:6px 12px; border-radius:10px; font-size:0.75rem; font-weight:800;">${isSel ? 'Selecionado' : 'Escolher'}</span>
+            </div>
+          </div>
+        `;
+        const imgEl = el.querySelector('.srv-img');
+        if (imgEl && window.NailBrand) NailBrand.attachFallback(imgEl, s.categoria, s.nome);
+        box.appendChild(el);
+      });
+    }
+
+    function isDayOpenFallback(iso, dow) {
+      const especiais = pubData.horariosEspeciais || [];
+      const sp = Array.isArray(especiais) ? especiais.find(x => x.data === iso) : (especiais && especiais[iso]);
+      if (sp) return String(sp.tipo || '').toUpperCase() === 'ESPECIAL';
+      const sem = pubData.horariosSemana;
+      if (sem && typeof sem === 'object' && sem[String(dow)]) return !!sem[String(dow)].ativo;
+      const allowedDays = String(pubData.studio.diasAtendimento || '1,2,3,4,5,6').split(',').map(x => Number(x.trim()));
+      return allowedDays.includes(dow);
+    }
+
+    function renderDays() {
+      const box = document.getElementById('cDays');
+      box.innerHTML = '';
+      const wdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+      const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+      const today = new Date();
+      let firstSelected = false;
+      const openSet = Array.isArray(pubData.diasAbertos) ? new Set(pubData.diasAbertos) : null;
+      const especiaisList = Array.isArray(pubData.horariosEspeciais) ? pubData.horariosEspeciais : [];
+      const specialOpen = new Set(especiaisList.filter(x => String(x.tipo || '').toUpperCase() === 'ESPECIAL').map(x => x.data));
+      const janela = Math.min(90, Math.max(1, Number(pubData.studio.janelaMaxDias || 30)));
+
+      for (let i = 0; i <= janela; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const iso = getLocalIsoDate(d);
+        if (openSet ? !openSet.has(iso) : !isDayOpenFallback(iso, d.getDay())) continue;
+
+        if (!firstSelected) {
+          selDate = iso;
+          firstSelected = true;
+        }
+        const p = document.createElement('div');
+        p.className = 'day-pill' + (specialOpen.has(iso) ? ' special' : '') + (selDate === iso ? ' active' : '');
+        const showMonth = i > 0 && d.getDate() === 1;
+        p.innerHTML = `<div style="font-size:0.68rem; font-weight:700;">${i === 0 ? 'Hoje' : wdays[d.getDay()]}</div><div style="font-size:1.15rem; font-weight:800;">${String(d.getDate()).padStart(2, '0')}</div>${showMonth ? `<div style="font-size:0.6rem; opacity:0.85;">${months[d.getMonth()]}</div>` : ''}`;
+        p.onclick = () => {
+          selDate = iso;
+          selSlot = '';
+          document.querySelectorAll('.day-pill').forEach(x => x.classList.remove('active'));
+          p.classList.add('active');
+          loadSlots();
+        };
+        box.appendChild(p);
+      }
+      if (!box.children.length) {
+        selDate = '';
+        box.innerHTML = '<div style="padding:10px; font-size:0.84rem; color:var(--text-muted);">Agenda sem datas disponíveis no momento. Fale com o Studio pelo WhatsApp.</div>';
+      }
+    }
+
+    async function loadSlots() {
+      if (!selSrv || !selDate) return;
+      const grid = document.getElementById('cSlots');
+      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.84rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando agenda...</div>';
+      document.getElementById('cForm').classList.add('hidden');
+      let slots = [];
+      try {
+        const res = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
+        slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
+      } catch (e) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.84rem;">' + esc(e.message) + '</div>';
+        return;
+      }
+      grid.innerHTML = '';
+      if (!slots.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.84rem;">Dia sem expediente. Escolha outra data acima!</div>';
+        return;
+      }
+      if (!slots.some(s => s.disponivel)) {
+        const note = document.createElement('div');
+        note.style.cssText = 'grid-column:1/-1; text-align:center; padding:6px; color:var(--text-muted); font-size:0.8rem;';
+        note.textContent = 'Dia lotado 😕 Tente outra data acima.';
+        grid.appendChild(note);
+      }
+      slots.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slot ' + (s.disponivel ? '' : 'busy');
+        b.disabled = !s.disponivel;
+        const lbl = s.disponivel ? 'LIVRE' : (s.motivo === 'PASSOU' ? 'ENCERRADO' : 'OCUPADO');
+        b.innerHTML = `<span>${esc(s.horaInicio)}</span><span style="font-size:0.58rem; color:${s.disponivel?'#10b981':'#94a3b8'}">${lbl}</span>`;
+        if (s.disponivel) {
+          b.onclick = () => {
+            selSlot = s.horaInicio;
+            document.querySelectorAll('.slot').forEach(x => x.classList.remove('selected'));
+            b.classList.add('selected');
+            document.getElementById('cForm').classList.remove('hidden');
+          };
+        }
+        grid.appendChild(b);
+      });
+    }
+
+    function setPay(opt, el) {
+      payOpt = opt;
+      document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function submitBooking() {
+      const clienteNome = document.getElementById('cNome').value.trim();
+      const clienteWhatsApp = document.getElementById('cWhats').value.trim();
+      if (clienteNome.length < 2 || !isValidBrPhone(clienteWhatsApp)) return alert('Preencha seu Nome e WhatsApp com DDD, ex: (11) 99999-9999');
+      const btn = document.getElementById('cBtnSubmit');
+      const old = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reservando seu horário...';
+      try {
+        const res = await rpc('createCustomerBooking', {
+          data: selDate,
+          horaInicio: selSlot,
+          clienteNome,
+          clienteWhatsApp,
+          servicoId: selSrv.id,
+          metodoPagamento: payOpt,
+          observacoes: ((document.getElementById('cObs') || {}).value || '').trim()
+        });
+        localStorage.setItem('NAIL_CLIENT_NAME', clienteNome);
+        localStorage.setItem('NAIL_CLIENT_WHATS', clienteWhatsApp);
+        lastRes = res.reserva;
+        showModal(res.reserva);
+        loadSlots();
+        searchMyBookings(true);
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = old;
+      }
+    }
+
+    
+    function handleCopyPixCopiaCola() {
+      if (!lastRes || !lastRes.pixCopiaECola) {
+        alert('Código Pix não disponível para este agendamento.');
+        return;
+      }
+      copyToClipboardUniversal(lastRes.pixCopiaECola, 'Código Pix Copia e Cola');
+      const fb = document.getElementById('cPixCopyFeedback');
+      if (fb) {
+        fb.style.display = 'block';
+        setTimeout(() => { fb.style.display = 'none'; }, 4000);
+      }
+    }
+
+    function handleCopyChavePix() {
+      const key = (pubData.studio && pubData.studio.pixChave) ? pubData.studio.pixChave : '';
+      if (!key) {
+        alert('Chave Pix não cadastrada pelo Studio.');
+        return;
+      }
+      copyToClipboardUniversal(key, 'Chave Pix');
+    }
+
+    function showModal(r) {
+      const [y, m, d] = r.data.split('-');
+      const ticketEl = document.getElementById('cTicketBox');
+      if (ticketEl) {
+        const pagLabel = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal 50% via Pix' : 'Pix Valor Total');
+        ticketEl.innerHTML = `
+          <div class="ticket-row"><span>💅 Procedimento:</span><strong>${esc(r.servicoNome)}</strong></div>
+          <div class="ticket-row"><span>📅 Data e Hora:</span><strong>${esc(d)}/${esc(m)}/${esc(y)} às ${esc(r.horaInicio)}</strong></div>
+          <div class="ticket-row"><span>👤 Cliente:</span><strong>${esc(r.clienteNome)}</strong></div>
+          <div class="ticket-row"><span>💵 Valor Total:</span><strong>R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')}</strong></div>
+          <div class="ticket-row" style="margin-bottom:0;"><span>💳 Pagamento:</span><strong>${pagLabel} (#${esc(r.id)})</strong></div>
+        `;
+      }
+      const icsBtn = document.getElementById('cIcsBtn');
+      if (icsBtn) icsBtn.onclick = () => downloadIcs(r);
+      const paidBtn = document.getElementById('cBtnPaid');
+      if (paidBtn) {
+        const informed = /CLIENTE_INFORMOU_PIX|PIX_CONFIRMADO/.test(r.statusPagamento || '');
+        paidBtn.disabled = informed;
+        paidBtn.innerHTML = informed ? 'Manicure Avisada!' : '<i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio';
+      }
+      const gcalEl = document.getElementById('cGCalLink');
+      if (gcalEl) {
+        gcalEl.href = buildGoogleCalendarUrl({
+          id: r.id, data: r.data, horaInicio: r.horaInicio, horaFim: r.horaFim,
+          clienteNome: r.clienteNome, servicoNome: r.servicoNome, valor: r.valorTotal,
+          metodoPagamento: r.metodoPagamento, statusPagamento: r.statusPagamento
+        }, pubData.studio.nome);
+      }
+      document.getElementById('cModalSummary').textContent = `${r.clienteNome}, seu horário para ${r.servicoNome} dia ${d}/${m}/${y} às ${r.horaInicio} foi reservado!`;
+      const pixBox = document.getElementById('cPixBox');
+      if (r.metodoPagamento.includes('PIX')) {
+        pixBox.classList.remove('hidden');
+        document.getElementById('cPixVal').textContent = `R$ ${Number(r.valorCobradoAgora).toFixed(2).replace('.', ',')}`;
+        document.getElementById('cPixRaw').textContent = r.pixCopiaECola || '';
+        document.getElementById('cChavePixText').textContent = pubData.studio.pixChave || 'Não informada';
+        document.getElementById('cTitularPixText').textContent = 'Titular: ' + (pubData.studio.pixRecebedor || pubData.studio.nome || 'Studio');
+        const qr = document.getElementById('cQrCanvas');
+        qr.innerHTML = '';
+        if (typeof QRCode === 'function') {
+          new QRCode(qr, { text: r.pixCopiaECola || pubData.studio.pixChave || 'PIX', width: 165, height: 165 });
+        }
+      } else {
+        pixBox.classList.add('hidden');
+      }
+      const metodoTxt = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal de 50% via Pix' : 'Pix Valor Total');
+      const msgTextoPuro = 
+`Olá! Acabei de fazer um agendamento online:
+
+💅 Procedimento: ${r.servicoNome}
+📅 Data: ${d}/${m}/${y}
+⏰ Horário: ${r.horaInicio} às ${r.horaFim}
+👤 Cliente: ${r.clienteNome}
+💵 Valor: R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')}
+💳 Pagamento: ${metodoTxt}
+🔖 Reserva: #${r.id}
+
+Gostaria de confirmar meu horário!`;
+
+      const wEl = document.getElementById('cWhatsLink');
+      const studioWhats = r.whatsappStudio || pubData.studio.whatsapp || '';
+      const cleanStudioPhone = normalizeBrPhone(studioWhats);
+      const waApiUrl = 'https://api.whatsapp.com/send?phone=' + cleanStudioPhone + '&text=' + encodeURIComponent(msgTextoPuro);
+      
+      wEl.href = waApiUrl;
+      wEl.onclick = (e) => {
+        if (e) e.preventDefault();
+        window.location.href = waApiUrl;
+      };
+      wEl.style.display = cleanStudioPhone ? 'flex' : 'none';
+      document.getElementById('cPixModal').classList.add('open');
+    }
+
+    async function notifyPaid() {
+      if (!lastRes) return;
+      // O servidor só aceita o aviso com o WhatsApp da própria reserva.
+      const phone = lastRes.clienteWhatsApp || localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+      try {
+        await rpc('notifyPixPaidByCustomer', lastRes.id, phone);
+      } catch (e) {
+        alert(e.message);
+        return;
+      }
+      document.getElementById('cBtnPaid').textContent = 'Manicure Avisada!';
+      document.getElementById('cBtnPaid').disabled = true;
+    }
+
+    
+    // ----------------------------------------------------------- GALERIA DE FOTOS
+    let gal = { list: [], i: 0, srv: null };
+
+    function openGallery(srvId) {
+      const srv = (pubData.catalogo || []).find(x => x.id === srvId);
+      const fotos = srv && window.NailBrand ? NailBrand.ownPhotos(srv) : [];
+      if (!fotos.length) return;
+      gal = { list: fotos, i: 0, srv };
+      document.getElementById('gTitle').textContent = srv.nome;
+      document.getElementById('gDots').innerHTML = fotos.length > 1 ? fotos.map(() => '<span></span>').join('') : '';
+      document.querySelectorAll('#cGallery .gallery-nav').forEach(b => b.classList.toggle('hidden', fotos.length < 2));
+      showGalleryPhoto();
+      document.getElementById('cGallery').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showGalleryPhoto() {
+      const img = document.getElementById('gImg');
+      const fallbackUrl = (window.NailBrand && gal.srv) ? NailBrand.thumbFor(gal.srv.categoria, gal.srv.nome) : '';
+      img.onerror = fallbackUrl ? () => { img.onerror = null; img.src = fallbackUrl; } : null;
+      img.src = gal.list[gal.i];
+      document.getElementById('gCount').textContent = gal.list.length > 1 ? `Foto ${gal.i + 1} de ${gal.list.length} • trabalhos do Studio` : 'Trabalho do Studio';
+      document.querySelectorAll('#gDots span').forEach((d, k) => d.classList.toggle('on', k === gal.i));
+    }
+
+    function galleryStep(d) {
+      if (gal.list.length < 2) return;
+      gal.i = (gal.i + d + gal.list.length) % gal.list.length;
+      showGalleryPhoto();
+    }
+
+    function closeGallery() {
+      document.getElementById('cGallery').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    (function setupGallerySwipe() {
+      let x0 = null;
+      document.addEventListener('DOMContentLoaded', () => {
+        const stage = document.getElementById('gStage');
+        if (stage) {
+          stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+          stage.addEventListener('touchend', e => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 40) galleryStep(dx < 0 ? 1 : -1);
+            x0 = null;
+          });
+        }
+        const choose = document.getElementById('gChoose');
+        if (choose) {
+          choose.onclick = () => {
+            const srv = gal.srv;
+            closeGallery();
+            if (!srv) return;
+            const card = [...document.querySelectorAll('.srv-card')].find(c => c.dataset.id === srv.id);
+            if (card) card.click();
+          };
+        }
+        document.addEventListener('keydown', e => {
+          const el = document.getElementById('cGallery');
+          if (!el || el.classList.contains('hidden')) return;
+          if (e.key === 'Escape') closeGallery();
+          if (e.key === 'ArrowRight') galleryStep(1);
+          if (e.key === 'ArrowLeft') galleryStep(-1);
+        });
+      });
+    })();
+
+    // Handler Nativo do Botão Voltar do Android na Página da Cliente
+    window.handleAndroidBackButton = function() {
+      const galEl = document.getElementById('cGallery');
+      if (galEl && !galEl.classList.contains('hidden')) {
+        closeGallery();
+        return 'HANDLED';
+      }
+      const pixModal = document.getElementById('cPixModal');
+      if (pixModal && pixModal.classList.contains('open')) {
+        pixModal.classList.remove('open');
+        return 'HANDLED';
+      }
+      const myView = document.getElementById('cMyBookingsView');
+      if (myView && !myView.classList.contains('hidden')) {
+        switchClientView('book');
+        return 'HANDLED';
+      }
+      const formEl = document.getElementById('cForm');
+      if (formEl && !formEl.classList.contains('hidden')) {
+        formEl.classList.add('hidden');
+        return 'HANDLED';
+      }
+      return 'EXIT';
+    };
+
+    // Centraliza campo acima do teclado virtual ao digitar no celular
+    document.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (t && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) {
+        setTimeout(() => {
+          try {
+            t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (err) {}
+        }, 280);
+      }
+    });
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // Delegação segura (Meus Horários + Galeria): dados em data-*, nunca código dentro de on*="...".
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      if (el.dataset.act === 'open-gallery') {
+        e.stopPropagation();
+        openGallery(el.dataset.srvId);
+        return;
+      }
+      const r = myBookingsCache[el.dataset.idx];
+      if (!r) return;
+      if (el.dataset.act === 'my-pix') reopenBookingModal(Number(el.dataset.idx));
+      else if (el.dataset.act === 'my-cancel') cancelMyBooking(r.id);
+      else if (el.dataset.act === 'my-rebook') bookAgain(r.servicoId || '', r.servicoNome || '');
+    });
+  </script>
+</body>
+</html>

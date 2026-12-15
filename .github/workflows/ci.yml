@@ -1,0 +1,88 @@
+name: CI — Worker Tests & Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    name: Cloudflare Worker (Vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+  android-build:
+    name: Android APK (Unit Tests + Debug Build)
+    runs-on: ubuntu-latest
+    env:
+      WORKER_BASE_URL: ${{ vars.WORKER_BASE_URL }}
+      GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x android-app/gradlew
+
+      - name: Run Android unit tests and build Debug APK
+        working-directory: android-app
+        run: |
+          ARGS=()
+          if [ -n "${WORKER_BASE_URL:-}" ]; then
+            ARGS+=("-PWORKER_BASE_URL=${WORKER_BASE_URL}")
+          fi
+          if [ -n "${GOOGLE_WEB_CLIENT_ID:-}" ]; then
+            ARGS+=("-PGOOGLE_WEB_CLIENT_ID=${GOOGLE_WEB_CLIENT_ID}")
+          fi
+          ./gradlew testDebugUnitTest assembleDebug --stacktrace "${ARGS[@]}"
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nail-studio-pro-debug-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
