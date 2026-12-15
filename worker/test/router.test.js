@@ -138,7 +138,9 @@ describe('router', () => {
         : new Response(JSON.stringify({ values: 'secret detail' }))),
     });
     const res = await bad.fetch(new Request(`${ORIGIN}/api/rpc`, {
-      method: 'POST', body: JSON.stringify({ fn: 'getPublicBootstrapData', sid: SID }),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fn: 'getPublicBootstrapData', sid: SID }),
     }), env, execCtx);
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ ok: false, error: 'Erro interno. Tente novamente.' });

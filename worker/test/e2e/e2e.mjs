@@ -1,7 +1,7 @@
 // Teste de ponta a ponta: páginas servidas pelo Worker (`wrangler dev`) falando com um Google falso.
 // Uso: npm run e2e   (E2E_SHOTS=<pasta> também salva screenshots 390x844 @2x)
 // Primeira vez numa máquina nova: `npm run e2e:install-browser` (baixa o Chromium do Playwright). Ver README.md.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -90,6 +90,17 @@ function freePort() {
   });
 }
 
+function killTree(child) {
+  if (!child || !child.pid) return;
+  try {
+    if (process.platform === 'win32') {
+      execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    } else {
+      process.kill(-child.pid, 'SIGTERM');
+    }
+  } catch (e) {}
+}
+
 async function startWrangler(googleBase) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nsp-e2e-'));
   const envFile = path.join(tmp, '.dev.vars');
@@ -103,16 +114,22 @@ async function startWrangler(googleBase) {
   ].join('\n'));
   const port = await freePort();
   const inspector = await freePort();
-  const child = spawn('npx', [
+  const wranglerArgs = [
     'wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(inspector),
     '--env-file', envFile, '--persist-to', path.join(tmp, 'state'),
     '--show-interactive-dev-session=false', '--log-level', 'warn',
-  ], {
-    cwd: WORKER_DIR,
-    env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_CF_FETCH_ENABLED: 'false', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', CI: '1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true,
-  });
+  ];
+  const isWin = process.platform === 'win32';
+  const child = spawn(
+    isWin ? 'cmd.exe' : 'npx',
+    isWin ? ['/c', 'npx.cmd', ...wranglerArgs] : wranglerArgs,
+    {
+      cwd: WORKER_DIR,
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_CF_FETCH_ENABLED: 'false', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', CI: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      detached: !isWin,
+    }
+  );
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
   child.stderr.on('data', (d) => { log += d; });
@@ -121,7 +138,7 @@ async function startWrangler(googleBase) {
   const deadline = Date.now() + 90_000;
   for (;;) {
     if (child.exitCode !== null) {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
       throw new Error('wrangler dev saiu:\n' + log);
     }
     try {
@@ -129,8 +146,8 @@ async function startWrangler(googleBase) {
       if (r.ok) break;
     } catch (e) {}
     if (Date.now() > deadline) {
-      try { process.kill(-child.pid, 'SIGTERM'); } catch (e) {}
-      fs.rmSync(tmp, { recursive: true, force: true });
+      killTree(child);
+      try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
       throw new Error('wrangler dev não respondeu a tempo:\n' + log);
     }
     await new Promise((r) => setTimeout(r, 500));
@@ -139,8 +156,8 @@ async function startWrangler(googleBase) {
     origin,
     log: () => log,
     stop: () => {
-      try { process.kill(-child.pid, 'SIGTERM'); } catch (e) {}
-      fs.rmSync(tmp, { recursive: true, force: true });
+      killTree(child);
+      try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {}
     },
   };
 }

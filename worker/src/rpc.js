@@ -1,6 +1,6 @@
 // Tabela de acesso e despacho das funções RPC.
 import { publicHandlers } from './handlers/public.js';
-import { authHandlers, adminAuthHandlers } from './handlers/auth.js';
+import { authHandlers, adminAuthHandlers, readTokenVersion } from './handlers/auth.js';
 import { adminHandlers } from './handlers/admin.js';
 import { calendarHandlers } from './calendar.js';
 import { onboardingHandlers } from './handlers/onboarding.js';
@@ -17,9 +17,9 @@ const add = (access, handlers) => {
     if (typeof fn === 'function') TABLE.set(name, { access, fn });
   }
 };
-add('open', pick(authHandlers, ['authenticateAdmin']));
+add('open', pick(authHandlers, ['authenticateAdmin', 'authGoogleNative']));
 add('public', publicHandlers);
-add('studio', pick(adminAuthHandlers, ['adminSetPin', 'checkAuthStatus']));
+add('studio', pick(adminAuthHandlers, ['adminSetPin', 'checkAuthStatus', 'adminLogoutAllDevices']));
 add('studio', adminHandlers);
 add('studio', pick(calendarHandlers, [
   'adminGetGcalStatus', 'adminTestGcal', 'adminDisconnectGcal', 'adminSaveGcalWebhook', 'adminGetCalendarConnectToken',
@@ -39,6 +39,10 @@ const fail = (status, error) => reply(status, { ok: false, error });
 
 export async function handleRpc(request, env, g, execCtx) {
   if (request.method !== 'POST') return fail(405, 'Método não permitido.');
+  const ct = String(request.headers.get('Content-Type') || '').toLowerCase();
+  if (!ct.includes('application/json')) {
+    return fail(415, 'Content-Type deve ser application/json.');
+  }
 
   let body;
   try {
@@ -71,7 +75,13 @@ export async function handleRpc(request, env, g, execCtx) {
       const kind = entry.access;
       if (!session || session.kind !== kind) throw new AuthError('Sessão expirada. Entre novamente.');
       ctx.session = session;
-      if (kind === 'studio') ctx.sid = session.sid;
+      if (kind === 'studio') {
+        const expectedTv = await readTokenVersion(g, session.sid);
+        if (expectedTv > 0 && Number(session.tv || 0) !== expectedTv) {
+          throw new AuthError('Sessão expirada. Entre novamente.');
+        }
+        ctx.sid = session.sid;
+      }
     }
 
     const data = await entry.fn(ctx, ...args);

@@ -21,6 +21,13 @@ clientes usam hoje **para de funcionar**. Siga esta ordem, sem pular:
 2. `cd worker && npm install`
 3. `npx wrangler login`
 4. `npx wrangler kv namespace create RATE_LIMIT` e cole o `id` impresso em `wrangler.toml` (no lugar de `REPLACE_WITH_KV_ID`).
+5. **(Opcional, recomendado para fotos reais no catálogo)** Crie um bucket R2 (10 GB grátis) para armazenar até 8 fotos por serviço (máx. 2,5 MB por foto, servidas em `/api/photos/<sid>/<arquivo>`):
+
+   ```
+   npx wrangler r2 bucket create nail-studio-pro-photos
+   ```
+
+   Depois descomente o bloco `[[r2_buckets]]` (`binding = "PHOTOS"`) em `worker/wrangler.toml`. Sem o bucket R2, o Worker ainda aceita imagens inline leves (até 45 KB).
 
 ## 2. Google Cloud Console
 
@@ -30,6 +37,7 @@ Tudo em https://console.cloud.google.com, no projeto do app, menu **APIs e servi
 2. Em **Credenciais**, abra o cliente OAuth do app (tipo "Aplicativo da Web"). Em **URIs de redirecionamento autorizados**, adicione:
    - `https://<worker>/api/oauth/callback` (o `<worker>` é o endereço que o deploy mostrar; faça o deploy uma vez e volte aqui);
    - `https://developers.google.com/oauthplayground` (só para gerar o refresh token do passo 4; pode tirar depois).
+   - Para o **login Google nativo em 1 toque no APK Android** (`authGoogleNative`), mantenha o Client ID Web em `GOOGLE_CLIENT_ID` (o mesmo configurado no Android `CredentialManager`); caso use client IDs adicionais, cadastre-os em `GOOGLE_ALLOWED_CLIENT_IDS` (separados por vírgula).
 
    Clique em **Salvar**.
 3. Ainda no cliente OAuth, clique em **Adicionar secret** (ou "Add secret"). Copie o secret novo na hora e guarde: o Google pode não mostrá-lo de novo. **Não apague o secret antigo ainda** (isso é a seção 4).

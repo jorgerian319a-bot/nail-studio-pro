@@ -94,7 +94,7 @@ export function createGoogle(env, fetchImpl = fetch) {
 
   return {
     async readTab(sid, tab) {
-      const res = await authed(valuesUrl(sid, tab, '!A1:Z500'), 'GET');
+      const res = await authed(valuesUrl(sid, tab, '!A:Z'), 'GET');
       // O Google responde 400 quando a aba não existe.
       if (res.status === 400) return [];
       await ok(res, 'Ler aba');
@@ -113,11 +113,28 @@ export function createGoogle(env, fetchImpl = fetch) {
 
     // Regrava a aba inteira (apaga e escreve). Não usar em Agendamentos: lá só updateRange/appendRow.
     async writeTab(sid, tab, rows) {
-      await ok(await authed(valuesUrl(sid, tab, '!A1:Z500:clear'), 'POST'), 'Limpar aba');
+      await ok(await authed(valuesUrl(sid, tab, '!A:Z:clear'), 'POST'), 'Limpar aba');
       await ok(
         await authed(valuesUrl(sid, tab, '!A1?valueInputOption=USER_ENTERED'), 'PUT', { values: clean(rows) }),
         'Gravar aba'
       );
+    },
+
+    // Cria uma aba se ainda não existir (ignora erro 400 de aba duplicada).
+    async ensureTab(sid, tab, headerRow = null) {
+      const existing = await authed(valuesUrl(sid, tab, '!A1:A1'), 'GET');
+      if (existing.ok) return;
+      if (existing.status !== 400) await ok(existing, 'Verificar aba');
+      const res = await authed(`${sheetsHost}/v4/spreadsheets/${encodeURIComponent(sid)}:batchUpdate`, 'POST', {
+        requests: [{ addSheet: { properties: { title: tab } } }],
+      });
+      if (res.status !== 400) await ok(res, 'Criar aba');
+      if (headerRow && Array.isArray(headerRow) && headerRow.length) {
+        await ok(
+          await authed(valuesUrl(sid, tab, '!A1?valueInputOption=USER_ENTERED'), 'PUT', { values: clean([headerRow]) }),
+          'Inicializar cabeçalho da aba'
+        );
+      }
     },
 
     // Grava só as células do intervalo (ex.: 'Agendamentos!K5:L5'); o resto da aba fica intacto.
@@ -229,6 +246,36 @@ export function createGoogle(env, fetchImpl = fetch) {
       await ok(res, 'Apagar evento');
     },
 
+    async updateCalendarEvent(token, eventId, event) {
+      const res = await call(`${apiHost}/calendar/v3/calendars/primary/events/${encodeURIComponent(eventId)}`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(event),
+      });
+      if (res.status === 404 || res.status === 410) return null;
+      await ok(res, 'Atualizar evento');
+      return res.json();
+    },
+
+    async listCalendarEvents(token, timeMin, timeMax) {
+      const qs = new URLSearchParams({
+        singleEvents: 'true',
+        orderBy: 'startTime',
+        timeMin,
+        timeMax,
+        maxResults: '100',
+      });
+      const res = await ok(
+        await call(`${apiHost}/calendar/v3/calendars/primary/events?${qs.toString()}`, {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        'Listar eventos da Agenda'
+      );
+      const data = await res.json();
+      return (data.items || []).filter((ev) => ev && ev.status !== 'cancelled' && ev.transparency !== 'transparent');
+    },
+
     // Web App do Apps Script do studio (só script.google.com; quem chama valida a URL).
     async postWebhook(url, payload) {
       const res = await ok(
@@ -269,6 +316,34 @@ export function createGoogle(env, fetchImpl = fetch) {
       const verified = d.verified_email === true || d.email_verified === true;
       if (!d.email || !verified) throw new UserError('O e-mail da conta Google não está verificado.');
       return { email: String(d.email).toLowerCase(), name: d.name || '' };
+    },
+
+    // Valida ID Token do Login Google nativo (Android CredentialManager / GIS).
+    async verifyIdToken(idToken) {
+      const raw = String(idToken || '').trim();
+      if (!raw) throw new AuthError('Token do Google ausente.');
+      const res = await call(`${oauthHost}/tokeninfo?id_token=${encodeURIComponent(raw)}`, { method: 'GET' });
+      if (res.status === 400 || res.status === 401) {
+        throw new AuthError('Token do Google inválido ou expirado.');
+      }
+      await ok(res, 'Validar ID Token do Google');
+      const d = await res.json();
+      const allowedAuds = [
+        env.GOOGLE_CLIENT_ID,
+        ...String(env.GOOGLE_ALLOWED_CLIENT_IDS || '').split(',').map((x) => x.trim()),
+      ].filter(Boolean);
+      if (allowedAuds.length && !allowedAuds.includes(String(d.aud || ''))) {
+        throw new AuthError('Token do Google não pertence a este aplicativo.');
+      }
+      if (d.iss && d.iss !== 'accounts.google.com' && d.iss !== 'https://accounts.google.com') {
+        throw new AuthError('Emissor do token Google inválido.');
+      }
+      if (d.exp !== undefined && Number(d.exp) <= Math.floor(Date.now() / 1000)) {
+        throw new AuthError('Token do Google expirado.');
+      }
+      const verified = d.email_verified === true || d.email_verified === 'true' || d.verified_email === true;
+      if (!d.email || !verified) throw new UserError('O e-mail da conta Google não está verificado.');
+      return { email: String(d.email).trim().toLowerCase(), name: d.name || '', sub: d.sub || '' };
     },
   };
 }

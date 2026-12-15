@@ -18,20 +18,25 @@ export function createFakeGoogle(seed = {}, opts = {}) {
   const live = new Set();
   const cellKey = (sid, tab, r, c) => [sid, tab, r, c].join('\u0000');
 
-  // 'A1' / 'K5' -> { r, c } (0-based); 'A1:Z500' -> { start, end }.
+  // 'A1' / 'K5' -> { r, c }; 'A' / 'Z' -> { r: null, c } (coluna inteira, ex.: 'A:Z' ou 'A:A').
   function parseCell(a1) {
-    const m = /^([A-Z]+)(\d+)$/.exec(a1);
+    const m = /^([A-Z]+)(\d*)$/.exec(a1);
     if (!m) return null;
     let c = 0;
     for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64);
-    return { r: Number(m[2]) - 1, c: c - 1 };
+    return { r: m[2] ? Number(m[2]) - 1 : null, c: c - 1 };
   }
-  function parseRange(rng) {
-    const part = rng.includes('!') ? rng.split('!')[1] : 'A1:Z1000';
+  function parseRange(rng, tabRows) {
+    const part = rng.includes('!') ? rng.split('!')[1] : 'A:Z';
     const [a, b] = part.split(':');
     const start = parseCell(a);
     const end = b ? parseCell(b) : start;
-    return { start, end };
+    if (!start || !end) return { start: null, end: null };
+    const maxRow = Math.max((tabRows || []).length - 1, 0);
+    return {
+      start: { r: start.r === null ? 0 : start.r, c: start.c },
+      end: { r: end.r === null ? maxRow : end.r, c: end.c },
+    };
   }
   function storeCell(sid, tab, r, c, raw, userEntered) {
     const rows = db[sid][tab];
@@ -82,11 +87,44 @@ export function createFakeGoogle(seed = {}, opts = {}) {
       return json(opts.userinfo || { email: 'Fake@Example.com', verified_email: true, name: 'Fake User' });
     }
 
+    if (method === 'GET' && path === '/tokeninfo') {
+      const idToken = url.searchParams.get('id_token') || '';
+      if (typeof opts.tokeninfo === 'function') {
+        const out = opts.tokeninfo(idToken);
+        if (!out) return json({ error_description: 'Invalid Value' }, 400);
+        return json(out);
+      }
+      if (idToken === 'invalid') return json({ error_description: 'Invalid Value' }, 400);
+      return json(opts.tokeninfo || {
+        aud: 'cid',
+        email: 'Fake@Example.com',
+        email_verified: 'true',
+        name: 'Fake User',
+        exp: String(Math.floor(Date.now() / 1000) + 3600),
+        iss: 'https://accounts.google.com',
+        sub: 'sub-1',
+      });
+    }
+
     if (method === 'POST' && path === '/v4/spreadsheets') {
       const id = 'fake-sheet-' + ++counter;
       db[id] = {};
       for (const s of body.sheets || []) db[id][s.properties.title] = [];
       return json({ spreadsheetId: id });
+    }
+
+    let bm = path.match(/^\/v4\/spreadsheets\/([^/]+):batchUpdate$/);
+    if (bm && method === 'POST') {
+      const sid = bm[1];
+      if (!db[sid]) return json({ error: { message: 'Not found' } }, 404);
+      for (const req of (body && body.requests) || []) {
+        if (req && req.addSheet && req.addSheet.properties && req.addSheet.properties.title) {
+          const title = req.addSheet.properties.title;
+          if (db[sid][title]) return json({ error: { message: 'Sheet already exists' } }, 400);
+          db[sid][title] = [];
+        }
+      }
+      return json({ spreadsheetId: sid, replies: [] });
     }
 
     let m = path.match(/^\/v4\/spreadsheets\/([^/]+)\/values\/(.+)$/);
@@ -99,7 +137,7 @@ export function createFakeGoogle(seed = {}, opts = {}) {
       const tab = rng.split('!')[0];
       if (!db[sid] || !db[sid][tab]) return json({ error: { message: 'Unable to parse range: ' + rng } }, 400);
       const userEntered = url.searchParams.get('valueInputOption') === 'USER_ENTERED';
-      const { start, end } = parseRange(rng);
+      const { start, end } = parseRange(rng, db[sid][tab]);
       if (!start) return json({ error: { message: 'Unable to parse range: ' + rng } }, 400);
       if (method === 'GET') {
         const values = db[sid][tab].slice(start.r, end.r + 1).map((r) => r.slice(start.c, end.c + 1));
@@ -138,7 +176,14 @@ export function createFakeGoogle(seed = {}, opts = {}) {
       return json({ user: { emailAddress: opts.serviceEmail || 'motor@nailstudio.example' } });
     }
 
+    if (method === 'GET' && path === '/calendar/v3/calendars/primary/events') {
+      const items = typeof opts.calendarEvents === 'function'
+        ? opts.calendarEvents(url.searchParams)
+        : (opts.calendarEvents || []);
+      return json({ items });
+    }
     if (method === 'POST' && path === '/calendar/v3/calendars/primary/events') return json({ id: 'fake-event-' + ++counter });
+    if (method === 'PATCH' && path.startsWith('/calendar/v3/calendars/primary/events/')) return json({ id: path.split('/').pop(), ...(body || {}) });
     if (method === 'DELETE' && path.startsWith('/calendar/v3/calendars/primary/events/')) return new Response(null, { status: 204 });
 
     if (method === 'POST' && url.hostname === 'script.google.com') {

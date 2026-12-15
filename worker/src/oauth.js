@@ -7,7 +7,7 @@
 // e o resultado para a web volta no fragmento (#...), que não é enviado ao servidor nem aos logs.
 import { signToken, verifyToken } from './session.js';
 import { UserError } from './errors.js';
-import { findAccountByEmail, issueStudioSession } from './handlers/auth.js';
+import { findAccountByEmail, issueStudioSession, readTokenVersion } from './handlers/auth.js';
 import { upsertConfig } from './calendar.js';
 import { sanitizeCell } from './util.js';
 
@@ -131,7 +131,8 @@ export async function handleOAuthCallback(request, env, g) {
     const { email, name } = await g.userEmail(tokens && tokens.access_token);
     const conta = await findAccountByEmail(g, env, email);
     if (conta) {
-      const token = await issueStudioSession(env, conta);
+      const tv = await readTokenVersion(g, conta.sid);
+      const token = await issueStudioSession(env, { ...conta, tv });
       return finish(origin, app, { google_auth: 'success', token, email, intent: state.intent });
     }
     if (state.intent === 'recover') return fail(origin, app, MSG.notFound);

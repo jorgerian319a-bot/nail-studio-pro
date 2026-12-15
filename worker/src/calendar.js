@@ -20,14 +20,19 @@ export function isRealEventId(id) {
   return !!s && !s.startsWith('GCAL-') && !s.startsWith('DELETED_');
 }
 
+function normalizeCalendarConfig(cfgMap = {}) {
+  const v = (k) => String(cfgMap[k] || '').trim();
+  const refreshToken = v('GCAL_REFRESH_TOKEN') || String(cfgMap.refreshToken || '').trim();
+  const webhookUrl = v('GCAL_WEBHOOK_URL') || String(cfgMap.webhookUrl || '').trim();
+  const connectedEmail = v('GCAL_CONNECTED_EMAIL') || v('ADMIN_LOGIN_ID') || String(cfgMap.connectedEmail || '').trim();
+  const syncFlag = v('SINCRONIZAR_AGENDA') || String(cfgMap.sincronizarAgenda || '').trim();
+  const syncEnabled = !/^(NAO|NÃO|FALSE|0)$/i.test(syncFlag);
+  return { refreshToken, webhookUrl, connectedEmail, syncEnabled };
+}
+
 async function readConfig(ctx, sid) {
   const { cfgMap } = await loadStudio(ctx.g, sid, ctx.origin);
-  const v = (k) => String(cfgMap[k] || '').trim();
-  return {
-    refreshToken: v('GCAL_REFRESH_TOKEN'),
-    webhookUrl: v('GCAL_WEBHOOK_URL'),
-    connectedEmail: v('GCAL_CONNECTED_EMAIL') || v('ADMIN_LOGIN_ID'),
-  };
+  return normalizeCalendarConfig(cfgMap);
 }
 
 // Grava chaves em Configuracoes (ler-alterar-gravar), preservando as demais linhas.
@@ -62,17 +67,26 @@ function buildEvent(b) {
   };
 }
 
-// CREATE -> { eventId }; DELETE -> {}; qualquer falha ou studio sem agenda -> null. Nunca lança.
+// CREATE -> { eventId }; UPDATE -> { eventId }; DELETE -> {}; qualquer falha ou studio sem agenda -> null. Nunca lança.
 export async function syncCalendar(ctx, action, booking = null, eventId = null) {
   try {
     const cfg = await readConfig(ctx, sidOf(ctx));
+    if (!cfg.syncEnabled) return null;
     const wantsDelete = action === 'DELETE' && isRealEventId(eventId);
-    if (action === 'CREATE' ? !booking : !wantsDelete) return null;
+    const wantsUpdate = action === 'UPDATE' && !!booking && isRealEventId(eventId);
+    if (action === 'CREATE' && !booking) return null;
+    if (action === 'DELETE' && !wantsDelete) return null;
+    if (action === 'UPDATE' && !wantsUpdate) return null;
+    if (!['CREATE', 'UPDATE', 'DELETE'].includes(action)) return null;
 
     if (cfg.refreshToken) {
       try {
         const token = await ctx.g.calendarAccessToken(cfg.refreshToken);
         if (action === 'CREATE') return { eventId: await ctx.g.createCalendarEvent(token, buildEvent(booking)) };
+        if (action === 'UPDATE') {
+          await ctx.g.updateCalendarEvent(token, eventId, buildEvent(booking));
+          return { eventId };
+        }
         await ctx.g.deleteCalendarEvent(token, eventId);
         return {};
       } catch (e) {
@@ -84,6 +98,7 @@ export async function syncCalendar(ctx, action, booking = null, eventId = null) 
       const data = await ctx.g.postWebhook(cfg.webhookUrl, { action, eventData: booking, eventId });
       if (data && data.success) {
         if (action === 'CREATE') return data.eventId ? { eventId: String(data.eventId) } : null;
+        if (action === 'UPDATE') return { eventId };
         return {};
       }
     }
@@ -91,6 +106,78 @@ export async function syncCalendar(ctx, action, booking = null, eventId = null) 
     console.warn('Agenda falhou:', e && e.name, e && e.status);
   }
   return null;
+}
+
+// Converte um evento da API Google Calendar para intervalo [startMin, endMin] no dia `dateStr` (America/Sao_Paulo).
+function mapCalendarEventForDate(ev, dateStr) {
+  if (!ev || !ev.start || !ev.end) return null;
+  if (ev.start.date && !ev.start.dateTime) {
+    const startDate = String(ev.start.date);
+    const endDate = String(ev.end.date || startDate);
+    if (startDate <= dateStr && dateStr < endDate) {
+      return {
+        id: String(ev.id || ''),
+        summary: String(ev.summary || 'Compromisso'),
+        horaInicio: '00:00',
+        horaFim: '24:00',
+        startMin: 0,
+        endMin: 1440,
+        allDay: true,
+      };
+    }
+    return null;
+  }
+  if (!ev.start.dateTime || !ev.end.dateTime) return null;
+  const sDt = new Date(ev.start.dateTime);
+  const eDt = new Date(ev.end.dateTime);
+  if (Number.isNaN(sDt.getTime()) || Number.isNaN(eDt.getTime())) return null;
+  const sSp = saoPauloNow(sDt);
+  const eSp = saoPauloNow(eDt);
+  if (sSp.isoDate > dateStr || eSp.isoDate < dateStr) return null;
+  const startMin = sSp.isoDate < dateStr ? 0 : sSp.minutes;
+  const endMin = eSp.isoDate > dateStr ? 1440 : eSp.minutes;
+  if (endMin <= startMin) return null;
+  return {
+    id: String(ev.id || ''),
+    summary: String(ev.summary || 'Compromisso'),
+    horaInicio: fromMin(startMin),
+    horaFim: endMin >= 1440 ? '24:00' : fromMin(endMin),
+    startMin,
+    endMin,
+    allDay: false,
+  };
+}
+
+// Leitura bidirecional (best-effort) dos eventos ocupados do dia na Google Agenda.
+// Aceita (env, google, config, dateStr) ou (ctx, dateStr). Nunca lança: retorna [] em caso de falha.
+export async function listCalendarEvents(arg1, arg2, arg3, arg4) {
+  try {
+    let google, cfg, dateStr;
+    if (arguments.length === 2 && arg1 && arg1.g) {
+      google = arg1.g;
+      cfg = await readConfig(arg1, sidOf(arg1));
+      dateStr = arg2;
+    } else {
+      google = arg2;
+      cfg = normalizeCalendarConfig(arg3 || {});
+      dateStr = arg4;
+    }
+    if (!google || typeof google.listCalendarEvents !== 'function') return [];
+    if (!cfg.syncEnabled || !cfg.refreshToken || !dateStr) return [];
+    const token = await google.calendarAccessToken(cfg.refreshToken);
+    const timeMin = `${dateStr}T00:00:00-03:00`;
+    const timeMax = `${dateStr}T23:59:59-03:00`;
+    const items = await google.listCalendarEvents(token, timeMin, timeMax);
+    const out = [];
+    for (const ev of items || []) {
+      const mapped = mapCalendarEventForDate(ev, dateStr);
+      if (mapped) out.push(mapped);
+    }
+    return out;
+  } catch (e) {
+    console.warn('Agenda (listar eventos) falhou:', e && e.name, e && e.status);
+    return [];
+  }
 }
 
 export const calendarHandlers = {

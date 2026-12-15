@@ -155,7 +155,9 @@ describe('adminSetPin / checkAuthStatus', () => {
     await expect(adminAuthHandlers.adminSetPin(ctx, { novoPin: 'abcd' })).rejects.toThrow('O PIN precisa ter de 4 a 6 números.');
     await expect(adminAuthHandlers.adminSetPin(ctx, { novoPin: '123456' })).rejects.toThrow('Escolha um PIN diferente de 123456.');
     expect((await adminAuthHandlers.checkAuthStatus(ctx)).hasPin).toBe(false);
-    expect(await adminAuthHandlers.adminSetPin(ctx, { novoPin: '9876' })).toEqual({ success: true });
+    const setRes = await adminAuthHandlers.adminSetPin(ctx, { novoPin: '9876' });
+    expect(setRes).toMatchObject({ success: true, tokenVersion: 1 });
+    expect(typeof setRes.token).toBe('string');
     const row = fake.db[SID].Configuracoes.find((r) => r[0] === 'ADMIN_PIN_HASH');
     expect(row[1]).toBe(await hashPin('9876'));
     // atualiza a linha existente, sem duplicar

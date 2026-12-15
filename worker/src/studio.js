@@ -1,5 +1,6 @@
 // Leitura do studio (Configuracoes, Categorias, Catalogo, Agendamentos) e validação de sid.
 import { UserError } from './errors.js';
+import { parseWeeklySchedule, clampStep } from './schedule.js';
 
 export const DEFAULT_CATEGORIAS = [
   { id: 'CAT-01', nome: 'Alongamentos', icone: '💅', ordem: 1, ativo: true },
@@ -28,16 +29,17 @@ export async function loadStudio(g, sid, origin = '') {
     pixRecebedor: cfgMap['PIX_RECEBEDOR'] || 'STUDIO NAILS',
     pixCidade: cfgMap['PIX_CIDADE'] || 'SAO PAULO',
     temaCor: cfgMap['TEMA_COR'] || 'pink-gold',
-    horarioInicio: cfgMap['HORARIO_INICIO'] || '09:00',
-    horarioFim: cfgMap['HORARIO_FIM'] || '19:00',
+    horarioInicio: cfgMap['HORARIO_INICIO'] || cfgMap['HORA_ABERTURA'] || '09:00',
+    horarioFim: cfgMap['HORARIO_FIM'] || cfgMap['HORA_FECHAMENTO'] || '19:00',
     almocoInicio: cfgMap['ALMOCO_INICIO'] || '12:00',
     almocoFim: cfgMap['ALMOCO_FIM'] || '13:00',
     diasAtendimento: cfgMap['DIAS_ATENDIMENTO'] || '1,2,3,4,5,6',
-    intervaloMinutos: Number(cfgMap['INTERVALO_MINUTOS'] || 60),
+    intervaloMinutos: clampStep(cfgMap['INTERVALO_MINUTOS'] || 60),
     sincronizarAgenda: cfgMap['SINCRONIZAR_AGENDA'] || 'SIM',
     instagram: cfgMap['INSTAGRAM_STUDIO'] || '',
     endereco: cfgMap['ENDERECO_STUDIO'] || '',
   };
+  studio.horariosSemana = parseWeeklySchedule(cfgMap['HORARIOS_SEMANA'], studio);
   return { studio, cfgMap };
 }
 
@@ -72,7 +74,20 @@ export async function readCategorias(g, sid) {
   return list.sort((a, b) => a.ordem - b.ordem);
 }
 
-// Todos os serviços (ativos ou não), com `ativo` booleano.
+function parseFotosExtras(raw) {
+  if (!raw) return [];
+  const s = String(raw).trim();
+  if (!s) return [];
+  if (s.startsWith('[')) {
+    try {
+      const arr = JSON.parse(s);
+      if (Array.isArray(arr)) return arr.map((u) => String(u || '').trim()).filter(Boolean).slice(0, 7);
+    } catch {}
+  }
+  return s.split(/[\n,]/).map((u) => u.trim()).filter(Boolean).slice(0, 7);
+}
+
+// Todos os serviços (ativos ou não), com `ativo` booleano e `fotosExtras` (até 7 URLs).
 export async function readCatalogo(g, sid) {
   const rows = await g.readTab(sid, 'Catalogo');
   const list = [];
@@ -84,6 +99,7 @@ export async function readCatalogo(g, sid) {
         preco: Number(r[3] || 0), duracaoMin: Number(r[4] || 60),
         fotoUrl: r[5] || '', categoria: r[6] || 'Alongamentos',
         ativo: String(r[7] || 'SIM').toUpperCase() === 'SIM',
+        fotosExtras: parseFotosExtras(r[8]),
       });
     }
   }

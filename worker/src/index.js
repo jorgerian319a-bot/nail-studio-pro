@@ -1,7 +1,32 @@
-// Entrada do Worker: /api/rpc, /api/oauth/*, redirecionamento de / e assets estáticos.
+// Entrada do Worker: /api/rpc, /api/oauth/*, /api/photos/*, redirecionamento de / e assets estáticos.
 import { createGoogle } from './google.js';
 import { handleRpc } from './rpc.js';
 import { handleOAuthStart, handleOAuthCallback } from './oauth.js';
+
+const PHOTO_RE = /^\/api\/photos\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp))$/;
+
+async function handlePhoto(request, env, pathname) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Método não permitido.', { status: 405, headers: { 'X-Content-Type-Options': 'nosniff' } });
+  }
+  const m = PHOTO_RE.exec(pathname);
+  if (!m || !env.PHOTOS) {
+    return new Response('Foto não encontrada.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
+  }
+  const obj = await env.PHOTOS.get(`photos/${m[1]}/${m[2]}`);
+  if (!obj) {
+    return new Response('Foto não encontrada.', { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } });
+  }
+  const contentType = (obj.httpMetadata && obj.httpMetadata.contentType) || 'application/octet-stream';
+  return new Response(request.method === 'HEAD' ? null : obj.body, {
+    status: 200,
+    headers: {
+      'Content-Type': contentType,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
 
 export function createWorker({ fetchImpl = fetch } = {}) {
   return {
@@ -15,6 +40,9 @@ export function createWorker({ fetchImpl = fetch } = {}) {
         if (pathname === '/api/oauth/start') return await handleOAuthStart(request, env);
         if (pathname === '/api/oauth/callback') {
           return await handleOAuthCallback(request, env, createGoogle(env, fetchImpl));
+        }
+        if (pathname.startsWith('/api/photos/')) {
+          return await handlePhoto(request, env, pathname);
         }
       } catch (e) {
         console.error('worker error', { path: pathname, name: e && e.name });
