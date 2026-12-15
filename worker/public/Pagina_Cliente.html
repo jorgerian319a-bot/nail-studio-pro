@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#ff1675">
+  <link rel="icon" type="image/png" href="assets/icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <title>Agendamento Online | Catálogo & Horários</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="assets/brand.js"></script>
 
   <style>
     :root, [data-theme="pink-gold"] {
@@ -151,6 +154,9 @@
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .chip.active {
       background: var(--gradient);
@@ -185,6 +191,114 @@
       border-radius: 14px;
       object-fit: cover;
       flex-shrink: 0;
+      background: var(--primary-soft);
+      display: block;
+    }
+    .srv-photo {
+      position: relative;
+      padding: 0;
+      border: none;
+      background: none;
+      border-radius: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .srv-photo .count {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+      line-height: 1.2;
+    }
+
+    /* Galeria de fotos do serviço */
+    .gallery-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top, 14px)) 14px max(16px, env(safe-area-inset-bottom, 16px));
+      color: #fff;
+    }
+    .gallery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .gallery-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      max-width: 560px;
+      width: 100%;
+      margin: 10px auto;
+      min-height: 0;
+    }
+    .gallery-stage img {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 18px;
+      object-fit: contain;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    }
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-nav.prev { left: 6px; }
+    .gallery-nav.next { right: 6px; }
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .gallery-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.35);
+      transition: all 0.2s;
+    }
+    .gallery-dots span.on {
+      width: 20px;
+      background: #fff;
+    }
+    .gallery-foot {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .day-pill.special {
+      border-color: #f59e0b;
     }
 
     /* Caixa da Agenda (Escolha Data e Horário) */
@@ -448,6 +562,9 @@
   </header>
 
   <main class="container">
+    <!-- MENSAGEM DE BOAS-VINDAS / POLÍTICA DO STUDIO -->
+    <div id="cWelcome" class="drawer-box hidden" style="margin-bottom:14px; padding:12px 14px; font-size:0.84rem; line-height:1.45;"></div>
+
     <!-- BARRA DE MODO: AGENDAR EM 3 TOQUES vs MEUS HORÁRIOS -->
     <div class="client-mode-tabs">
       <button type="button" id="tabBtnBook" class="c-mode-btn active" onclick="switchClientView('book')">
@@ -497,23 +614,24 @@
           <div id="cForm" class="hidden" style="border-top:1px dashed var(--border); padding-top:14px;">
             <input type="text" id="cNome" class="inp" placeholder="Seu Nome Completo *">
             <input type="tel" id="cWhats" class="inp" placeholder="Seu WhatsApp (Ex: 11 99999-9999)" oninput="maskBrPhoneInput(this)">
+            <input type="text" id="cObs" class="inp" maxlength="200" placeholder="Observação opcional (ex: cor, alergia, formato)">
 
             <div style="font-size:0.78rem; font-weight:700; margin:6px 0;">Como deseja pagar?</div>
-            <div class="pay-card active" onclick="setPay('PIX_TOTAL', this)">
+            <div id="payCardPixTotal" class="pay-card active" onclick="setPay('PIX_TOTAL', this)">
               <i class="fa-brands fa-pix" style="color:var(--primary); font-size:1.2rem;"></i>
               <div>
                 <div style="font-weight:800; font-size:0.85rem;">Pix Valor Total (QR Code Agora)</div>
                 <div style="font-size:0.72rem; color:var(--text-muted);">Gera QR Code e Copia e Cola imediato</div>
               </div>
             </div>
-            <div class="pay-card" onclick="setPay('PIX_SINAL_50', this)">
+            <div id="payCardSinal" class="pay-card" onclick="setPay('PIX_SINAL_50', this)">
               <i class="fa-solid fa-percent" style="color:var(--primary); font-size:1.1rem;"></i>
               <div>
                 <div style="font-weight:800; font-size:0.85rem;">Sinal de 50% via Pix</div>
                 <div style="font-size:0.72rem; color:var(--text-muted);">Metade agora e metade no Studio</div>
               </div>
             </div>
-            <div class="pay-card" onclick="setPay('NO_LOCAL', this)">
+            <div id="payCardLocal" class="pay-card" onclick="setPay('NO_LOCAL', this)">
               <i class="fa-solid fa-store" style="color:var(--primary); font-size:1.1rem;"></i>
               <div>
                 <div style="font-weight:800; font-size:0.85rem;">Pagar no Studio</div>
@@ -587,8 +705,31 @@
         <a id="cGCalLink" href="#" target="_blank" class="btn-cta" style="flex:1; min-height:42px; font-size:0.8rem; background:#3b82f6; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
           <i class="fa-regular fa-calendar-plus"></i> Salvar na Agenda
         </a>
+        <button id="cIcsBtn" type="button" style="padding:10px 12px; border-radius:12px; border:none; background:#f1f5f9; color:#334155; font-weight:700; cursor:pointer; font-size:0.78rem;" title="Baixar arquivo .ics (iPhone/Outlook)">.ics</button>
         <button onclick="document.getElementById('cPixModal').classList.remove('open')" style="padding:10px 14px; border-radius:12px; border:none; background:#e2e8f0; font-weight:700; cursor:pointer;">Fechar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL GALERIA DE FOTOS DO SERVIÇO -->
+  <div id="cGallery" class="gallery-modal hidden" role="dialog" aria-modal="true" aria-label="Fotos do serviço">
+    <div class="gallery-head">
+      <div style="min-width:0;">
+        <div id="gTitle" style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        <div id="gCount" style="font-size:0.75rem; opacity:0.78;"></div>
+      </div>
+      <button type="button" onclick="closeGallery()" style="width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:1.3rem; cursor:pointer; flex-shrink:0;" aria-label="Fechar galeria">&times;</button>
+    </div>
+    <div id="gStage" class="gallery-stage">
+      <button type="button" class="gallery-nav prev" onclick="galleryStep(-1)" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
+      <img id="gImg" src="" alt="">
+      <button type="button" class="gallery-nav next" onclick="galleryStep(1)" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="gallery-foot">
+      <div id="gDots" class="gallery-dots"></div>
+      <button id="gChoose" type="button" class="btn-cta" style="min-height:46px; font-size:0.92rem;">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Quero este! Escolher horário
+      </button>
     </div>
   </div>
 
@@ -619,6 +760,25 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function downloadIcs(r) {
+      const d = String(r.data || '').replace(/-/g, '');
+      const t = s => String(s || '').replace(':', '') + '00';
+      const escI = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+      const st = pubData.studio || {};
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nail Studio Pro//PT-BR', 'BEGIN:VEVENT',
+        'UID:' + r.id + '@nailstudiopro', 'DTSTART:' + d + 'T' + t(r.horaInicio), 'DTEND:' + d + 'T' + t(r.horaFim || r.horaInicio),
+        'SUMMARY:' + escI('💅 ' + r.servicoNome + ' - ' + (st.nome || 'Studio')),
+        'LOCATION:' + escI(st.endereco || ''), 'DESCRIPTION:' + escI('Reserva #' + r.id),
+        'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI('Seu horário no ' + (st.nome || 'Studio')), 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'meu-horario-' + r.id + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     }
 
     function buildGoogleCalendarUrl(ag, studioName) {
@@ -834,12 +994,12 @@
                   ? '<span style="background:#fef3c7; color:#b45309; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">⏳ Aguardando Pix</span>'
                   : '<span style="background:#e0e7ff; color:#3730a3; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Pagar no Studio</span>')));
 
-          const studioW = normalizeBrPhone(r.whatsappStudio || pubData.studio.whatsapp || '11911526537');
+          const studioW = normalizeBrPhone(r.whatsappStudio || pubData.studio.whatsapp || '');
           const msgReagendar = `Olá! Sou *${r.clienteNome}*. Gostaria de falar sobre meu agendamento de *${r.servicoNome}* do dia ${dFmt} às ${r.horaInicio} (Reserva #${r.id}).`;
           const waUrl = 'https://api.whatsapp.com/send?phone=' + studioW + '&text=' + encodeURIComponent(msgReagendar);
 
           return `
-            <div style="background:var(--bg-app); border:1.5px solid var(--border); border-radius:16px; padding:13px; margin-bottom:10px; opacity:${isCancel ? '0.65' : '1'};">
+            <div style="background:var(--bg-app); border:1.5px solid var(--border); border-radius:16px; padding:13px; margin-bottom:10px; opacity:${isCancel ? '0.72' : '1'};">
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
                 <div>
                   <div style="font-weight:800; font-size:0.95rem; color:var(--text-main);">💅 ${esc(r.servicoNome)}</div>
@@ -851,16 +1011,31 @@
               ${!isCancel && !isDone ? `
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
                   ${r.metodoPagamento.includes('PIX') ? `<button type="button" data-act="my-pix" data-idx="${idx}" style="flex:1; min-height:38px; border:none; border-radius:10px; background:var(--gradient); color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-pix"></i> QR Code Pix</button>` : ''}
-                  <a href="${esc(waUrl)}" style="flex:1; min-height:38px; border-radius:10px; background:#25d366; color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                  ${studioW ? `<a href="${esc(waUrl)}" style="flex:1; min-height:38px; border-radius:10px; background:#25d366; color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
                   <button type="button" data-act="my-cancel" data-idx="${idx}" style="min-height:38px; border:none; border-radius:10px; background:#fee2e2; color:#991b1b; font-weight:800; font-size:0.75rem; padding:6px 10px; cursor:pointer;"><i class="fa-solid fa-xmark"></i> Cancelar</button>
                 </div>
-              ` : ''}
+              ` : `
+                <div style="margin-top:10px;">
+                  <button type="button" data-act="my-rebook" data-idx="${idx}" style="width:100%; min-height:38px; border:none; border-radius:10px; background:var(--gradient); color:#fff; font-weight:800; font-size:0.78rem; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;"><i class="fa-solid fa-rotate-right"></i> Agendar de novo</button>
+                </div>
+              `}
             </div>
           `;
         }).join('');
       } catch (e) {
         if (!silent && listEl) listEl.innerHTML = '<div style="color:#dc2626; font-size:0.82rem; padding:10px;">Erro ao consultar: ' + esc(e.message) + '</div>';
       }
+    }
+
+    function bookAgain(servicoId, servicoNome) {
+      switchClientView('book');
+      const srv = (pubData.catalogo || []).find(x => x.id === servicoId) || (pubData.catalogo || []).find(x => x.nome === servicoNome);
+      if (!srv) return showToast('Esse serviço não está mais no catálogo. Escolha outro abaixo 💅');
+      activeCat = 'Todos';
+      renderChips();
+      renderCatalog();
+      const card = [...document.querySelectorAll('.srv-card')].find(c => c.dataset.id === srv.id);
+      if (card) card.click();
     }
 
     function reopenBookingModal(idx) {
@@ -900,6 +1075,7 @@
         showToast(e.message);
         return;
       }
+      applyStudioOptions();
       document.body.setAttribute('data-theme', pubData.studio.temaCor || 'pink-gold');
       document.getElementById('cStudioName').textContent = pubData.studio.nome;
       document.getElementById('cProName').textContent = pubData.studio.profissional + (pubData.studio.endereco ? ' • 📍 ' + pubData.studio.endereco : '');
@@ -913,26 +1089,41 @@
       }
     });
 
+    function applyStudioOptions() {
+      const st = pubData.studio || {};
+      const w = document.getElementById('cWelcome');
+      const parts = [];
+      if (st.mensagemBoasVindas) parts.push('<div>' + esc(st.mensagemBoasVindas) + '</div>');
+      if (st.politicaCancelamento) parts.push('<div style="margin-top:6px; font-size:0.78rem; color:var(--text-muted);"><i class="fa-solid fa-circle-info"></i> ' + esc(st.politicaCancelamento) + '</div>');
+      if (st.cancelamentoMinHoras > 0) parts.push('<div style="margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Cancelamento online até ' + Number(st.cancelamentoMinHoras) + 'h antes do horário.</div>');
+      if (w && parts.length) { w.innerHTML = parts.join(''); w.classList.remove('hidden'); }
+      const hasPix = !!st.pixChave;
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
+      show('payCardPixTotal', hasPix);
+      show('payCardSinal', hasPix);
+      show('payCardLocal', st.aceitaPagarNoStudio !== false || !hasPix);
+      if (!hasPix) setPay('NO_LOCAL', document.getElementById('payCardLocal'));
+    }
+
     function renderChips() {
-      const iconMap = {};
-      (pubData.categorias || []).forEach(c => { iconMap[c.nome] = c.icone || '💅'; });
-      const usedCats = [...new Set(pubData.catalogo.map(s => s.categoria || 'Geral'))];
+      const usedCats = [...new Set((pubData.catalogo || []).map(s => s.categoria || 'Geral'))];
       const cats = ['Todos', ...usedCats];
       const bar = document.getElementById('cChips');
       bar.innerHTML = '';
       cats.forEach(c => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'chip' + (activeCat === c ? ' active' : '');
-        b.textContent = c === 'Todos' ? '✨ Todos' : `${iconMap[c] || '💅'} ${c}`;
+        b.innerHTML = (window.NailBrand ? NailBrand.iconHtml(c === 'Todos' ? 'geral' : c, 20) + ' ' : '') + esc(c);
         b.onclick = () => { activeCat = c; renderChips(); renderCatalog(); };
         bar.appendChild(b);
       });
     }
 
-    
     function openStudioWhatsAppFallback() {
-      const w = (pubData && pubData.studio && pubData.studio.whatsapp) ? pubData.studio.whatsapp : '11911526537';
+      const w = (pubData && pubData.studio && pubData.studio.whatsapp) ? pubData.studio.whatsapp : '';
       const cleanW = normalizeBrPhone(w);
+      if (!cleanW) return showToast('WhatsApp do Studio não informado.');
       const txt = encodeURIComponent('Olá! Gostaria de agendar um horário no Studio.');
       window.location.href = 'https://wa.me/' + cleanW + '?text=' + txt;
     }
@@ -944,7 +1135,7 @@
         box.innerHTML = `
           <div style="background:var(--bg-card); border:1.5px dashed var(--primary); border-radius:22px; padding:28px 20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.05);">
             <div style="font-size:2.4rem; margin-bottom:10px;">💅✨</div>
-            <h3 style="font-size:1.15rem; margin-bottom:8px; color:var(--text);">Agendamento Online</h3>
+            <h3 style="font-size:1.15rem; margin-bottom:8px; color:var(--text-main);">Agendamento Online</h3>
             <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">
               Seja muito bem-vinda ao nosso Studio! Para escolher seu procedimento ou agendar um horário exclusivo, fale diretamente conosco pelo WhatsApp:
             </p>
@@ -957,9 +1148,12 @@
       }
       const list = activeCat === 'Todos' ? pubData.catalogo : pubData.catalogo.filter(s => s.categoria === activeCat);
       list.forEach(s => {
+        const own = window.NailBrand ? NailBrand.ownPhotos(s) : (s.fotoUrl ? [s.fotoUrl] : []);
+        const photoSrc = window.NailBrand ? NailBrand.servicePhoto(s) : (s.fotoUrl || '');
         const isSel = selSrv && selSrv.id === s.id;
         const el = document.createElement('div');
         el.className = 'srv-card' + (isSel ? ' selected' : '');
+        el.dataset.id = s.id;
         el.onclick = () => {
           selSrv = s;
           selSlot = '';
@@ -979,10 +1173,14 @@
             }
           }, 80);
         };
+        const imgHtml = `<img class="srv-img" src="${esc(photoSrc)}" alt="${esc(s.nome)}" loading="lazy">`;
+        const mediaHtml = own.length
+          ? `<button type="button" class="srv-photo" data-act="open-gallery" data-srv-id="${esc(s.id)}" aria-label="Ver fotos de ${esc(s.nome)}">${imgHtml}${own.length > 1 ? `<span class="count">📷 ${own.length}</span>` : ''}</button>`
+          : imgHtml;
         el.innerHTML = `
-          <img class="srv-img" src="${esc(s.fotoUrl)}" onerror="this.src='https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=400&q=80'">
-          <div style="flex:1;">
-            <div style="font-size:0.68rem; font-weight:800; color:var(--primary); text-transform:uppercase;">${esc(s.categoria)} • ${esc(s.duracaoMin)} min</div>
+          ${mediaHtml}
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.68rem; font-weight:800; color:var(--primary); text-transform:uppercase; display:flex; align-items:center; gap:5px;">${window.NailBrand ? NailBrand.iconHtml(s.categoria, 16) : ''} ${esc(s.categoria)} • ${esc(s.duracaoMin)} min</div>
             <div style="font-weight:800; font-size:1rem; margin:2px 0;">${esc(s.nome)}</div>
             <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">${esc(s.descricao)}</div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -991,31 +1189,48 @@
             </div>
           </div>
         `;
+        const imgEl = el.querySelector('.srv-img');
+        if (imgEl && window.NailBrand) NailBrand.attachFallback(imgEl, s.categoria, s.nome);
         box.appendChild(el);
       });
+    }
+
+    function isDayOpenFallback(iso, dow) {
+      const especiais = pubData.horariosEspeciais || [];
+      const sp = Array.isArray(especiais) ? especiais.find(x => x.data === iso) : (especiais && especiais[iso]);
+      if (sp) return String(sp.tipo || '').toUpperCase() === 'ESPECIAL';
+      const sem = pubData.horariosSemana;
+      if (sem && typeof sem === 'object' && sem[String(dow)]) return !!sem[String(dow)].ativo;
+      const allowedDays = String(pubData.studio.diasAtendimento || '1,2,3,4,5,6').split(',').map(x => Number(x.trim()));
+      return allowedDays.includes(dow);
     }
 
     function renderDays() {
       const box = document.getElementById('cDays');
       box.innerHTML = '';
       const wdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-      const allowedDays = String(pubData.studio.diasAtendimento || '1,2,3,4,5,6').split(',').map(x => Number(x.trim()));
+      const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
       const today = new Date();
       let firstSelected = false;
+      const openSet = Array.isArray(pubData.diasAbertos) ? new Set(pubData.diasAbertos) : null;
+      const especiaisList = Array.isArray(pubData.horariosEspeciais) ? pubData.horariosEspeciais : [];
+      const specialOpen = new Set(especiaisList.filter(x => String(x.tipo || '').toUpperCase() === 'ESPECIAL').map(x => x.data));
+      const janela = Math.min(90, Math.max(1, Number(pubData.studio.janelaMaxDias || 30)));
 
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i <= janela; i++) {
         const d = new Date(today);
         d.setDate(today.getDate() + i);
-        if (!allowedDays.includes(d.getDay())) continue; // Pula dias em que o studio está fechado!
-
         const iso = getLocalIsoDate(d);
+        if (openSet ? !openSet.has(iso) : !isDayOpenFallback(iso, d.getDay())) continue;
+
         if (!firstSelected) {
           selDate = iso;
           firstSelected = true;
         }
         const p = document.createElement('div');
-        p.className = 'day-pill' + (selDate === iso ? ' active' : '');
-        p.innerHTML = `<div style="font-size:0.68rem; font-weight:700;">${i===0?'Hoje':wdays[d.getDay()]}</div><div style="font-size:1.15rem; font-weight:800;">${String(d.getDate()).padStart(2,'0')}</div>`;
+        p.className = 'day-pill' + (specialOpen.has(iso) ? ' special' : '') + (selDate === iso ? ' active' : '');
+        const showMonth = i > 0 && d.getDate() === 1;
+        p.innerHTML = `<div style="font-size:0.68rem; font-weight:700;">${i === 0 ? 'Hoje' : wdays[d.getDay()]}</div><div style="font-size:1.15rem; font-weight:800;">${String(d.getDate()).padStart(2, '0')}</div>${showMonth ? `<div style="font-size:0.6rem; opacity:0.85;">${months[d.getMonth()]}</div>` : ''}`;
         p.onclick = () => {
           selDate = iso;
           selSlot = '';
@@ -1025,6 +1240,10 @@
         };
         box.appendChild(p);
       }
+      if (!box.children.length) {
+        selDate = '';
+        box.innerHTML = '<div style="padding:10px; font-size:0.84rem; color:var(--text-muted);">Agenda sem datas disponíveis no momento. Fale com o Studio pelo WhatsApp.</div>';
+      }
     }
 
     async function loadSlots() {
@@ -1032,14 +1251,28 @@
       const grid = document.getElementById('cSlots');
       grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.84rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando agenda...</div>';
       document.getElementById('cForm').classList.add('hidden');
-      const slots = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
+      let slots = [];
+      try {
+        const res = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
+        slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
+      } catch (e) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.84rem;">' + esc(e.message) + '</div>';
+        return;
+      }
       grid.innerHTML = '';
       if (!slots.length) {
         grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.84rem;">Dia sem expediente. Escolha outra data acima!</div>';
         return;
       }
+      if (!slots.some(s => s.disponivel)) {
+        const note = document.createElement('div');
+        note.style.cssText = 'grid-column:1/-1; text-align:center; padding:6px; color:var(--text-muted); font-size:0.8rem;';
+        note.textContent = 'Dia lotado 😕 Tente outra data acima.';
+        grid.appendChild(note);
+      }
       slots.forEach(s => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'slot ' + (s.disponivel ? '' : 'busy');
         b.disabled = !s.disponivel;
         const lbl = s.disponivel ? 'LIVRE' : (s.motivo === 'PASSOU' ? 'ENCERRADO' : 'OCUPADO');
@@ -1077,7 +1310,8 @@
           clienteNome,
           clienteWhatsApp,
           servicoId: selSrv.id,
-          metodoPagamento: payOpt
+          metodoPagamento: payOpt,
+          observacoes: ((document.getElementById('cObs') || {}).value || '').trim()
         });
         localStorage.setItem('NAIL_CLIENT_NAME', clienteNome);
         localStorage.setItem('NAIL_CLIENT_WHATS', clienteWhatsApp);
@@ -1129,6 +1363,14 @@
           <div class="ticket-row" style="margin-bottom:0;"><span>💳 Pagamento:</span><strong>${pagLabel} (#${esc(r.id)})</strong></div>
         `;
       }
+      const icsBtn = document.getElementById('cIcsBtn');
+      if (icsBtn) icsBtn.onclick = () => downloadIcs(r);
+      const paidBtn = document.getElementById('cBtnPaid');
+      if (paidBtn) {
+        const informed = /CLIENTE_INFORMOU_PIX|PIX_CONFIRMADO/.test(r.statusPagamento || '');
+        paidBtn.disabled = informed;
+        paidBtn.innerHTML = informed ? 'Manicure Avisada!' : '<i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio';
+      }
       const gcalEl = document.getElementById('cGCalLink');
       if (gcalEl) {
         gcalEl.href = buildGoogleCalendarUrl({
@@ -1168,7 +1410,7 @@
 Gostaria de confirmar meu horário!`;
 
       const wEl = document.getElementById('cWhatsLink');
-      const studioWhats = r.whatsappStudio || pubData.studio.whatsapp || '11911526537';
+      const studioWhats = r.whatsappStudio || pubData.studio.whatsapp || '';
       const cleanStudioPhone = normalizeBrPhone(studioWhats);
       const waApiUrl = 'https://api.whatsapp.com/send?phone=' + cleanStudioPhone + '&text=' + encodeURIComponent(msgTextoPuro);
       
@@ -1177,7 +1419,7 @@ Gostaria de confirmar meu horário!`;
         if (e) e.preventDefault();
         window.location.href = waApiUrl;
       };
-      wEl.style.display = 'flex';
+      wEl.style.display = cleanStudioPhone ? 'flex' : 'none';
       document.getElementById('cPixModal').classList.add('open');
     }
 
@@ -1196,8 +1438,82 @@ Gostaria de confirmar meu horário!`;
     }
 
     
+    // ----------------------------------------------------------- GALERIA DE FOTOS
+    let gal = { list: [], i: 0, srv: null };
+
+    function openGallery(srvId) {
+      const srv = (pubData.catalogo || []).find(x => x.id === srvId);
+      const fotos = srv && window.NailBrand ? NailBrand.ownPhotos(srv) : [];
+      if (!fotos.length) return;
+      gal = { list: fotos, i: 0, srv };
+      document.getElementById('gTitle').textContent = srv.nome;
+      document.getElementById('gDots').innerHTML = fotos.length > 1 ? fotos.map(() => '<span></span>').join('') : '';
+      document.querySelectorAll('#cGallery .gallery-nav').forEach(b => b.classList.toggle('hidden', fotos.length < 2));
+      showGalleryPhoto();
+      document.getElementById('cGallery').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showGalleryPhoto() {
+      const img = document.getElementById('gImg');
+      const fallbackUrl = (window.NailBrand && gal.srv) ? NailBrand.thumbFor(gal.srv.categoria, gal.srv.nome) : '';
+      img.onerror = fallbackUrl ? () => { img.onerror = null; img.src = fallbackUrl; } : null;
+      img.src = gal.list[gal.i];
+      document.getElementById('gCount').textContent = gal.list.length > 1 ? `Foto ${gal.i + 1} de ${gal.list.length} • trabalhos do Studio` : 'Trabalho do Studio';
+      document.querySelectorAll('#gDots span').forEach((d, k) => d.classList.toggle('on', k === gal.i));
+    }
+
+    function galleryStep(d) {
+      if (gal.list.length < 2) return;
+      gal.i = (gal.i + d + gal.list.length) % gal.list.length;
+      showGalleryPhoto();
+    }
+
+    function closeGallery() {
+      document.getElementById('cGallery').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    (function setupGallerySwipe() {
+      let x0 = null;
+      document.addEventListener('DOMContentLoaded', () => {
+        const stage = document.getElementById('gStage');
+        if (stage) {
+          stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+          stage.addEventListener('touchend', e => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 40) galleryStep(dx < 0 ? 1 : -1);
+            x0 = null;
+          });
+        }
+        const choose = document.getElementById('gChoose');
+        if (choose) {
+          choose.onclick = () => {
+            const srv = gal.srv;
+            closeGallery();
+            if (!srv) return;
+            const card = [...document.querySelectorAll('.srv-card')].find(c => c.dataset.id === srv.id);
+            if (card) card.click();
+          };
+        }
+        document.addEventListener('keydown', e => {
+          const el = document.getElementById('cGallery');
+          if (!el || el.classList.contains('hidden')) return;
+          if (e.key === 'Escape') closeGallery();
+          if (e.key === 'ArrowRight') galleryStep(1);
+          if (e.key === 'ArrowLeft') galleryStep(-1);
+        });
+      });
+    })();
+
     // Handler Nativo do Botão Voltar do Android na Página da Cliente
     window.handleAndroidBackButton = function() {
+      const galEl = document.getElementById('cGallery');
+      if (galEl && !galEl.classList.contains('hidden')) {
+        closeGallery();
+        return 'HANDLED';
+      }
       const pixModal = document.getElementById('cPixModal');
       if (pixModal && pixModal.classList.contains('open')) {
         pixModal.classList.remove('open');
@@ -1232,14 +1548,20 @@ Gostaria de confirmar meu horário!`;
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
-    // Botões de "Meus Horários": dados em data-*, nunca código dentro de atributos on*="...".
+    // Delegação segura (Meus Horários + Galeria): dados em data-*, nunca código dentro de on*="...".
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-act]');
       if (!el) return;
+      if (el.dataset.act === 'open-gallery') {
+        e.stopPropagation();
+        openGallery(el.dataset.srvId);
+        return;
+      }
       const r = myBookingsCache[el.dataset.idx];
       if (!r) return;
       if (el.dataset.act === 'my-pix') reopenBookingModal(Number(el.dataset.idx));
       else if (el.dataset.act === 'my-cancel') cancelMyBooking(r.id);
+      else if (el.dataset.act === 'my-rebook') bookAgain(r.servicoId || '', r.servicoNome || '');
     });
   </script>
 </body>
