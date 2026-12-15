@@ -9,7 +9,7 @@ run_worker_first = ["/", "/api/*"]
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "REPLACE_WITH_KV_ID"
+id = "d0744d41b4fa4187b0c75d98a05651b5"
 
 # Opcional (recomendado para fotos reais do catálogo > 45 KB até 2,5 MB):
 # Crie com `npx wrangler r2 bucket create nail-studio-pro-photos` e descomente abaixo.
