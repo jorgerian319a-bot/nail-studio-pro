@@ -24,8 +24,8 @@ android {
         applicationId = "com.nailstudio.pro"
         minSdk = 24
         targetSdk = 36
-        versionCode = 41
-        versionName = "4.1.0"
+        versionCode = 42
+        versionName = "4.1.1"
 
         buildConfigField("String", "WORKER_BASE_URL", quoteBuildConfig(workerBaseUrl))
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", quoteBuildConfig(googleWebClientId))

@@ -328,16 +328,22 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    /** Recolhe a barra de botões de navegação do Android (modo imersivo sticky) mantendo o topo visível. */
+    private fun hideNavigationBar() {
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.navigationBars())
+            isAppearanceLightStatusBars = false
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Edge-to-edge limpo mantendo relógio/bateria visíveis e respeitando notch/cutout e teclado
+        // Edge-to-edge com barra de navegação inferior recolhida automaticamente (gesto para reexibir)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
-        }
+        hideNavigationBar()
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -488,17 +494,18 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Respeita systemBars (status/navegação), displayCutout (notch/câmera) e teclado virtual (IME)
+        // Respeita statusBar + displayCutout (notch/câmera) no topo e teclado virtual (IME) na base;
+        // a barra de navegação inferior fica recolhida para uso em tela cheia mobile.
         ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            val topBars = insets.getInsets(
+                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             )
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(
-                bars.left,
-                bars.top,
-                bars.right,
-                maxOf(bars.bottom, ime.bottom)
+                topBars.left,
+                topBars.top,
+                topBars.right,
+                ime.bottom
             )
             insets
         }
@@ -512,7 +519,7 @@ class MainActivity : ComponentActivity() {
         } else {
             val initialUrl = UrlPolicy.buildManicureUrl(BASE_URL)
             lastTargetUrl = initialUrl
-            webView.loadUrl(initialUrl)
+            webView.loadUrl(initialUrl, mapOf("Cache-Control" to "no-cache"))
         }
 
         // Botão Voltar físico/gesto integrado com modais/abas do app web
@@ -539,6 +546,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         })
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideNavigationBar()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,6 +1,18 @@
-# Cabeçalhos de segurança de todas as páginas e arquivos (Workers Static Assets lê este arquivo).
+# Cabeçalhos de segurança e cache (Workers Static Assets lê este arquivo).
 /*
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+/App_Manicure
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/App_Manicure.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/Pagina_Cliente
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/Pagina_Cliente.html
+  Cache-Control: no-cache, no-store, must-revalidate
