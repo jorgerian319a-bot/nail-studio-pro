@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="assets/qr.js"></script>
   <script src="assets/brand.js"></script>
 
   <style>
@@ -1442,7 +1442,7 @@
           </div>
         </div>
 
-        <div id="manBlockFields">
+        <div id="manBlockFields" class="hidden">
           <div class="field" id="manHoraFimField">
             <label>Hora Final (Bloqueio)</label>
             <input type="time" id="manHoraFim" class="inp" value="18:00">
@@ -1892,7 +1892,7 @@
           </div>
 
           <!-- Sincronização Alternativa -->
-          <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 11px;">
+          <details id="appsScriptAdvBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 11px;">
             <summary style="font-size:0.78rem; color:#475569; cursor:pointer; font-weight:700;">
               ☁️ Sincronização Alternativa (Webhook Apps Script)
             </summary>
@@ -2050,11 +2050,15 @@
       deferredInstallPrompt = e;
     });
 
+    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
+      const m = document.getElementById('toastMsg');
+      if (!t || !m) return;
+      m.textContent = msg;
       t.style.display = 'inline-flex';
-      setTimeout(() => t.style.display = 'none', 3400);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
     }
 
     function toggleBox(id, scrollIntoView = false) {
@@ -2212,9 +2216,10 @@
     // =========================================================================
     // A sessão (token) identifica o studio; nenhuma credencial do Google fica no navegador.
     async function rpc(fn, ...args) {
+      const noAuthFns = fn === 'authenticateAdmin' || fn === 'authGoogleNative' || fn === 'registerStudioDirect' || fn === 'getAuthCapabilities';
       const token = fn === 'completeInitialOnboarding'
         ? sessionStorage.getItem(PENDING_KEY)
-        : ((fn === 'authenticateAdmin' || fn === 'authGoogleNative') ? null : (recoverToken || adminToken));
+        : (noAuthFns ? null : (recoverToken || adminToken));
       const headers = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = 'Bearer ' + token;
       let res;
@@ -2308,7 +2313,12 @@
           const email = String(res.email || '').trim().toLowerCase();
           ['autoEmail', 'obGoogleEmail'].forEach(id => {
             const inp = document.getElementById(id);
-            if (inp) inp.value = email;
+            if (inp) {
+              inp.value = email;
+              inp.readOnly = true;
+              inp.style.background = '#f1f5f9';
+              inp.style.color = '#475569';
+            }
           });
           showToast('Conta Google confirmada! Complete o cadastro do seu Studio.');
         } else {
@@ -2357,7 +2367,12 @@
         sessionStorage.setItem(PENDING_KEY, token);
         ['autoEmail', 'obGoogleEmail'].forEach(id => {
           const inp = document.getElementById(id);
-          if (inp) inp.value = email;
+          if (inp) {
+            inp.value = email;
+            inp.readOnly = true;
+            inp.style.background = '#f1f5f9';
+            inp.style.color = '#475569';
+          }
         });
         showToast('Conta Google confirmada! Complete o cadastro do seu Studio.');
       } else if (status === 'error') {
@@ -2690,8 +2705,8 @@
 
       if (!hasPendingGoogle && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('Informe um e-mail válido!');
       if (!studioNome) return showToast('Informe o Nome do seu Studio!');
-      if (!whatsapp) return showToast('Informe seu WhatsApp com DDD!');
-      if (pin.length < 4) return showToast('Crie uma senha/PIN de 4 a 6 números!');
+      if (!whatsapp || !isValidBrPhone(whatsapp)) return showToast('WhatsApp inválido: use DDD + número, ex: (11) 99999-9999');
+      if (!/^\d{4,6}$/.test(pin)) return showToast('Crie uma senha/PIN de 4 a 6 números!');
 
       const btn = document.getElementById('btnAutoCreate');
       const originalText = btn.innerHTML;
@@ -2711,7 +2726,8 @@
         await finishOnboarding(res, email);
         showToast('💅 Bem-vinda ao seu Painel Studio Pro!');
       } catch (err) {
-        alert('Erro ao criar studio: ' + err.message);
+        showToast('Erro ao criar studio: ' + err.message);
+      } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
       }
@@ -2728,8 +2744,8 @@
       if (!sessionStorage.getItem(PENDING_KEY)) return showToast('Entre com sua Conta Google para criar o seu acesso.');
       if (!customSheetId) return showToast('Cole o link ou ID da sua planilha criada no seu Google Drive!');
       if (!studioNome) return showToast('Informe o Nome do seu Studio!');
-      if (!whatsapp) return showToast('Informe seu WhatsApp com DDD!');
-      if (pin.length < 4) return showToast('Crie uma senha/PIN de 4 a 6 números!');
+      if (!whatsapp || !isValidBrPhone(whatsapp)) return showToast('WhatsApp inválido: use DDD + número, ex: (11) 99999-9999');
+      if (!/^\d{4,6}$/.test(pin)) return showToast('Crie uma senha/PIN de 4 a 6 números!');
 
       const btn = document.getElementById('btnCompleteOnboarding');
       const oldHtml = btn.innerHTML;
@@ -2748,7 +2764,8 @@
         await finishOnboarding(res, googleEmail);
         showToast('🎉 Planilha própria vinculada com sucesso!');
       } catch (err) {
-        alert('Erro ao vincular planilha: ' + err.message);
+        showToast('Erro ao vincular planilha: ' + err.message);
+      } finally {
         btn.disabled = false;
         btn.innerHTML = oldHtml;
       }
@@ -2898,9 +2915,10 @@
     function buildPixBrCode(key, holder, city, amount, txid) {
       const cleanKey = cleanPixKey(key);
       if (!cleanKey) return '';
-      const n = String(holder || 'STUDIO NAILS').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().substring(0, 25);
-      const c = String(city || 'SAO PAULO').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().substring(0, 15);
-      const tid = '***';
+      const n = (String(holder || 'STUDIO NAILS').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase() || 'STUDIO NAILS').substring(0, 25);
+      const c = (String(city || 'SAO PAULO').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase() || 'SAO PAULO').substring(0, 15);
+      const cleanTxid = String(txid || '').replace(/[^a-zA-Z0-9]/g, '').substring(0, 25);
+      const tid = cleanTxid || '***';
       const gui = emvField('00', 'br.gov.bcb.pix') + emvField('01', cleanKey);
       let p = emvField('00', '01') + emvField('26', gui) + emvField('52', '0000') + emvField('53', '986');
       if (amount > 0) p += emvField('54', Number(amount).toFixed(2));
@@ -2920,8 +2938,12 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('clientPageUrlInput').value = clientPageUrl();
-      document.getElementById('manData').value = getLocalIsoDate();
+      const urlInp = document.getElementById('clientPageUrlInput');
+      if (urlInp) urlInp.value = clientPageUrl();
+      const manData = document.getElementById('manData');
+      if (manData) manData.value = getLocalIsoDate();
+      const manTipo = document.getElementById('manTipo');
+      if (manTipo) onManTipoChange(manTipo.value);
 
       const oauth = readOAuthReturn();
       if (adminToken && !recoverToken) {
@@ -2945,7 +2967,7 @@
       const loginId = document.getElementById('loginUserInput').value.trim();
       const pin = document.getElementById('pinInput').value.trim();
       const remember = document.getElementById('chkRemember').checked;
-      if (!loginId || !loginId.includes('@')) return showToast('Digite o e-mail da sua conta Google.');
+      if (!loginId || !loginId.includes('@')) return showToast('Digite um e-mail válido.');
       if (!pin) return showToast('Digite sua Senha / PIN.');
       const btn = document.getElementById('btnUnlock');
       const oldHtml = btn.innerHTML;
@@ -3008,7 +3030,7 @@
       showAuthMode('login');
       const lockScreen = document.getElementById('lockScreen');
       if (lockScreen) lockScreen.classList.remove('hidden');
-      showToast('Sessão encerrada. Escolha outra conta Google.');
+      showToast('Sessão encerrada com sucesso.');
     }
 
     async function logoutAllDevices() {
@@ -3045,12 +3067,21 @@
     }
 
     function switchTab(tabId, btn) {
-      ['tabAgenda', 'tabCatalogo', 'tabClientes', 'tabConfig', 'tabShare'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById(tabId).classList.remove('hidden');
+      ['tabAgenda', 'tabCatalogo', 'tabClientes', 'tabConfig', 'tabShare'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       if (tabId === 'tabConfig' && typeof checkGcalStatus === 'function') {
         checkGcalStatus();
+      }
+      if (tabId === 'tabShare') {
+        const urlInp = document.getElementById('clientPageUrlInput');
+        const link = (urlInp && urlInp.value) || clientPageUrl();
+        renderShareQr(link);
       }
     }
 
@@ -3089,7 +3120,7 @@
         filtered = allActive.filter(a => String(a.data || '').startsWith(curMonthPrefix));
       }
 
-      const pixPending = allActive.filter(a => a.metodoPagamento.includes('PIX') && a.statusPagamento !== 'PIX_CONFIRMADO');
+      const pixPending = allActive.filter(a => String(a.metodoPagamento || '').includes('PIX') && a.statusPagamento !== 'PIX_CONFIRMADO');
       const totalRev = filtered.reduce((s, a) => s + Number(a.valor || 0), 0);
 
       document.getElementById('kpiReservas').textContent = filtered.length;
@@ -3111,32 +3142,54 @@
 
     function renderShareQr(link) {
       const box = document.getElementById('shareQrBox');
-      if (!box || !link || typeof QRCode !== 'function') return;
-      if (box.dataset.link === link) return;
-      box.dataset.link = link;
+      if (!box || !link) return;
+      if (box.dataset.link === link && box.querySelector('canvas, img')) return;
       box.innerHTML = '';
-      try { new QRCode(box, { text: link, width: 144, height: 144 }); } catch (e) {}
+      try {
+        if (window.NailQr && typeof window.NailQr.render === 'function') {
+          const res = window.NailQr.render(box, link, 168);
+          if (res && res.ok) {
+            box.dataset.link = link;
+            return;
+          }
+        }
+      } catch (e) {}
+      box.dataset.link = '';
+      box.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:16px 8px;">QR Code indisponível no momento.<br>Use o botão Copiar Link acima.</div>';
     }
 
     function downloadShareQr() {
-      const img = document.querySelector('#shareQrBox img') || document.querySelector('#shareQrBox canvas');
-      if (!img) return showToast('QR Code ainda carregando...');
-      const a = document.createElement('a');
-      a.href = img.tagName === 'CANVAS' ? img.toDataURL('image/png') : img.src;
-      a.download = 'qrcode-agendamento.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      const box = document.getElementById('shareQrBox');
+      const link = (document.getElementById('clientPageUrlInput') && document.getElementById('clientPageUrlInput').value) || clientPageUrl();
+      if (box && !box.querySelector('canvas, img') && link) renderShareQr(link);
+      const canvas = document.querySelector('#shareQrBox canvas');
+      const img = document.querySelector('#shareQrBox img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) return showToast('QR Code ainda não disponível.');
+      try {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'qrcode-agendamento.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('✅ QR Code baixado!');
+      } catch (e) {
+        showToast('Toque e segure no QR Code para salvar a imagem.');
+      }
     }
 
     function renderDashboard(data) {
+      if (!data || !data.studio) return;
       document.body.setAttribute('data-theme', data.studio.temaCor || 'pink-gold');
       document.getElementById('hdrStudioName').textContent = data.studio.nome || 'Meu Studio';
       const isCloudD1 = data.studio.storageMode === 'd1' || !data.studio.spreadsheetUrl;
       const shCard = document.getElementById('sheetManageCard');
       const clCard = document.getElementById('cloudStorageCard');
+      const appsBox = document.getElementById('appsScriptAdvBox');
       if (shCard) shCard.classList.toggle('hidden', isCloudD1);
       if (clCard) clCard.classList.toggle('hidden', !isCloudD1);
+      if (appsBox) appsBox.classList.toggle('hidden', isCloudD1);
       if (data.studio.spreadsheetUrl) {
         document.getElementById('hdrSheetLink').href = data.studio.spreadsheetUrl;
         const shInp = document.getElementById('mySheetUrlInput');
@@ -3182,7 +3235,7 @@
       if (agendaFilter === 'HOJE') list = list.filter(a => a.data === todayIso);
       else if (agendaFilter === 'AMANHA') list = list.filter(a => a.data === tomorrowIso);
       else if (agendaFilter === 'DATA_ESPECIFICA' && specDateVal) list = list.filter(a => a.data === specDateVal);
-      else if (agendaFilter === 'PIX_PENDENTE') list = list.filter(a => a.metodoPagamento.includes('PIX') && a.statusPagamento !== 'PIX_CONFIRMADO' && a.statusReserva !== 'CANCELADO' && a.statusReserva !== 'FALTOU');
+      else if (agendaFilter === 'PIX_PENDENTE') list = list.filter(a => String(a.metodoPagamento || '').includes('PIX') && a.statusPagamento !== 'PIX_CONFIRMADO' && a.statusReserva !== 'CANCELADO' && a.statusReserva !== 'FALTOU');
       else if (agendaFilter === 'CONFIRMADOS') list = list.filter(a => a.statusReserva === 'CONFIRMADO' || a.statusReserva === 'RESERVADO');
       else if (agendaFilter === 'CONCLUIDOS') list = list.filter(a => a.statusReserva === 'CONCLUIDO');
 
@@ -3216,7 +3269,7 @@
         const nota = ag.observacoes || ag.nota || '';
         const payShort = isBlock ? '' : (String(ag.metodoPagamento || '').includes('PIX') ? 'Pix' : 'No Studio');
 
-        const hasActions = isPixWarn || (!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO') || (!isBlock && ag.clienteWhatsApp) || (!isBlock && ag.statusReserva !== 'CONCLUIDO') || !isBlock || !closed;
+        const hasActions = isPixWarn || (!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO') || (!isBlock && ag.clienteWhatsApp) || !isBlock || !closed;
 
         el.innerHTML = `
           <div class="bk-top">
@@ -3236,7 +3289,7 @@
             ${!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-pill" style="background:#0ea5e9; color:#fff;" data-act="booking" data-id="${esc(ag.id)}" data-op="CONCLUIR_ATENDIMENTO"><i class="fa-solid fa-check-double"></i> Concluir</button>` : ''}
             ${!isBlock && ag.clienteWhatsApp ? `<a href="${esc(waLink(ag.clienteWhatsApp, wMsg))}" data-act="wa" data-phone="${esc(ag.clienteWhatsApp)}" data-text="${esc(wMsg)}" class="bk-act-pill" style="background:#25d366; color:#fff;" title="Chamar no WhatsApp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
             <div class="bk-act-icons">
-              ${!isBlock && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-icon" style="background:#e0e7ff; color:#3730a3;" data-act="booking-reschedule" data-id="${esc(ag.id)}" title="Reagendar" aria-label="Reagendar"><i class="fa-solid fa-calendar-day"></i></button>` : ''}
+              ${!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-icon" style="background:#e0e7ff; color:#3730a3;" data-act="booking-reschedule" data-id="${esc(ag.id)}" title="Reagendar" aria-label="Reagendar"><i class="fa-solid fa-calendar-day"></i></button>` : ''}
               ${!isBlock ? `<button type="button" class="bk-act-icon" style="background:#f1f5f9; color:#334155;" data-act="booking-note" data-id="${esc(ag.id)}" title="Observação" aria-label="Observação"><i class="fa-regular fa-note-sticky"></i></button>` : ''}
               ${!closed ? `<a href="${esc(buildGoogleCalendarUrl(ag, dashState.studio.nome))}" target="_blank" class="bk-act-icon" style="background:#dbeafe; color:#1d4ed8;" title="Google Agenda" aria-label="Google Agenda"><i class="fa-regular fa-calendar-plus"></i></a>` : ''}
               ${!closed && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-icon" style="background:#fee2e2; color:#b91c1c;" data-act="booking" data-id="${esc(ag.id)}" data-op="CANCELAR_RESERVA" title="Liberar Vaga" aria-label="Liberar Vaga"><i class="fa-solid fa-xmark"></i></button>` : ''}
@@ -3331,6 +3384,7 @@
     }
 
     async function deleteCategoryCrud(catId) {
+      if (!confirm('Remover esta categoria? Os procedimentos dela permanecerão no catálogo.')) return;
       try {
         showToast('Removendo categoria...');
         const res = await rpc('adminDeleteCategory', catId);
@@ -3591,6 +3645,10 @@
         const res = await rpc('adminCreateManualBookingOrBlock', payload);
         dashState = res;
         renderDashboard(res);
+        ['manClienteNome', 'manClienteWhats', 'manMotivo'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
         document.getElementById('boxManualBooking').classList.add('hidden');
         showToast(tipo === 'BLOQUEIO' ? 'Horário bloqueado na Agenda!' : 'Agendamento manual lançado!');
       } catch (e) {
@@ -3675,6 +3733,22 @@
       });
     }
 
+    async function compressImageToLimit(file, maxDataUrlLen) {
+      const steps = [
+        [720, 0.72],
+        [560, 0.65],
+        [440, 0.58],
+        [360, 0.50],
+        [280, 0.45],
+      ];
+      let out = '';
+      for (const [side, q] of steps) {
+        out = await compressImage(file, side, q);
+        if (out.length <= maxDataUrlLen) return out;
+      }
+      return out;
+    }
+
     async function handlePhotoFiles(ev) {
       const files = [...(ev.target.files || [])];
       ev.target.value = '';
@@ -3696,12 +3770,29 @@
         renderSrvPhotos();
         try {
           const filename = (file.name && /\.(jpe?g|png|webp)$/i.test(file.name)) ? file.name : `${baseName}_${idx + 1}.jpg`;
-          const r = await rpc('adminUploadPhoto', { dataUrl: preview, filename });
+          let r;
+          try {
+            r = await rpc('adminUploadPhoto', { dataUrl: preview, filename });
+          } catch (uploadErr) {
+            const msg = String((uploadErr && uploadErr.message) || '');
+            if (/R2|45\s*KB/i.test(msg)) {
+              const compact = await compressImageToLimit(file, 42000);
+              if (compact.length > 44500) {
+                throw new Error('Foto muito pesada para envio direto. Tente uma imagem menor ou recortada.');
+              }
+              r = await rpc('adminUploadPhoto', { dataUrl: compact, filename });
+            } else {
+              throw uploadErr;
+            }
+          }
           const it = srvPhotos.find(p => p.key === key);
           if (it) { it.url = r.url; it.uploading = false; }
         } catch (e) {
           srvPhotos = srvPhotos.filter(p => p.key !== key);
-          showToast('Foto não enviada: ' + e.message);
+          const cleanMsg = /R2|45\s*KB/i.test(String(e.message || ''))
+            ? 'Foto muito grande para envio. Tente uma imagem menor.'
+            : e.message;
+          showToast('Foto não enviada: ' + cleanMsg);
         }
         renderSrvPhotos();
       }));
@@ -3743,6 +3834,19 @@
       renderSrvPhotos();
     }
 
+    function ensureSelectValue(selId, val, label) {
+      const sel = document.getElementById(selId);
+      if (!sel || val === undefined || val === null || val === '') return;
+      const v = String(val);
+      if (![...sel.options].some(o => o.value === v)) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = label || v;
+        sel.appendChild(opt);
+      }
+      sel.value = v;
+    }
+
     function editSrv(s) {
       const catBox = document.getElementById('boxCatCrud');
       if (catBox) catBox.classList.add('hidden');
@@ -3755,11 +3859,11 @@
       document.getElementById('srvId').value = s.id;
       document.getElementById('srvNome').value = s.nome;
       document.getElementById('srvPreco').value = s.preco;
-      document.getElementById('srvDuracao').value = String(s.duracaoMin);
-      document.getElementById('srvCat').value = s.categoria;
+      ensureSelectValue('srvDuracao', s.duracaoMin, fmtDuracao(s.duracaoMin));
+      ensureSelectValue('srvCat', s.categoria, s.categoria);
       document.getElementById('srvFotoUrl').value = '';
       loadServicePhotosIntoForm(s);
-      document.getElementById('srvDesc').value = s.descricao;
+      document.getElementById('srvDesc').value = s.descricao || '';
       if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showToast('Editando: ' + s.nome);
     }
@@ -3782,11 +3886,11 @@
       document.getElementById('srvId').value = '';
       document.getElementById('srvNome').value = s.nome + ' (Cópia)';
       document.getElementById('srvPreco').value = s.preco;
-      document.getElementById('srvDuracao').value = String(s.duracaoMin);
-      document.getElementById('srvCat').value = s.categoria;
+      ensureSelectValue('srvDuracao', s.duracaoMin, fmtDuracao(s.duracaoMin));
+      ensureSelectValue('srvCat', s.categoria, s.categoria);
       document.getElementById('srvFotoUrl').value = '';
       loadServicePhotosIntoForm(s);
-      document.getElementById('srvDesc').value = s.descricao;
+      document.getElementById('srvDesc').value = s.descricao || '';
       if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showToast('Pronto para salvar cópia!');
     }
@@ -3850,6 +3954,8 @@
     }
 
     async function delSrv(id) {
+      const srv = (dashState.catalogo || []).find(s => s.id === id);
+      if (!confirm(`Excluir o procedimento "${srv ? srv.nome : ''}" do catálogo?`)) return;
       try {
         showToast('Removendo...');
         const res = await rpc('adminDeleteService', id);
@@ -3913,7 +4019,7 @@
         }
         dashState = res;
         renderDashboard(res);
-        showToast('Configurações salvas com sucesso!');
+        showToast('Configurações gravadas com sucesso!');
       } catch (e) {
         if (horariosSemanaToSave) weekEditorDirty = true;
         showToast(e.message);
@@ -3924,7 +4030,8 @@
     }
 
     async function shareClientLinkNative() {
-      const link = document.getElementById('clientPageUrlInput').value;
+      const inp = document.getElementById('clientPageUrlInput');
+      const link = (inp && inp.value) || clientPageUrl();
       const nome = (dashState.studio && dashState.studio.nome) ? dashState.studio.nome : 'Meu Studio de Unhas';
       const title = 'Agende no ' + nome;
       const text = '💅✨ Olá! Agende seu horário online no ' + nome + ':\n👉 ' + link;
@@ -3947,7 +4054,8 @@
     }
 
     function shareClientLinkOnWhatsApp() {
-      const link = document.getElementById('clientPageUrlInput').value;
+      const inp = document.getElementById('clientPageUrlInput');
+      const link = (inp && inp.value) || clientPageUrl();
       const nome = (dashState.studio && dashState.studio.nome) ? dashState.studio.nome : 'Meu Studio de Unhas';
       const txt = encodeURIComponent('💅✨ Olá! Agende seu horário online no *' + nome + '* (veja nosso catálogo e escolha seu horário livre):\n👉 ' + link);
       const url = 'https://api.whatsapp.com/send?text=' + txt;
@@ -3958,7 +4066,7 @@
 
     function copyClientLink() {
       const inp = document.getElementById('clientPageUrlInput');
-      const val = inp ? inp.value : '';
+      const val = (inp && inp.value) || clientPageUrl();
       if (window.AndroidNative && typeof window.AndroidNative.copyToClipboard === 'function') {
         window.AndroidNative.copyToClipboard(val);
         showToast('✅ Link da Página das Clientes copiado!');
@@ -3980,6 +4088,7 @@
     
     async function seedStarterCatalog() {
       const btn = document.getElementById('btnSeedCatalog');
+      const oldHtml = btn ? btn.innerHTML : '';
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Criando procedimentos...';
@@ -3991,6 +4100,11 @@
         showToast('🎉 4 procedimentos clássicos adicionados com sucesso!');
       } catch (e) {
         showToast('Erro: ' + e.message);
+      } finally {
+        if (btn && btn.isConnected) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
       }
     }
 
@@ -4024,6 +4138,8 @@
       showToast('🎨 Tema aplicado! Clique em Salvar Configurações para gravar.');
     }
 
+    let lastTestPixBrCode = '';
+
     function testMyPixModal() {
       const key = document.getElementById('cfgPixChave').value.trim();
       const holder = document.getElementById('cfgPixRecebedor').value.trim() || 'STUDIO NAILS';
@@ -4031,8 +4147,39 @@
       if (!key) return showToast('Digite sua Chave Pix acima antes de testar!');
       const brCode = buildPixBrCode(key, holder, city, 50.00, 'TESTE');
       if (!brCode) return showToast('Chave Pix inválida.');
-      copyToClipboardUniversal(brCode, 'Pix de Teste (R$ 50,00)');
-      alert('✅ Seu Código Pix Copia e Cola (Padronizado Banco Central) foi gerado e copiado!\n\nChave Normalizada: ' + cleanPixKey(key) + '\nTitular: ' + holder + '\n\nCódigo BRCode:\n' + brCode);
+      lastTestPixBrCode = brCode;
+      const modal = document.getElementById('modalTestPix');
+      const qrBox = document.getElementById('testPixQrBox');
+      const meta = document.getElementById('testPixMeta');
+      const codeEl = document.getElementById('testPixCodeText');
+      if (meta) {
+        meta.innerHTML = `Chave: <strong>${esc(cleanPixKey(key))}</strong> • Titular: <strong>${esc(holder)}</strong>`;
+      }
+      if (codeEl) codeEl.textContent = brCode;
+      if (qrBox) {
+        qrBox.innerHTML = '';
+        let ok = false;
+        try {
+          if (window.NailQr && typeof window.NailQr.render === 'function') {
+            const res = window.NailQr.render(qrBox, brCode, 196);
+            ok = !!(res && res.ok);
+          }
+        } catch (e) {}
+        if (!ok) {
+          qrBox.innerHTML = '<div style="font-size:0.76rem; color:#b91c1c; padding:12px;">Não foi possível desenhar o QR Code. Use o Pix Copia e Cola abaixo.</div>';
+        }
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeTestPixModal() {
+      const modal = document.getElementById('modalTestPix');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function copyTestPixBrCode() {
+      if (!lastTestPixBrCode) return showToast('Gere o teste Pix primeiro.');
+      copyToClipboardUniversal(lastTestPixBrCode, 'Pix de Teste (R$ 50,00)');
     }
 
     
@@ -4303,7 +4450,29 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando horários...';
       try {
         weekEditorDirty = false;
-        const res = await rpc('adminSaveWeeklySchedule', { horariosSemana });
+        let res = await rpc('adminSaveWeeklySchedule', { horariosSemana });
+        const selIv = Number((document.getElementById('cfgIntervalo') || {}).value || 60);
+        const curIv = Number((dashState.studio && dashState.studio.intervaloMinutos) || 60);
+        if (selIv && selIv !== curIv) {
+          const st = (res && res.studio) || dashState.studio || {};
+          res = await rpc('adminSaveSettings', {
+            nome: st.nome || document.getElementById('cfgNome').value.trim(),
+            profissional: st.profissional || document.getElementById('cfgProfissional').value.trim(),
+            whatsapp: st.whatsapp || document.getElementById('cfgWhatsapp').value.trim(),
+            pixChave: st.pixChave || document.getElementById('cfgPixChave').value.trim(),
+            pixRecebedor: st.pixRecebedor || document.getElementById('cfgPixRecebedor').value.trim(),
+            pixCidade: st.pixCidade || document.getElementById('cfgPixCidade').value.trim(),
+            temaCor: st.temaCor || document.getElementById('cfgTema').value,
+            horarioInicio: document.getElementById('cfgInicio').value || st.horarioInicio || '09:00',
+            horarioFim: document.getElementById('cfgFim').value || st.horarioFim || '19:00',
+            almocoInicio: document.getElementById('cfgAlmocoInicio').value,
+            almocoFim: document.getElementById('cfgAlmocoFim').value,
+            intervaloMinutos: selIv,
+            diasAtendimento: Object.keys(horariosSemana).filter(k => horariosSemana[k].ativo).join(','),
+            instagram: st.instagram || '',
+            endereco: st.endereco || ''
+          });
+        }
         if (res && res.studio) { dashState = res; renderDashboard(res); }
         else await refreshAdminData();
         showToast('✅ Horários da semana salvos!');
@@ -4748,7 +4917,7 @@
     // =========================================================================
     window.handleAndroidBackButton = function() {
       // 1. Fecha modais abertos primeiro
-      const modals = ['modalReschedule', 'modalIosInstall', 'modalAppsScriptWizard'];
+      const modals = ['modalTestPix', 'modalReschedule', 'modalIosInstall', 'modalAppsScriptWizard'];
       for (const mId of modals) {
         const el = document.getElementById(mId);
         if (el && !el.classList.contains('hidden')) {
@@ -4845,6 +5014,30 @@
       }
     });
   </script>
+
+  <!-- MODAL: TESTAR QR CODE PIX -->
+  <div id="modalTestPix" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:99992; display:flex; align-items:flex-end; justify-content:center; padding:0;">
+    <div style="background:#fff; width:100%; max-width:520px; border-radius:24px 24px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); max-height:90vh; overflow-y:auto; text-align:center;">
+      <div class="section-head" style="margin-bottom:8px;">
+        <h3 style="font-size:1rem; margin:0;"><i class="fa-brands fa-pix" style="color:var(--primary);"></i> Teste do Meu QR Code Pix</h3>
+        <button type="button" onclick="closeTestPixModal()" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
+      </div>
+      <div id="testPixMeta" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px; line-height:1.4;"></div>
+      <div id="testPixQrBox" style="display:inline-flex; align-items:center; justify-content:center; padding:10px; background:#fff; border:1.5px solid var(--border); border-radius:16px; margin-bottom:10px; min-width:196px; min-height:196px;"></div>
+      <div style="text-align:left; background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:8px 10px; margin-bottom:10px;">
+        <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:3px;">Pix Copia e Cola (R$ 50,00)</div>
+        <div id="testPixCodeText" style="font-family:monospace; font-size:0.72rem; color:var(--text-main); word-break:break-all; max-height:66px; overflow-y:auto;"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-main" style="flex:1.6; min-height:42px; font-size:0.86rem;" onclick="copyTestPixBrCode()">
+          <i class="fa-regular fa-copy"></i> Copiar Pix
+        </button>
+        <button type="button" class="btn-sm" style="flex:1; min-height:42px; background:#f1f5f9; color:#334155;" onclick="closeTestPixModal()">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: REAGENDAR ATENDIMENTO -->
   <div id="modalReschedule" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:99990; display:flex; align-items:flex-end; justify-content:center; padding:0;">

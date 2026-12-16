@@ -94,13 +94,18 @@ async function findOwnBooking(ctx, reservaId, phone) {
   const rows = await readAgendamentos(ctx.g, ctx.sid);
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
-    if (row && row[0] === reservaId && normalizeBrPhone(row[5] || '').slice(-8) === last8) return { rows, i };
+    if (!row || !row[0] || String(row[11] || '').toUpperCase() === 'BLOQUEADO') continue;
+    if (row[0] === reservaId && normalizeBrPhone(row[5] || '').slice(-8) === last8) return { rows, i };
   }
   throw new UserError('Reserva não localizada.');
 }
 
+const roundMoney = (v) => Math.round((Number(v) || 0) * 100) / 100;
+
 const pixFor = (studio, valor, id) =>
-  buildPixBrCode(studio.pixChave || '00000000000', studio.pixRecebedor, studio.pixCidade, valor, id);
+  (String(studio.pixChave || '').trim()
+    ? buildPixBrCode(studio.pixChave, studio.pixRecebedor, studio.pixCidade, valor, id)
+    : '');
 
 export const publicHandlers = {
   async getPublicBootstrapData(ctx) {
@@ -165,10 +170,13 @@ export const publicHandlers = {
 
     const catalogo = await readCatalogo(ctx.g, ctx.sid);
     const srv = catalogo.find((s) => s.id === p.servicoId);
-    if (!srv) throw new UserError('Procedimento não encontrado.');
+    if (!srv || srv.ativo === false) throw new UserError('Procedimento não encontrado ou indisponível.');
 
     const id = newId('AG');
     const isPix = metodo.includes('PIX');
+    if (isPix && !String(studio.pixChave || '').trim()) {
+      throw new UserError('Este studio ainda não configurou chave Pix. Escolha pagar no local.');
+    }
     const statusPag = isPix ? 'AGUARDANDO_VALIDACAO_PIX' : 'PAGAR_NO_STUDIO';
     const nowStr = new Date(ctx.now || Date.now()).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     const phone = waPhone(p.clienteWhatsApp);
@@ -176,8 +184,8 @@ export const publicHandlers = {
 
     const obs = String(p.observacoes ?? p.nota ?? '').trim().slice(0, 500);
 
-    // 1. Lock curto + releitura fresca + gravação na planilha ANTES da chamada externa ao Google Calendar (elimina TOCTOU).
-    const slot = await withSlotLock(ctx, `${ctx.sid}|${p.data}|${p.horaInicio}`, async () => {
+    // 1. Lock por (sid, data) + releitura fresca + gravação ANTES do Google Calendar (elimina TOCTOU e sobreposição de durações).
+    const slot = await withSlotLock(ctx, `${ctx.sid}|${p.data}`, async () => {
       const slots = await computeSlotsWithSources(ctx, studio, cfgMap, p.data, srv.duracaoMin);
       const picked = slots.find((s) => s.horaInicio === p.horaInicio);
       if (!picked || !picked.disponivel) {
@@ -185,7 +193,7 @@ export const publicHandlers = {
       }
       const row = [
         id, p.data, p.horaInicio, picked.horaFim, sanitizeCell(nome), phone,
-        srv.id, srv.nome, srv.preco, metodo, statusPag, 'RESERVADO', placeholderEventId, nowStr,
+        srv.id, sanitizeCell(srv.nome), srv.preco, metodo, statusPag, 'RESERVADO', placeholderEventId, nowStr,
       ];
       if (obs) row.push(sanitizeCell(obs));
       await ctx.g.appendRow(ctx.sid, 'Agendamentos', row);
@@ -210,7 +218,7 @@ export const publicHandlers = {
       }
     }
 
-    const valorCobradoAgora = metodo === 'PIX_SINAL_50' ? srv.preco / 2 : srv.preco;
+    const valorCobradoAgora = metodo === 'PIX_SINAL_50' ? roundMoney(srv.preco / 2) : roundMoney(srv.preco);
     return {
       success: true,
       reserva: {
@@ -218,7 +226,7 @@ export const publicHandlers = {
         clienteNome: nome, clienteWhatsApp: phone, servicoNome: srv.nome,
         valorTotal: srv.preco, valorCobradoAgora,
         metodoPagamento: metodo, statusPagamento: statusPag,
-        pixCopiaECola: pixFor(studio, valorCobradoAgora, id), whatsappStudio: studio.whatsapp,
+        pixCopiaECola: isPix ? pixFor(studio, valorCobradoAgora, id) : '', whatsappStudio: studio.whatsapp,
       },
     };
   },
@@ -237,7 +245,7 @@ export const publicHandlers = {
       if (!rowPhone || rowPhone.slice(-8) !== last8) continue;
       const valorTotal = Number(r[8] || 0);
       const metodo = r[9] || 'NO_LOCAL';
-      const valorCobradoAgora = metodo === 'PIX_SINAL_50' ? valorTotal / 2 : valorTotal;
+      const valorCobradoAgora = metodo === 'PIX_SINAL_50' ? roundMoney(valorTotal / 2) : roundMoney(valorTotal);
       found.push({
         id: r[0], data: r[1] || '', horaInicio: r[2] || '', horaFim: r[3] || '',
         clienteNome: r[4] || '', clienteWhatsApp: r[5] || '',
@@ -255,8 +263,15 @@ export const publicHandlers = {
     await known(ctx);
     const { rows, i } = await findOwnBooking(ctx, reservaId, phone);
     const row = rows[i];
-    const changes = { 11: 'CANCELADO' };
+    const st = String(row[11] || '').toUpperCase();
+    if (st === 'CONCLUIDO') {
+      throw new UserError('Este atendimento já foi concluído e não pode ser cancelado.');
+    }
     const calId = row[12];
+    if (st === 'CANCELADO' && !isRealEventId(calId)) {
+      return { success: true };
+    }
+    const changes = { 11: 'CANCELADO' };
     // Só marca depois de a Agenda confirmar; se falhar, o id fica para nova tentativa.
     if (isRealEventId(calId) && (await syncCalendar(ctx, 'DELETE', null, calId))) changes[12] = 'DELETED_' + calId;
     await updateBookingRow(ctx.g, ctx.sid, rows, i, changes);

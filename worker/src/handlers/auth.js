@@ -40,6 +40,7 @@ export const authHandlers = {
     const { env, g } = ctx;
     const email = String(loginId || '').trim().toLowerCase();
     if (!email) throw new UserError('Informe o e-mail da sua conta Google.');
+    if (!String(pin ?? '').trim()) throw new UserError('Informe seu PIN.');
     const key = `pin:${email}`;
 
     const failures = await getFailures(env.RATE_LIMIT, key);
@@ -136,8 +137,11 @@ export const adminAuthHandlers = {
     const currentTv = await readTokenVersion(ctx.g, sid);
     const nextTv = currentTv + 1;
     await upsertConfig(ctx, sid, { TOKEN_VERSION: String(nextTv) });
-    const token = await issueStudioSession(ctx.env, { sid, email: ctx.session.email || '', tv: nextTv }, ctx.now);
-    return { success: true, token, tokenVersion: nextTv };
+    const out = { success: true, tokenVersion: nextTv };
+    if (ctx.env && ctx.env.SESSION_SECRET) {
+      out.token = await issueStudioSession(ctx.env, { sid, email: ctx.session.email || '', tv: nextTv }, ctx.now);
+    }
+    return out;
   },
 
   async checkAuthStatus(ctx) {

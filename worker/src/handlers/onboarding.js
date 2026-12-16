@@ -10,8 +10,27 @@ const s = sanitizeCell;
 const TABS = ['Configuracoes', 'Categorias', 'Catalogo', 'Agendamentos', 'Logs_Seguranca'];
 const AG_HEAD = ['ID', 'Data', 'HoraInicio', 'HoraFim', 'ClienteNome', 'ClienteWhatsApp', 'ServicoID', 'ServicoNome', 'Valor', 'MetodoPagamento', 'StatusPagamento', 'StatusReserva', 'CalendarEventID', 'CriadoEm'];
 
-const nowBr = () => new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+const nowBr = (now) => new Date(now || Date.now()).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 const sheetUrl = (sid) => `https://docs.google.com/spreadsheets/d/${sid}/edit`;
+
+async function withEmailRegistrationLock(g, email, fn) {
+  const lockKey = `reg:${email}`;
+  let locked = false;
+  if (g && typeof g.acquireSlotLock === 'function') {
+    const ok = await g.acquireSlotLock(lockKey, 15000);
+    if (!ok) {
+      throw new UserError('Cadastro já em andamento para este e-mail. Aguarde alguns segundos.');
+    }
+    locked = true;
+  }
+  try {
+    return await fn();
+  } finally {
+    if (locked && g && typeof g.releaseSlotLock === 'function') {
+      await g.releaseSlotLock(lockKey);
+    }
+  }
+}
 
 // Aceita o link completo da planilha ou só o ID.
 function parseSheetId(input) {
@@ -57,7 +76,10 @@ async function provisionNewSheet(g, d) {
   await g.writeTab(sid, 'Categorias', cat.Categorias);
   await g.writeTab(sid, 'Catalogo', cat.Catalogo);
   await g.writeTab(sid, 'Agendamentos', [AG_HEAD]);
-  await g.writeTab(sid, 'Logs_Seguranca', [['Timestamp', 'Evento', 'Detalhes'], [d.criadoEm, 'CONTA_CRIADA', `Planilha criada para ${d.email}`]]);
+  await g.writeTab(sid, 'Logs_Seguranca', [
+    ['Timestamp', 'Evento', 'Detalhes'],
+    [d.criadoEm, 'CONTA_CRIADA', g.isD1 ? `Conta D1 criada para ${d.email}` : `Planilha criada para ${d.email}`],
+  ]);
   const ownershipStatus = await g.shareWithOwner(sid, d.rawEmail);
   return { sid, ownershipStatus };
 }
@@ -110,44 +132,49 @@ export const onboardingHandlers = {
     const profissionalNome = String(p.profissionalNome || '').trim();
     const whatsappRaw = String(p.whatsapp || '').trim();
     if (!studioNome || !profissionalNome || !whatsappRaw) throw new UserError('Preencha Nome do Studio, Seu Nome e WhatsApp!');
+    if (studioNome.length > 80 || profissionalNome.length > 80) {
+      throw new UserError('Nome do Studio e Seu Nome devem ter no máximo 80 caracteres.');
+    }
     const whatsapp = normalizeBrPhone(whatsappRaw);
     if (whatsapp.length < 10 || whatsapp.length > 11) throw new UserError('WhatsApp inválido: use DDD + número (11 dígitos).');
     const pin = validateNewPin(p.pin);
     const customId = parseSheetId(p.customSheetId);
 
-    if (await findAccountByEmail(g, env, email)) {
-      throw new UserError('Já existe um Studio com este e-mail. Entre com Google.');
-    }
-    if (customId) {
-      const contas = await g.readTab(env.MASTER_SPREADSHEET_ID, 'Contas_Manicures');
-      const taken = customId === env.MASTER_SPREADSHEET_ID
-        || contas.slice(1).some((r) => r && String(r[3] || '').trim() === customId);
-      if (taken) throw new UserError('Esta planilha já pertence a um studio.');
-    }
+    return withEmailRegistrationLock(g, email, async () => {
+      if (await findAccountByEmail(g, env, email)) {
+        throw new UserError('Já existe um Studio com este e-mail. Entre com Google.');
+      }
+      if (customId) {
+        const contas = await g.readTab(env.MASTER_SPREADSHEET_ID, 'Contas_Manicures');
+        const taken = customId === env.MASTER_SPREADSHEET_ID
+          || contas.slice(1).some((r) => r && String(r[3] || '').trim() === customId);
+        if (taken) throw new UserError('Esta planilha já pertence a um studio.');
+      }
 
-    const d = {
-      email: s(email),
-      rawEmail: email,
-      rawStudioNome: studioNome,
-      studioNome: s(studioNome),
-      profissionalNome: s(profissionalNome),
-      whatsapp,
-      pixChave: s(String(p.pixChave || '').trim()),
-      pinHash: await hashPin(pin),
-      criadoEm: nowBr(),
-    };
+      const d = {
+        email: s(email),
+        rawEmail: email,
+        rawStudioNome: studioNome,
+        studioNome: s(studioNome),
+        profissionalNome: s(profissionalNome),
+        whatsapp,
+        pixChave: s(String(p.pixChave || '').trim().slice(0, 140)),
+        pinHash: await hashPin(pin),
+        criadoEm: nowBr(ctx.now),
+      };
 
-    const { sid, ownershipStatus } = customId
-      ? await connectCustomSheet(g, customId, d)
-      : await provisionNewSheet(g, d);
+      const { sid, ownershipStatus } = customId
+        ? await connectCustomSheet(g, customId, d)
+        : await provisionNewSheet(g, d);
 
-    await g.appendRow(env.MASTER_SPREADSHEET_ID, 'Contas_Manicures', [
-      d.email, d.profissionalNome, d.studioNome, sid, g.isD1 ? '' : sheetUrl(sid),
-      `${ctx.origin}/Pagina_Cliente.html?s=${sid}`, d.pinHash, '', d.criadoEm,
-    ]);
+      await g.appendRow(env.MASTER_SPREADSHEET_ID, 'Contas_Manicures', [
+        d.email, d.profissionalNome, d.studioNome, sid, g.isD1 ? '' : sheetUrl(sid),
+        `${ctx.origin}/Pagina_Cliente.html?s=${sid}`, d.pinHash, '', d.criadoEm,
+      ]);
 
-    const token = await issueStudioSession(env, { sid, email }, ctx.now);
-    return { token, spreadsheetId: sid, ownershipStatus };
+      const token = await issueStudioSession(env, { sid, email }, ctx.now);
+      return { token, spreadsheetId: sid, ownershipStatus };
+    });
   },
 
   async getAuthCapabilities(ctx) {
@@ -172,45 +199,50 @@ export const onboardingHandlers = {
     if (!studioNome || !profissionalNome || !whatsappRaw) {
       throw new UserError('Preencha Nome do Studio, Seu Nome e WhatsApp!');
     }
+    if (studioNome.length > 80 || profissionalNome.length > 80) {
+      throw new UserError('Nome do Studio e Seu Nome devem ter no máximo 80 caracteres.');
+    }
     const whatsapp = normalizeBrPhone(whatsappRaw);
     if (whatsapp.length < 10 || whatsapp.length > 11) {
       throw new UserError('WhatsApp inválido: use DDD + número (11 dígitos).');
     }
     const pin = validateNewPin(p.pin);
 
-    if (await findAccountByEmail(g, env, email)) {
-      throw new UserError('Já existe uma conta cadastrada com este e-mail. Faça login com seu PIN.');
-    }
+    return withEmailRegistrationLock(g, email, async () => {
+      if (await findAccountByEmail(g, env, email)) {
+        throw new UserError('Já existe uma conta cadastrada com este e-mail. Faça login com seu PIN.');
+      }
 
-    const d = {
-      email: s(email),
-      rawEmail: email,
-      rawStudioNome: studioNome,
-      studioNome: s(studioNome),
-      profissionalNome: s(profissionalNome),
-      whatsapp,
-      pixChave: s(String(p.pixChave || '').trim()),
-      pinHash: await hashPin(pin),
-      criadoEm: nowBr(),
-    };
+      const d = {
+        email: s(email),
+        rawEmail: email,
+        rawStudioNome: studioNome,
+        studioNome: s(studioNome),
+        profissionalNome: s(profissionalNome),
+        whatsapp,
+        pixChave: s(String(p.pixChave || '').trim().slice(0, 140)),
+        pinHash: await hashPin(pin),
+        criadoEm: nowBr(ctx.now),
+      };
 
-    const { sid, ownershipStatus } = await provisionNewSheet(g, d);
-    const clientUrl = `${ctx.origin}/Pagina_Cliente.html?s=${sid}`;
-    await g.appendRow(env.MASTER_SPREADSHEET_ID || '__MASTER__', 'Contas_Manicures', [
-      d.email, d.profissionalNome, d.studioNome, sid,
-      g.isD1 ? '' : sheetUrl(sid),
-      clientUrl, d.pinHash, '', d.criadoEm,
-    ]);
+      const { sid, ownershipStatus } = await provisionNewSheet(g, d);
+      const clientUrl = `${ctx.origin}/Pagina_Cliente.html?s=${sid}`;
+      await g.appendRow(env.MASTER_SPREADSHEET_ID || '__MASTER__', 'Contas_Manicures', [
+        d.email, d.profissionalNome, d.studioNome, sid,
+        g.isD1 ? '' : sheetUrl(sid),
+        clientUrl, d.pinHash, '', d.criadoEm,
+      ]);
 
-    const token = await issueStudioSession(env, { sid, email }, ctx.now);
-    return {
-      token,
-      spreadsheetId: sid,
-      studioId: sid,
-      email,
-      nomeStudio: studioNome,
-      ownershipStatus,
-      storage: g.isD1 ? 'd1' : 'sheets',
-    };
+      const token = await issueStudioSession(env, { sid, email }, ctx.now);
+      return {
+        token,
+        spreadsheetId: sid,
+        studioId: sid,
+        email,
+        nomeStudio: studioNome,
+        ownershipStatus,
+        storage: g.isD1 ? 'd1' : 'sheets',
+      };
+    });
   },
 };

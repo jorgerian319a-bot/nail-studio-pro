@@ -69,6 +69,9 @@ export async function handleOAuthStart(request, env) {
   const intent = url.searchParams.get('intent');
   if (!INTENTS.includes(intent)) return plain(400, 'Pedido inválido.');
   const app = url.searchParams.get('app') === '1';
+  if (!env || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return fail(url.origin, app, 'Integração com Google não configurada neste servidor.');
+  }
   const nonce = randomNonce();
   const state = { kind: 'state', intent, app, n: nonce };
 

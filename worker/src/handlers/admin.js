@@ -187,13 +187,18 @@ export const adminHandlers = {
   async adminToggleServiceActive(ctx, srvId) {
     const sid = sidOf(ctx);
     const rows = await ctx.g.readTab(sid, 'Catalogo');
+    let found = false;
     for (let i = 1; i < rows.length; i++) {
       if (rows[i] && rows[i][0] === srvId) {
         rows[i][7] = String(rows[i][7] || 'SIM').toUpperCase() === 'SIM' ? 'NAO' : 'SIM';
+        found = true;
         break;
       }
     }
-    await ctx.g.writeTab(sid, 'Catalogo', rows);
+    if (found) {
+      if (!rows[0] || !rows[0].length) rows[0] = SRV_HEAD;
+      await ctx.g.writeTab(sid, 'Catalogo', rows);
+    }
     return dashboard(ctx);
   },
 
@@ -217,6 +222,9 @@ export const adminHandlers = {
     }
     const mime = m[1];
     const b64 = m[2];
+    if (b64.length > Math.ceil((MAX_UPLOAD_BYTES * 4) / 3) + 4) {
+      throw new UserError('Imagem muito grande. O tamanho máximo é 2,5 MB.');
+    }
     let bytes;
     try {
       bytes = decodeBase64(b64);
@@ -247,13 +255,23 @@ export const adminHandlers = {
 
   async adminUpdateBookingStatus(ctx, id, action) {
     const sid = sidOf(ctx);
+    if (!['VALIDAR_PIX', 'CONCLUIR_ATENDIMENTO', 'CANCELAR_RESERVA'].includes(action)) {
+      throw new UserError('Ação de reserva inválida.');
+    }
     const rows = await readAgendamentos(ctx.g, sid);
     for (let i = 1; i < rows.length; i++) {
       if (rows[i] && rows[i][0] === id) {
+        const curStatus = String(rows[i][11] || '').toUpperCase();
         let changes = null;
         if (action === 'VALIDAR_PIX') {
+          if (curStatus === 'CANCELADO' || curStatus === 'BLOQUEADO') {
+            throw new UserError('Não é possível validar Pix de uma reserva cancelada ou bloqueio.');
+          }
           changes = { 10: 'PIX_CONFIRMADO', 11: 'CONFIRMADO' };
         } else if (action === 'CONCLUIR_ATENDIMENTO') {
+          if (curStatus === 'CANCELADO' || curStatus === 'BLOQUEADO') {
+            throw new UserError('Não é possível concluir uma reserva cancelada ou bloqueio.');
+          }
           const curPay = String(rows[i][10] || '').toUpperCase();
           const isPix = curPay === 'AGUARDANDO_VALIDACAO_PIX'
             || curPay === 'CLIENTE_INFORMOU_PIX'
@@ -278,7 +296,7 @@ export const adminHandlers = {
     if (!p || !isValidDate(p.data)) throw new UserError('Data inválida. Use AAAA-MM-DD.');
     if (!isValidTime(p.horaInicio)) throw new UserError('Horário de início inválido. Use HH:MM.');
     const id = newId(isBlock ? 'BLQ' : 'AG');
-    const nowStr = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const nowStr = new Date(ctx.now || Date.now()).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
     if (isBlock) {
       if (!isValidTime(p.horaFim) || toMin(p.horaFim) <= toMin(p.horaInicio)) {
         throw new UserError('Horário final do bloqueio deve ser depois do início.');
@@ -290,22 +308,31 @@ export const adminHandlers = {
         'BLOQUEADO', 'BLOQUEADO', 'GCAL-' + id, nowStr,
       ]);
     } else {
+      const clienteNome = String(p.clienteNome || '').trim();
+      if (!clienteNome) throw new UserError('Informe o nome da cliente.');
       const dur = Number(p.duracaoMin || 60);
-      if (!Number.isFinite(dur) || dur <= 0) throw new UserError('Duração inválida.');
-      const fimMin = toMin(p.horaInicio) + dur;
+      if (!Number.isFinite(dur) || dur <= 0 || dur > 720) throw new UserError('Duração inválida.');
+      const valor = p.valor === undefined || p.valor === '' ? 0 : Number(p.valor);
+      if (!Number.isFinite(valor) || valor < 0) throw new UserError('Valor inválido.');
+      const fimMin = toMin(p.horaInicio) + Math.round(dur);
+      if (fimMin > 1440) throw new UserError('O horário final ultrapassa o fim do dia.');
       const horaFim = fromMin(fimMin);
       const phone = normalizeBrPhone(p.clienteWhatsApp);
+      const servicoNome = String(p.servicoNome || 'Atendimento').trim();
       const sync = await syncCalendar(ctx, 'CREATE', {
         id, data: p.data, horaInicio: p.horaInicio, horaFim,
-        clienteNome: p.clienteNome, clienteWhatsApp: phone,
-        servicoNome: p.servicoNome, valor: Number(p.valor || 0),
+        clienteNome, clienteWhatsApp: phone,
+        servicoNome, valor,
       });
-      await ctx.g.appendRow(sid, 'Agendamentos', [
+      const row = [
         id, p.data, p.horaInicio, horaFim,
-        s(p.clienteNome), phone,
-        p.servicoId || 'MANUAL', s(p.servicoNome), Number(p.valor || 0), p.metodoPagamento || 'NO_LOCAL',
+        s(clienteNome), phone,
+        s(p.servicoId || 'MANUAL'), s(servicoNome), valor, p.metodoPagamento || 'NO_LOCAL',
         p.statusPagamento || 'PAGAR_NO_STUDIO', 'CONFIRMADO', (sync && sync.eventId) || 'GCAL-' + id, nowStr,
-      ]);
+      ];
+      const nota = String(p.nota ?? p.observacoes ?? '').trim().slice(0, 500);
+      if (nota) row.push(s(nota));
+      await ctx.g.appendRow(sid, 'Agendamentos', row);
     }
     return dashboard(ctx);
   },
@@ -346,23 +373,23 @@ export const adminHandlers = {
 
     await upsertConfig(ctx, sid, {
       SETUP_CONCLUIDO: 'SIM',
-      STUDIO_NOME: s(cfg.nome || 'Meu Studio'),
-      PROFISSIONAL_NOME: s(cfg.profissional || 'Manicure'),
-      WHATSAPP_STUDIO: normalizeBrPhone(cfg.whatsapp),
-      PIX_CHAVE: s(cfg.pixChave || ''),
-      PIX_RECEBEDOR: s(cfg.pixRecebedor || ''),
-      PIX_CIDADE: s(cfg.pixCidade || 'SAO PAULO'),
-      TEMA_COR: s(cfg.temaCor || 'pink-gold'),
+      STUDIO_NOME: cfg.nome !== undefined ? s(cfg.nome || 'Meu Studio') : (keep('STUDIO_NOME') || 'Meu Studio'),
+      PROFISSIONAL_NOME: cfg.profissional !== undefined ? s(cfg.profissional || 'Manicure') : (keep('PROFISSIONAL_NOME') || 'Manicure'),
+      WHATSAPP_STUDIO: cfg.whatsapp !== undefined ? normalizeBrPhone(cfg.whatsapp) : keep('WHATSAPP_STUDIO'),
+      PIX_CHAVE: cfg.pixChave !== undefined ? s(cfg.pixChave || '') : keep('PIX_CHAVE'),
+      PIX_RECEBEDOR: cfg.pixRecebedor !== undefined ? s(cfg.pixRecebedor || '') : keep('PIX_RECEBEDOR'),
+      PIX_CIDADE: cfg.pixCidade !== undefined ? s(cfg.pixCidade || 'SAO PAULO') : (keep('PIX_CIDADE') || 'SAO PAULO'),
+      TEMA_COR: cfg.temaCor !== undefined ? s(cfg.temaCor || 'pink-gold') : (keep('TEMA_COR') || 'pink-gold'),
       HORARIO_INICIO: horarioInicio,
       HORARIO_FIM: horarioFim,
       ALMOCO_INICIO: almocoInicio,
       ALMOCO_FIM: almocoFim,
-      DIAS_ATENDIMENTO: cfg.diasAtendimento || keep('DIAS_ATENDIMENTO') || '1,2,3,4,5,6',
+      DIAS_ATENDIMENTO: cfg.diasAtendimento !== undefined ? String(cfg.diasAtendimento) : (keep('DIAS_ATENDIMENTO') || '1,2,3,4,5,6'),
       INTERVALO_MINUTOS: String(Math.round(intervaloMinutos)),
       SINCRONIZAR_AGENDA: syncFlag,
       INSTAGRAM_STUDIO: noFormula(ig),
       ENDERECO_STUDIO: noFormula(end),
-      TERMO_ACEITO_EM: keep('TERMO_ACEITO_EM') || new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+      TERMO_ACEITO_EM: keep('TERMO_ACEITO_EM') || new Date(ctx.now || Date.now()).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
     });
     return dashboard(ctx);
   },

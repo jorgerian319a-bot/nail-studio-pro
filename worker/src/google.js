@@ -332,7 +332,10 @@ export function createGoogle(env, fetchImpl = fetch) {
         env.GOOGLE_CLIENT_ID,
         ...String(env.GOOGLE_ALLOWED_CLIENT_IDS || '').split(',').map((x) => x.trim()),
       ].filter(Boolean);
-      if (allowedAuds.length && !allowedAuds.includes(String(d.aud || ''))) {
+      if (!allowedAuds.length) {
+        throw new AuthError('Login com Google não está configurado neste servidor.');
+      }
+      if (!allowedAuds.includes(String(d.aud || ''))) {
         throw new AuthError('Token do Google não pertence a este aplicativo.');
       }
       if (d.iss && d.iss !== 'accounts.google.com' && d.iss !== 'https://accounts.google.com') {

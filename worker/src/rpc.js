@@ -64,7 +64,7 @@ export async function handleRpc(request, env, g, execCtx) {
     const ctx = {
       env, g,
       origin: new URL(request.url).origin,
-      waitUntil: (p) => execCtx.waitUntil(p),
+      waitUntil: (p) => execCtx && typeof execCtx.waitUntil === 'function' && execCtx.waitUntil(p),
     };
 
     if (entry.access === 'public') {
@@ -77,6 +77,9 @@ export async function handleRpc(request, env, g, execCtx) {
       if (!session || session.kind !== kind) throw new AuthError('Sessão expirada. Entre novamente.');
       ctx.session = session;
       if (kind === 'studio') {
+        if (typeof session.sid !== 'string' || !session.sid) {
+          throw new AuthError('Sessão expirada. Entre novamente.');
+        }
         const expectedTv = await readTokenVersion(g, session.sid);
         if (expectedTv > 0 && Number(session.tv || 0) !== expectedTv) {
           throw new AuthError('Sessão expirada. Entre novamente.');

@@ -316,13 +316,13 @@ export function computeSlotsForDay({
   const nowMinutes = nowInfo.minutes + 15;
   const slots = [];
   const pushSlot = (t, endT) => {
-    const isPastToday = dateStr === nowInfo.isoDate && t < nowMinutes;
-    const hit = isPastToday ? null : busy.find((b) => t < b.e && endT > b.s);
+    const isPast = dateStr < nowInfo.isoDate || (dateStr === nowInfo.isoDate && t < nowMinutes);
+    const hit = isPast ? null : busy.find((b) => t < b.e && endT > b.s);
     const slot = {
       horaInicio: fromMin(t),
       horaFim: fromMin(endT),
-      disponivel: !isPastToday && !hit,
-      motivo: isPastToday ? 'PASSOU' : (hit ? 'OCUPADO' : 'LIVRE'),
+      disponivel: !isPast && !hit,
+      motivo: isPast ? 'PASSOU' : (hit ? 'OCUPADO' : 'LIVRE'),
     };
     if (hit) slot.origem = hit.origem;
     slots.push(slot);

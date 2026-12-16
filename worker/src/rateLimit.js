@@ -9,8 +9,9 @@ function warn(op, e) {
   console.warn('rate limit indisponível', { op, error: e && e.message });
 }
 
-// Número de erros na janela atual (0 se o KV falhar).
+// Número de erros na janela atual (0 se o KV não estiver configurado ou falhar).
 export async function getFailures(kv, key) {
+  if (!kv || typeof kv.get !== 'function') return 0;
   try {
     return Number(await kv.get(key)) || 0;
   } catch (e) {
@@ -24,6 +25,7 @@ export function isOverLimit(failures) {
 }
 
 export async function recordFailure(kv, key, current) {
+  if (!kv || typeof kv.put !== 'function') return;
   try {
     const n = (current ?? (Number(await kv.get(key)) || 0)) + 1;
     await kv.put(key, String(n), { expirationTtl: WINDOW_SECONDS });
@@ -34,7 +36,7 @@ export async function recordFailure(kv, key, current) {
 
 // Só apaga quando havia contador (cada delete conta como gravação).
 export async function clearFailures(kv, key, current) {
-  if (!current) return;
+  if (!current || !kv || typeof kv.delete !== 'function') return;
   try {
     await kv.delete(key);
   } catch (e) {

@@ -118,7 +118,10 @@ const COL = (i) => String.fromCharCode(65 + i); // 0 -> 'A' (Agendamentos tem 14
 // do caminho continuam lá). rows/i vêm da leitura; changes = { coluna: valor }.
 // Antes de gravar confere de novo o ID naquela linha; se a linha mudou de lugar, recusa.
 export async function updateBookingRow(g, sid, rows, i, changes) {
-  const row = rows[i];
+  const row = rows && rows[i];
+  if (!row || !row[0]) {
+    throw new UserError('Reserva não encontrada.');
+  }
   const cols = Object.keys(changes).map(Number);
   const from = Math.min(...cols);
   const to = Math.max(...cols);

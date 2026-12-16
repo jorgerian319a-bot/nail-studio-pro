@@ -4,7 +4,7 @@
 // ou ctx.sid (página da cliente).
 import { UserError } from './errors.js';
 import { loadStudio } from './studio.js';
-import { saoPauloNow, fromMin } from './util.js';
+import { saoPauloNow, fromMin, addDaysIso } from './util.js';
 import { signToken } from './session.js';
 
 const CALSTART_TTL = 60;
@@ -49,7 +49,7 @@ export async function upsertConfig(ctx, sid, updates) {
 
 function buildEvent(b) {
   const date = String(b.data || '').includes('/') ? b.data.split('/').reverse().join('-') : b.data;
-  const at = (t) => `${date}T${t}:00`;
+  const at = (t) => (t === '24:00' ? `${addDaysIso(date, 1)}T00:00:00` : `${date}T${t}:00`);
   const nome = b.servicoNome || 'Procedimento';
   const cli = b.clienteNome || 'Cliente';
   return {
@@ -65,6 +65,13 @@ function buildEvent(b) {
     start: { dateTime: at(b.horaInicio || '09:00'), timeZone: TZ },
     end: { dateTime: at(b.horaFim || '10:00'), timeZone: TZ },
   };
+}
+
+function isRevokedTokenError(e) {
+  if (!e) return false;
+  if (e.status === 401) return true;
+  if (e.status === 400 && /invalid_grant/i.test(String(e.message || ''))) return true;
+  return false;
 }
 
 // CREATE -> { eventId }; UPDATE -> { eventId }; DELETE -> {}; qualquer falha ou studio sem agenda -> null. Nunca lança.
@@ -84,8 +91,8 @@ export async function syncCalendar(ctx, action, booking = null, eventId = null) 
         const token = await ctx.g.calendarAccessToken(cfg.refreshToken);
         if (action === 'CREATE') return { eventId: await ctx.g.createCalendarEvent(token, buildEvent(booking)) };
         if (action === 'UPDATE') {
-          await ctx.g.updateCalendarEvent(token, eventId, buildEvent(booking));
-          return { eventId };
+          const updated = await ctx.g.updateCalendarEvent(token, eventId, buildEvent(booking));
+          return updated ? { eventId } : null;
         }
         await ctx.g.deleteCalendarEvent(token, eventId);
         return {};
@@ -166,7 +173,7 @@ export async function listCalendarEvents(arg1, arg2, arg3, arg4) {
     if (!cfg.syncEnabled || !cfg.refreshToken || !dateStr) return [];
     const token = await google.calendarAccessToken(cfg.refreshToken);
     const timeMin = `${dateStr}T00:00:00-03:00`;
-    const timeMax = `${dateStr}T23:59:59-03:00`;
+    const timeMax = `${addDaysIso(dateStr, 1)}T00:00:00-03:00`;
     const items = await google.listCalendarEvents(token, timeMin, timeMax);
     const out = [];
     for (const ev of items || []) {
@@ -194,17 +201,42 @@ export const calendarHandlers = {
   },
 
   async adminTestGcal(ctx) {
+    const cfg = await readConfig(ctx, ctx.session.sid);
+    if (!cfg.syncEnabled || (!cfg.refreshToken && !isHook(cfg.webhookUrl))) {
+      return { success: false };
+    }
     const now = saoPauloNow(ctx.now ? new Date(ctx.now) : new Date());
-    const res = await syncCalendar(ctx, 'CREATE', {
+    const startMin = Math.min(now.minutes, 1409);
+    const booking = {
       id: 'TESTE-' + Math.floor(1000 + Math.random() * 9000),
       data: now.isoDate,
-      horaInicio: fromMin(now.minutes),
-      horaFim: fromMin(Math.min(now.minutes + 30, 1439)),
+      horaInicio: fromMin(startMin),
+      horaFim: fromMin(startMin + 30),
       clienteNome: 'Teste de Conexão (Nail Studio Pro)',
       clienteWhatsApp: '5511999999999',
       servicoNome: 'Validação Automática de Agenda',
       valor: 0,
-    });
+    };
+    if (cfg.refreshToken) {
+      try {
+        const token = await ctx.g.calendarAccessToken(cfg.refreshToken);
+        const eventId = await ctx.g.createCalendarEvent(token, buildEvent(booking));
+        if (!eventId) return { success: false };
+        await ctx.g.deleteCalendarEvent(token, eventId);
+        return { success: true };
+      } catch (e) {
+        console.warn('Agenda (teste OAuth) falhou:', e && e.name, e && e.status);
+        if (isRevokedTokenError(e) && !isHook(cfg.webhookUrl)) {
+          return {
+            success: false,
+            revoked: true,
+            error: 'Autorização da Google Agenda expirada ou revogada. Desconecte e conecte novamente.',
+          };
+        }
+        if (!isHook(cfg.webhookUrl)) return { success: false };
+      }
+    }
+    const res = await syncCalendar(ctx, 'CREATE', booking);
     if (!res || !res.eventId) return { success: false };
     const del = await syncCalendar(ctx, 'DELETE', null, res.eventId);
     return { success: !!del };

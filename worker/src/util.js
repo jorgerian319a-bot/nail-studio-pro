@@ -4,7 +4,8 @@
 export function normalizeBrPhone(s) {
   let d = String(s || '').replace(/\D/g, '').replace(/^0+/, '');
   if (!d) return '';
-  if (d.startsWith('55') && (d.length === 12 || d.length === 13)) d = d.slice(2);
+  if (d.startsWith('550') && (d.length === 13 || d.length === 14)) d = d.slice(3);
+  else if (d.startsWith('55') && (d.length === 12 || d.length === 13)) d = d.slice(2);
   return d;
 }
 
@@ -14,7 +15,8 @@ export function toMin(t) {
 }
 
 export function fromMin(m) {
-  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const total = Math.max(0, Math.round(Number(m) || 0));
+  return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
 }
 
 export async function sha256Hex(s) {

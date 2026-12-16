@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="assets/qr.js"></script>
   <script src="assets/brand.js"></script>
 
   <style>
@@ -1145,7 +1145,7 @@
         <div id="cPixVal" style="font-size:1.35rem; font-weight:900; color:var(--primary); margin-bottom:2px;">R$ 0,00</div>
         <div style="font-size:0.74rem; color:#64748b; margin-bottom:8px;">Escaneie o QR Code ou use o Pix Copia e Cola:</div>
 
-        <div id="cQrCanvas" style="display:inline-block; padding:10px; background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; margin-bottom:8px; box-shadow:0 3px 12px rgba(0,0,0,0.05);"></div>
+        <div id="cQrCanvas" style="display:inline-flex; align-items:center; justify-content:center; min-width:180px; min-height:180px; padding:10px; background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; margin-bottom:8px; box-shadow:0 3px 12px rgba(0,0,0,0.05);"></div>
 
         <div style="margin-bottom:8px;">
           <button id="cBtnCopyPix" type="button" class="btn-cta" style="min-height:42px; font-size:0.84rem; background:linear-gradient(135deg, #10b981, #059669); box-shadow:none;" onclick="handleCopyPixCopiaCola()">
@@ -1231,6 +1231,19 @@
     let lastRes = null;
     let currentStep = 1;
     let toastTimer = null;
+    let slotsReqSeq = 0;
+
+    function safeStorageGet(k) {
+      try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+    }
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, String(v ?? '')); } catch (e) {}
+    }
+
+    function formatBrl(v) {
+      const n = typeof v === 'number' ? v : Number(String(v ?? 0).replace(',', '.'));
+      return 'R$ ' + (Number.isFinite(n) ? n : 0).toFixed(2).replace('.', ',');
+    }
 
     // Normaliza telefone brasileiro para o formato do WhatsApp: 55 + DDD + número
     function normalizeBrPhone(v) {
@@ -1265,19 +1278,20 @@
     }
 
     function downloadIcs(r) {
+      if (!r) return;
       const d = String(r.data || '').replace(/-/g, '');
-      const t = s => String(s || '').replace(':', '') + '00';
+      const t = s => String(s || '09:00').replace(':', '') + '00';
       const escI = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
       const st = pubData.studio || {};
       const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nail Studio Pro//PT-BR', 'BEGIN:VEVENT',
-        'UID:' + r.id + '@nailstudiopro', 'DTSTART:' + d + 'T' + t(r.horaInicio), 'DTEND:' + d + 'T' + t(r.horaFim || r.horaInicio),
-        'SUMMARY:' + escI('💅 ' + r.servicoNome + ' - ' + (st.nome || 'Studio')),
-        'LOCATION:' + escI(st.endereco || ''), 'DESCRIPTION:' + escI('Reserva #' + r.id),
+        'UID:' + (r.id || Date.now()) + '@nailstudiopro', 'DTSTART:' + d + 'T' + t(r.horaInicio), 'DTEND:' + d + 'T' + t(r.horaFim || r.horaInicio),
+        'SUMMARY:' + escI('💅 ' + (r.servicoNome || 'Procedimento') + ' - ' + (st.nome || 'Studio')),
+        'LOCATION:' + escI(st.endereco || ''), 'DESCRIPTION:' + escI('Reserva #' + (r.id || '')),
         'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI('Seu horário no ' + (st.nome || 'Studio')), 'END:VALARM',
         'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-      a.download = 'meu-horario-' + r.id + '.ics';
+      a.download = 'meu-horario-' + (r.id || 'reserva') + '.ics';
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -1286,18 +1300,21 @@
     function buildGoogleCalendarUrl(ag, studioName) {
       const cleanDate = String(ag.data || '').replace(/-/g, '');
       const cleanStart = String(ag.horaInicio || '09:00').replace(/:/g, '') + '00';
-      const cleanEnd = String(ag.horaFim || '10:00').replace(/:/g, '') + '00';
+      const cleanEnd = String(ag.horaFim || ag.horaInicio || '10:00').replace(/:/g, '') + '00';
       const dates = cleanDate + 'T' + cleanStart + '/' + cleanDate + 'T' + cleanEnd;
       const title = encodeURIComponent('💅 ' + (ag.servicoNome || 'Procedimento') + ' - ' + (studioName || ag.clienteNome || 'Studio'));
       const details = encodeURIComponent(
         'Cliente: ' + (ag.clienteNome || '') +
         '\nWhatsApp: ' + (ag.clienteWhatsApp || '') +
         '\nProcedimento: ' + (ag.servicoNome || '') +
-        '\nValor: R$ ' + Number(ag.valor || 0).toFixed(2) +
+        '\nValor: ' + formatBrl(ag.valor) +
         '\nPagamento: ' + (ag.metodoPagamento || '') + ' (' + (ag.statusPagamento || '') + ')' +
         '\nCódigo Reserva: ' + (ag.id || '')
       );
-      return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + dates + '&details=' + details;
+      const loc = (pubData.studio && String(pubData.studio.endereco || '').trim())
+        ? '&location=' + encodeURIComponent(String(pubData.studio.endereco).trim())
+        : '';
+      return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + dates + '&details=' + details + loc;
     }
 
     // Copiador universal compatível com navegadores, WebViews e mobile
@@ -1381,6 +1398,7 @@
     }
 
     function maskBrPhoneInput(inp) {
+      if (!inp) return;
       let d = String(inp.value || '').replace(/\D/g, '');
       if (d.startsWith('55') && d.length > 11) d = d.slice(2);
       d = d.slice(0, 11);
@@ -1399,19 +1417,26 @@
       const st = pubData.studio;
       let pillsHtml = '';
 
-      if (st.whatsapp) {
-        const cleanW = normalizeBrPhone(st.whatsapp);
+      const cleanW = normalizeBrPhone(st.whatsapp);
+      if (isValidBrPhone(cleanW)) {
         const urlW = 'https://api.whatsapp.com/send?phone=' + cleanW + '&text=' + encodeURIComponent('Olá! Vim pela página de agendamento online do ' + (st.nome || 'Studio') + '.');
         pillsHtml += `<a href="${esc(urlW)}" target="_blank" rel="noopener noreferrer" class="studio-pill"><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span></a>`;
       }
       if (st.instagram) {
-        const cleanInsta = String(st.instagram).replace(/^@/, '').replace(/https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\//g, '').trim();
+        const cleanInsta = String(st.instagram)
+          .trim()
+          .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+          .split(/[?#]/)[0]
+          .replace(/^@+/, '')
+          .replace(/\/+/g, '')
+          .trim();
         if (cleanInsta) {
           pillsHtml += `<a href="https://instagram.com/${encodeURIComponent(cleanInsta)}" target="_blank" rel="noopener noreferrer" class="studio-pill"><i class="fa-brands fa-instagram"></i> <span>@${esc(cleanInsta)}</span></a>`;
         }
       }
-      if (st.endereco) {
-        const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.endereco);
+      const cleanAddr = String(st.endereco || '').trim();
+      if (cleanAddr) {
+        const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cleanAddr);
         pillsHtml += `<a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="studio-pill"><i class="fa-solid fa-location-dot"></i> <span>Mapa</span></a>`;
       }
       box.innerHTML = pillsHtml;
@@ -1460,6 +1485,8 @@
     function goToStep(step) {
       const catBox = document.getElementById('cStepCatalog');
       const drawer = document.getElementById('cDrawer');
+      const promptEl = document.getElementById('cPrompt');
+      const schedEl = document.getElementById('cScheduleArea');
       const formEl = document.getElementById('cForm');
       const stepBar = document.getElementById('cStepBar');
 
@@ -1475,8 +1502,8 @@
         if (!selSrv) return;
         if (catBox) catBox.classList.add('hidden');
         if (drawer) drawer.classList.remove('hidden');
-        document.getElementById('cPrompt').classList.add('hidden');
-        document.getElementById('cScheduleArea').classList.remove('hidden');
+        if (promptEl) promptEl.classList.add('hidden');
+        if (schedEl) schedEl.classList.remove('hidden');
         updateStepBar(2);
         setTimeout(() => scrollSmoothTo(stepBar, 8), 30);
         return;
@@ -1486,8 +1513,8 @@
         if (!selSrv || !selDate || !selSlot) return;
         if (catBox) catBox.classList.add('hidden');
         if (drawer) drawer.classList.remove('hidden');
-        document.getElementById('cPrompt').classList.add('hidden');
-        document.getElementById('cScheduleArea').classList.remove('hidden');
+        if (promptEl) promptEl.classList.add('hidden');
+        if (schedEl) schedEl.classList.remove('hidden');
         if (formEl) formEl.classList.remove('hidden');
         updateStepBar(3);
         setTimeout(() => scrollSmoothTo(formEl, 12), 50);
@@ -1504,7 +1531,7 @@
         if (myView) myView.classList.remove('hidden');
         if (bBook) bBook.classList.remove('active');
         if (bMy) bMy.classList.add('active');
-        const savedWhats = localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+        const savedWhats = safeStorageGet('NAIL_CLIENT_WHATS');
         const lookupInp = document.getElementById('cLookupWhats');
         if (savedWhats && lookupInp && !lookupInp.value) {
           lookupInp.value = savedWhats;
@@ -1525,21 +1552,21 @@
 
     async function searchMyBookings(silent = false) {
       const inp = document.getElementById('cLookupWhats');
-      const phone = inp ? inp.value.trim() : (localStorage.getItem('NAIL_CLIENT_WHATS') || '');
+      const phone = (inp && inp.value.trim()) || safeStorageGet('NAIL_CLIENT_WHATS');
       const listEl = document.getElementById('cMyBookingsList');
-      if (!phone || normalizeBrPhone(phone).length < 10) {
+      if (!phone || !isValidBrPhone(phone)) {
         if (!silent && listEl) {
           listEl.innerHTML = '<div style="text-align:center; padding:14px; color:var(--text-muted); font-size:0.8rem;">Digite seu WhatsApp com DDD acima para consultar seus agendamentos.</div>';
         }
         return;
       }
-      localStorage.setItem('NAIL_CLIENT_WHATS', phone);
+      safeStorageSet('NAIL_CLIENT_WHATS', phone);
       if (!silent && listEl) {
         listEl.innerHTML = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.82rem;"><i class="fa-solid fa-spinner fa-spin"></i> Buscando seus horários...</div>';
       }
       try {
         const items = await rpc('getClientBookingsByPhone', phone);
-        myBookingsCache = items || [];
+        myBookingsCache = Array.isArray(items) ? items : [];
         const activeCount = myBookingsCache.filter(x => x.statusReserva !== 'CANCELADO' && x.statusReserva !== 'CONCLUIDO').length;
         const badge = document.getElementById('myBookingsBadge');
         if (badge) {
@@ -1556,22 +1583,28 @@
           return;
         }
         listEl.innerHTML = myBookingsCache.map((r, idx) => {
-          const [y, m, d] = String(r.data || '').split('-');
-          const dFmt = d ? `${d}/${m}/${y}` : r.data;
+          const [y = '', m = '', d = ''] = String(r.data || '').split('-');
+          const dFmt = (d && m && y) ? `${d}/${m}/${y}` : String(r.data || '');
           const isCancel = r.statusReserva === 'CANCELADO';
           const isDone = r.statusReserva === 'CONCLUIDO';
-          const isPix = String(r.metodoPagamento || '').includes('PIX') && r.statusPagamento !== 'PIX_CONFIRMADO' && !isCancel && !isDone;
+          const isPixMethod = String(r.metodoPagamento || '').includes('PIX');
+          const isPixInformed = r.statusPagamento === 'CLIENTE_INFORMOU_PIX';
+          const isPixOk = r.statusPagamento === 'PIX_CONFIRMADO';
+          const isPixPending = isPixMethod && !isPixOk && !isPixInformed && !isCancel && !isDone;
           const statusBadge = isCancel
             ? '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Cancelado</span>'
             : (isDone
               ? '<span style="background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Concluído</span>'
-              : (r.statusPagamento === 'PIX_CONFIRMADO'
+              : (isPixOk
                 ? '<span style="background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Pix OK</span>'
-                : (isPix
-                  ? '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Pix pendente</span>'
-                  : '<span style="background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">No Studio</span>')));
+                : (isPixInformed
+                  ? '<span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Pix avisado</span>'
+                  : (isPixPending
+                    ? '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Pix pendente</span>'
+                    : '<span style="background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">No Studio</span>'))));
 
-          const studioW = normalizeBrPhone(r.whatsappStudio || pubData.studio.whatsapp || '');
+          const studioW = normalizeBrPhone(r.whatsappStudio || (pubData.studio && pubData.studio.whatsapp) || '');
+          const hasStudioWa = isValidBrPhone(studioW);
           const msgReagendar = `Olá! Sou *${r.clienteNome}*. Gostaria de falar sobre meu agendamento de *${r.servicoNome}* do dia ${dFmt} às ${r.horaInicio} (Reserva #${r.id}).`;
           const waUrl = 'https://api.whatsapp.com/send?phone=' + studioW + '&text=' + encodeURIComponent(msgReagendar);
 
@@ -1582,12 +1615,12 @@
                 ${statusBadge}
               </div>
               <div class="booking-meta">
-                ${esc(dFmt)} • <strong>${esc(r.horaInicio)}</strong> • <strong style="color:var(--primary-dark);">R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')}</strong> • #${esc(r.id)}
+                ${esc(dFmt)} • <strong>${esc(r.horaInicio)}</strong> • <strong style="color:var(--primary-dark);">${formatBrl(r.valorTotal)}</strong> • #${esc(r.id)}
               </div>
               ${!isCancel && !isDone ? `
                 <div class="booking-actions">
-                  ${String(r.metodoPagamento || '').includes('PIX') ? `<button type="button" class="bk-btn" data-act="my-pix" data-idx="${idx}" style="flex:1; background:var(--gradient); color:#fff;"><i class="fa-brands fa-pix"></i> Pix</button>` : ''}
-                  ${studioW ? `<a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="bk-btn" style="flex:1; background:#25d366; color:#fff;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
+                  ${isPixMethod ? `<button type="button" class="bk-btn" data-act="my-pix" data-idx="${idx}" style="flex:1; background:var(--gradient); color:#fff;"><i class="fa-brands fa-pix"></i> Pix</button>` : ''}
+                  ${hasStudioWa ? `<a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="bk-btn" style="flex:1; background:#25d366; color:#fff;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
                   <button type="button" class="bk-btn" data-act="my-cancel" data-idx="${idx}" style="background:#fee2e2; color:#991b1b;"><i class="fa-solid fa-xmark"></i> Cancelar</button>
                 </div>
               ` : `
@@ -1625,7 +1658,8 @@
 
     async function cancelMyBooking(reservaId) {
       if (!confirm('Deseja realmente cancelar este horário? A vaga será liberada na agenda do Studio.')) return;
-      const phone = document.getElementById('cLookupWhats').value || localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+      const lookupEl = document.getElementById('cLookupWhats');
+      const phone = (lookupEl && lookupEl.value.trim()) || safeStorageGet('NAIL_CLIENT_WHATS');
       try {
         showToast('Cancelando horário...');
         await rpc('cancelCustomerBooking', reservaId, phone);
@@ -1639,24 +1673,59 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       // Auto-preenchimento inteligente ("Lembrar de Mim" - 0 digitação no retorno)
-      const savedName = localStorage.getItem('NAIL_CLIENT_NAME') || '';
-      const savedWhats = localStorage.getItem('NAIL_CLIENT_WHATS') || '';
-      if (savedName && document.getElementById('cNome')) document.getElementById('cNome').value = savedName;
-      if (savedWhats && document.getElementById('cWhats')) {
-        document.getElementById('cWhats').value = savedWhats;
-        maskBrPhoneInput(document.getElementById('cWhats'));
+      const savedName = safeStorageGet('NAIL_CLIENT_NAME');
+      const savedWhats = safeStorageGet('NAIL_CLIENT_WHATS');
+      const nomeInp = document.getElementById('cNome');
+      const whatsInp = document.getElementById('cWhats');
+      const lookupInp = document.getElementById('cLookupWhats');
+      if (savedName && nomeInp) nomeInp.value = savedName;
+      if (savedWhats && whatsInp) {
+        whatsInp.value = savedWhats;
+        maskBrPhoneInput(whatsInp);
+      }
+      if (savedWhats && lookupInp) {
+        lookupInp.value = savedWhats;
+        maskBrPhoneInput(lookupInp);
+      }
+
+      const pixModal = document.getElementById('cPixModal');
+      if (pixModal) {
+        pixModal.addEventListener('click', (ev) => {
+          if (ev.target === pixModal) closePixModal();
+        });
       }
 
       try {
         pubData = await rpc('getPublicBootstrapData');
       } catch (e) {
-        showToast(e.message);
+        const nameEl = document.getElementById('cStudioName');
+        const proEl = document.getElementById('cProName');
+        const catEl = document.getElementById('cCatalog');
+        if (nameEl) nameEl.textContent = 'Studio não encontrado';
+        if (proEl) proEl.textContent = 'Verifique o link de agendamento';
+        if (catEl) {
+          catEl.innerHTML = `
+            <div style="background:var(--bg-card); border:1.5px dashed var(--primary); border-radius:16px; padding:22px 16px; text-align:center; box-shadow:var(--shadow-sm);">
+              <div style="font-size:1.8rem; margin-bottom:8px;">⚠️</div>
+              <h3 style="font-size:1rem; margin-bottom:6px; color:var(--text-main);">Não foi possível carregar este Studio</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">${esc(e.message || 'Link inválido ou sem conexão.')}</p>
+              <button type="button" data-act="reload-page" class="btn-cta" style="max-width:220px; margin:0 auto; min-height:42px; font-size:0.86rem;">
+                <i class="fa-solid fa-rotate-right"></i> Tentar novamente
+              </button>
+            </div>
+          `;
+        }
+        showToast(e.message || 'Erro ao carregar Studio.');
         return;
       }
+      if (!pubData || !pubData.studio) pubData = { studio: {}, categorias: [], catalogo: [] };
       applyStudioOptions();
       document.body.setAttribute('data-theme', pubData.studio.temaCor || 'pink-gold');
-      document.getElementById('cStudioName').textContent = pubData.studio.nome;
-      document.getElementById('cProName').textContent = pubData.studio.profissional + (pubData.studio.endereco ? ' • ' + pubData.studio.endereco : '');
+      const nameEl = document.getElementById('cStudioName');
+      const proEl = document.getElementById('cProName');
+      const addrClean = String(pubData.studio.endereco || '').trim();
+      if (nameEl) nameEl.textContent = pubData.studio.nome || 'Studio';
+      if (proEl) proEl.textContent = (pubData.studio.profissional || 'Agendamento Online') + (addrClean ? ' • ' + addrClean : '');
       renderStudioTopPills();
       renderChips();
       renderCatalog();
@@ -1665,13 +1734,6 @@
 
       if (savedWhats) {
         searchMyBookings(true);
-      }
-
-      const pixModal = document.getElementById('cPixModal');
-      if (pixModal) {
-        pixModal.addEventListener('click', (ev) => {
-          if (ev.target === pixModal) closePixModal();
-        });
       }
     });
 
@@ -1682,13 +1744,20 @@
       if (st.mensagemBoasVindas) parts.push('<div>' + esc(st.mensagemBoasVindas) + '</div>');
       if (st.politicaCancelamento) parts.push('<div style="margin-top:4px; font-size:0.73rem; color:var(--text-muted);"><i class="fa-solid fa-circle-info"></i> ' + esc(st.politicaCancelamento) + '</div>');
       if (st.cancelamentoMinHoras > 0) parts.push('<div style="margin-top:2px; font-size:0.71rem; color:var(--text-muted);">Cancelamento online até ' + Number(st.cancelamentoMinHoras) + 'h antes do horário.</div>');
-      if (w && parts.length) { w.innerHTML = parts.join(''); w.classList.remove('hidden'); }
-      const hasPix = !!st.pixChave;
+      if (w) {
+        w.innerHTML = parts.join('');
+        w.classList.toggle('hidden', !parts.length);
+      }
+      const hasPix = !!String(st.pixChave || '').trim();
       const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
       show('payCardPixTotal', hasPix);
       show('payCardSinal', hasPix);
       show('payCardLocal', st.aceitaPagarNoStudio !== false || !hasPix);
-      if (!hasPix) setPay('NO_LOCAL', document.getElementById('payCardLocal'));
+      if (!hasPix) {
+        setPay('NO_LOCAL', document.getElementById('payCardLocal'));
+      } else if (st.aceitaPagarNoStudio === false && payOpt === 'NO_LOCAL') {
+        setPay('PIX_TOTAL', document.getElementById('payCardPixTotal'));
+      }
     }
 
     function renderChips() {
@@ -1716,7 +1785,7 @@
     function openStudioWhatsAppFallback() {
       const w = (pubData && pubData.studio && pubData.studio.whatsapp) ? pubData.studio.whatsapp : '';
       const cleanW = normalizeBrPhone(w);
-      if (!cleanW) return showToast('WhatsApp do Studio não informado.');
+      if (!isValidBrPhone(cleanW)) return showToast('WhatsApp do Studio não informado.');
       const txt = encodeURIComponent('Olá! Gostaria de agendar um horário no Studio.');
       window.location.href = 'https://wa.me/' + cleanW + '?text=' + txt;
     }
@@ -1732,7 +1801,7 @@
         bnr.innerHTML = `
           <div class="selected-srv-info">
             <div class="selected-srv-name">💅 ${esc(s.nome)}</div>
-            <div class="selected-srv-meta">R$ ${Number(s.preco).toFixed(2).replace('.', ',')} • ${esc(s.duracaoMin)} min</div>
+            <div class="selected-srv-meta">${formatBrl(s.preco)} • ${esc(s.duracaoMin)} min</div>
           </div>
           <button type="button" class="btn-change-srv" data-act="change-service">Trocar</button>
         `;
@@ -1743,6 +1812,7 @@
 
     function renderCatalog() {
       const box = document.getElementById('cCatalog');
+      if (!box) return;
       box.innerHTML = '';
       if (!pubData.catalogo || pubData.catalogo.length === 0) {
         box.innerHTML = `
@@ -1759,7 +1829,7 @@
         `;
         return;
       }
-      const list = activeCat === 'Todos' ? pubData.catalogo : pubData.catalogo.filter(s => s.categoria === activeCat);
+      const list = activeCat === 'Todos' ? pubData.catalogo : pubData.catalogo.filter(s => (s.categoria || 'Geral') === activeCat);
       list.forEach(s => {
         const own = window.NailBrand ? NailBrand.ownPhotos(s) : (s.fotoUrl ? [s.fotoUrl] : []);
         const photoSrc = window.NailBrand ? NailBrand.servicePhoto(s) : (s.fotoUrl || '');
@@ -1791,7 +1861,7 @@
             ${descTrim ? `<div class="srv-desc">${esc(descTrim)}</div>` : ''}
           </div>
           <div class="srv-right">
-            <strong class="srv-price">R$ ${Number(s.preco).toFixed(2).replace('.', ',')}</strong>
+            <strong class="srv-price">${formatBrl(s.preco)}</strong>
             <span class="srv-chev" aria-hidden="true">›</span>
           </div>
         `;
@@ -1807,7 +1877,7 @@
       if (sp) return String(sp.tipo || '').toUpperCase() === 'ESPECIAL';
       const sem = pubData.horariosSemana;
       if (sem && typeof sem === 'object' && sem[String(dow)]) return !!sem[String(dow)].ativo;
-      const allowedDays = String(pubData.studio.diasAtendimento || '1,2,3,4,5,6').split(',').map(x => Number(x.trim()));
+      const allowedDays = String((pubData.studio && pubData.studio.diasAtendimento) || '1,2,3,4,5,6').split(',').map(x => Number(x.trim()));
       return allowedDays.includes(dow);
     }
 
@@ -1818,31 +1888,51 @@
 
     function renderDays() {
       const box = document.getElementById('cDays');
+      if (!box) return;
       box.innerHTML = '';
       const wdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
       const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      const today = new Date();
-      let firstSelected = false;
-      const openSet = Array.isArray(pubData.diasAbertos) ? new Set(pubData.diasAbertos) : null;
+      const todayIso = getLocalIsoDate();
       const especiaisList = Array.isArray(pubData.horariosEspeciais) ? pubData.horariosEspeciais : [];
       const specialOpen = new Set(especiaisList.filter(x => String(x.tipo || '').toUpperCase() === 'ESPECIAL').map(x => x.data));
-      const janela = Math.min(90, Math.max(1, Number(pubData.studio.janelaMaxDias || 30)));
 
-      for (let i = 0; i <= janela; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() + i);
-        const iso = getLocalIsoDate(d);
-        if (openSet ? !openSet.has(iso) : !isDayOpenFallback(iso, d.getDay())) continue;
-
-        if (!firstSelected) {
-          selDate = iso;
-          firstSelected = true;
+      let dates = [];
+      if (Array.isArray(pubData.diasAbertos)) {
+        dates = [...new Set(pubData.diasAbertos.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''))))].sort();
+      } else {
+        const today = new Date();
+        const janela = Math.min(90, Math.max(1, Number((pubData.studio && pubData.studio.janelaMaxDias) || 30)));
+        for (let i = 0; i <= janela; i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() + i);
+          const iso = getLocalIsoDate(d);
+          if (isDayOpenFallback(iso, d.getDay())) dates.push(iso);
         }
+      }
+
+      if (!dates.length) {
+        selDate = '';
+        updateSelectedDayLabel();
+        box.innerHTML = '<div style="padding:8px; font-size:0.8rem; color:var(--text-muted);">Agenda sem datas disponíveis no momento. Fale com o Studio pelo WhatsApp.</div>';
+        return;
+      }
+
+      if (!selDate || !dates.includes(selDate)) {
+        selDate = dates[0];
+      }
+
+      let prevMonth = null;
+      dates.forEach((iso, idx) => {
+        const [yy, mm, dd] = iso.split('-').map(Number);
+        const d = new Date(yy, mm - 1, dd);
+        const isToday = iso === todayIso;
+        const showMonth = idx > 0 && (dd === 1 || (prevMonth !== null && prevMonth !== mm));
+        prevMonth = mm;
+
         const p = document.createElement('button');
         p.type = 'button';
         p.className = 'day-pill' + (specialOpen.has(iso) ? ' special' : '') + (selDate === iso ? ' active' : '');
-        const showMonth = i > 0 && d.getDate() === 1;
-        p.innerHTML = `<div class="day-wd">${i === 0 ? 'Hoje' : wdays[d.getDay()]}</div><div class="day-num">${String(d.getDate()).padStart(2, '0')}</div>${showMonth ? `<div class="day-mon">${months[d.getMonth()]}</div>` : ''}`;
+        p.innerHTML = `<div class="day-wd">${isToday ? 'Hoje' : wdays[d.getDay()]}</div><div class="day-num">${String(dd).padStart(2, '0')}</div>${showMonth ? `<div class="day-mon">${months[mm - 1]}</div>` : ''}`;
         p.onclick = () => {
           selDate = iso;
           selSlot = '';
@@ -1854,13 +1944,8 @@
           loadSlots();
         };
         box.appendChild(p);
-      }
+      });
       updateSelectedDayLabel();
-      if (!box.children.length) {
-        selDate = '';
-        updateSelectedDayLabel();
-        box.innerHTML = '<div style="padding:8px; font-size:0.8rem; color:var(--text-muted);">Agenda sem datas disponíveis no momento. Fale com o Studio pelo WhatsApp.</div>';
-      }
     }
 
     function updateFormSummaryChip() {
@@ -1868,22 +1953,31 @@
       if (!chip || !selSrv || !selDate || !selSlot) return;
       chip.innerHTML = `
         <span><i class="fa-regular fa-calendar-check" style="color:var(--primary)"></i> ${esc(formatShortBrDate(selDate))} às <strong>${esc(selSlot)}</strong></span>
-        <span style="color:var(--primary-dark); font-weight:800;">R$ ${Number(selSrv.preco).toFixed(2).replace('.', ',')}</span>
+        <span style="color:var(--primary-dark); font-weight:800;">${formatBrl(selSrv.preco)}</span>
       `;
     }
 
     async function loadSlots() {
-      if (!selSrv || !selDate) return;
       const grid = document.getElementById('cSlots');
       const countEl = document.getElementById('cSlotsCount');
+      const formEl = document.getElementById('cForm');
+      if (!grid || !selSrv) return;
+      if (formEl) formEl.classList.add('hidden');
+      if (!selDate) {
+        if (countEl) countEl.textContent = '';
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;">Nenhuma data disponível no momento.</div>';
+        return;
+      }
+      const reqId = ++slotsReqSeq;
       grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando horários...</div>';
       if (countEl) countEl.textContent = '';
-      document.getElementById('cForm').classList.add('hidden');
       let slots = [];
       try {
         const res = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
+        if (reqId !== slotsReqSeq) return;
         slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
       } catch (e) {
+        if (reqId !== slotsReqSeq) return;
         grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.8rem;">' + esc(e.message) + '</div>';
         return;
       }
@@ -1915,10 +2009,10 @@
             document.querySelectorAll('.slot').forEach(x => x.classList.remove('selected'));
             b.classList.add('selected');
             updateFormSummaryChip();
-            const formEl = document.getElementById('cForm');
-            formEl.classList.remove('hidden');
+            const fEl = document.getElementById('cForm');
+            if (fEl) fEl.classList.remove('hidden');
             updateStepBar(3);
-            setTimeout(() => scrollSmoothTo(formEl, 14), 60);
+            setTimeout(() => scrollSmoothTo(fEl, 14), 60);
           };
         }
         grid.appendChild(b);
@@ -1932,11 +2026,15 @@
     }
 
     async function submitBooking() {
-      const clienteNome = document.getElementById('cNome').value.trim();
-      const clienteWhatsApp = document.getElementById('cWhats').value.trim();
+      const nomeInp = document.getElementById('cNome');
+      const whatsInp = document.getElementById('cWhats');
+      const obsInp = document.getElementById('cObs');
+      const btn = document.getElementById('cBtnSubmit');
+      const clienteNome = (nomeInp ? nomeInp.value : '').trim();
+      const clienteWhatsApp = (whatsInp ? whatsInp.value : '').trim();
       if (clienteNome.length < 2 || !isValidBrPhone(clienteWhatsApp)) {
         showToast('Preencha seu Nome e WhatsApp com DDD, ex: (11) 99999-9999');
-        const target = clienteNome.length < 2 ? document.getElementById('cNome') : document.getElementById('cWhats');
+        const target = clienteNome.length < 2 ? nomeInp : whatsInp;
         if (target) target.focus();
         return;
       }
@@ -1944,10 +2042,13 @@
         showToast('Selecione o serviço, dia e horário.');
         return;
       }
-      const btn = document.getElementById('cBtnSubmit');
-      const old = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reservando...';
+      const hasPix = !!String((pubData.studio && pubData.studio.pixChave) || '').trim();
+      const metodoFinal = !hasPix ? 'NO_LOCAL' : payOpt;
+      const old = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reservando...';
+      }
       try {
         const res = await rpc('createCustomerBooking', {
           data: selDate,
@@ -1955,11 +2056,17 @@
           clienteNome,
           clienteWhatsApp,
           servicoId: selSrv.id,
-          metodoPagamento: payOpt,
-          observacoes: ((document.getElementById('cObs') || {}).value || '').trim()
+          metodoPagamento: metodoFinal,
+          observacoes: (obsInp ? obsInp.value : '').trim()
         });
-        localStorage.setItem('NAIL_CLIENT_NAME', clienteNome);
-        localStorage.setItem('NAIL_CLIENT_WHATS', clienteWhatsApp);
+        if (!res || !res.reserva) throw new Error('Resposta inválida ao confirmar reserva.');
+        safeStorageSet('NAIL_CLIENT_NAME', clienteNome);
+        safeStorageSet('NAIL_CLIENT_WHATS', clienteWhatsApp);
+        const lookupInp = document.getElementById('cLookupWhats');
+        if (lookupInp) {
+          lookupInp.value = clienteWhatsApp;
+          maskBrPhoneInput(lookupInp);
+        }
         lastRes = res.reserva;
         selSlot = '';
         selTime = '';
@@ -1970,8 +2077,10 @@
       } catch (e) {
         showToast(e.message || 'Não foi possível concluir a reserva.');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = old;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = old;
+        }
       }
     }
 
@@ -1980,12 +2089,18 @@
       if (m) m.classList.remove('open');
     }
 
+    function getPixPayloadFromBooking(r) {
+      if (!r) return '';
+      return String(r.pixCopiaECola || r.pixBrCode || '').trim();
+    }
+
     function handleCopyPixCopiaCola() {
-      if (!lastRes || !lastRes.pixCopiaECola) {
+      const code = getPixPayloadFromBooking(lastRes);
+      if (!code) {
         showToast('Código Pix não disponível para este agendamento.');
         return;
       }
-      copyToClipboardUniversal(lastRes.pixCopiaECola, 'Pix Copia e Cola');
+      copyToClipboardUniversal(code, 'Pix Copia e Cola');
       const fb = document.getElementById('cPixCopyFeedback');
       if (fb) {
         fb.style.display = 'block';
@@ -1994,7 +2109,7 @@
     }
 
     function handleCopyChavePix() {
-      const key = (pubData.studio && pubData.studio.pixChave) ? pubData.studio.pixChave : '';
+      const key = (pubData.studio && pubData.studio.pixChave) ? String(pubData.studio.pixChave).trim() : '';
       if (!key) {
         showToast('Chave Pix não cadastrada pelo Studio.');
         return;
@@ -2003,47 +2118,86 @@
     }
 
     function showModal(r) {
-      const [y, m, d] = String(r.data || '').split('-');
+      if (!r) return;
+      const [y = '', m = '', d = ''] = String(r.data || '').split('-');
+      const dFmt = (d && m && y) ? `${d}/${m}/${y}` : String(r.data || '');
+      const st = pubData.studio || {};
       const ticketEl = document.getElementById('cTicketBox');
       if (ticketEl) {
         const pagLabel = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal 50% Pix' : 'Pix Total');
         ticketEl.innerHTML = `
           <div class="ticket-row"><span>Procedimento</span><strong>${esc(r.servicoNome)}</strong></div>
-          <div class="ticket-row"><span>Data e Hora</span><strong>${esc(d)}/${esc(m)}/${esc(y)} às ${esc(r.horaInicio)}</strong></div>
+          <div class="ticket-row"><span>Data e Hora</span><strong>${esc(dFmt)} às ${esc(r.horaInicio)}</strong></div>
           <div class="ticket-row"><span>Cliente</span><strong>${esc(r.clienteNome)}</strong></div>
-          <div class="ticket-row" style="margin-bottom:0;"><span>Total • Pagamento</span><strong>R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')} • ${esc(pagLabel)} (#${esc(r.id)})</strong></div>
+          <div class="ticket-row" style="margin-bottom:0;"><span>Total • Pagamento</span><strong>${formatBrl(r.valorTotal)} • ${esc(pagLabel)} (#${esc(r.id)})</strong></div>
         `;
       }
       const icsBtn = document.getElementById('cIcsBtn');
       if (icsBtn) icsBtn.onclick = () => downloadIcs(r);
       const paidBtn = document.getElementById('cBtnPaid');
       if (paidBtn) {
-        const informed = /CLIENTE_INFORMOU_PIX|PIX_CONFIRMADO/.test(r.statusPagamento || '');
-        paidBtn.disabled = informed;
-        paidBtn.innerHTML = informed ? '<i class="fa-solid fa-check"></i> Manicure Avisada!' : '<i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio';
+        const isOk = r.statusPagamento === 'PIX_CONFIRMADO';
+        const isInformed = r.statusPagamento === 'CLIENTE_INFORMOU_PIX';
+        paidBtn.disabled = isOk || isInformed;
+        paidBtn.innerHTML = isOk
+          ? '<i class="fa-solid fa-circle-check"></i> Pix Confirmado!'
+          : (isInformed
+            ? '<i class="fa-solid fa-check"></i> Manicure Avisada!'
+            : '<i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio');
       }
       const gcalEl = document.getElementById('cGCalLink');
       if (gcalEl) {
         gcalEl.href = buildGoogleCalendarUrl({
           id: r.id, data: r.data, horaInicio: r.horaInicio, horaFim: r.horaFim,
-          clienteNome: r.clienteNome, servicoNome: r.servicoNome, valor: r.valorTotal,
+          clienteNome: r.clienteNome, clienteWhatsApp: r.clienteWhatsApp,
+          servicoNome: r.servicoNome, valor: r.valorTotal,
           metodoPagamento: r.metodoPagamento, statusPagamento: r.statusPagamento
-        }, pubData.studio.nome);
+        }, st.nome);
       }
-      document.getElementById('cModalSummary').textContent = `${r.clienteNome}, reservado para ${d}/${m}/${y} às ${r.horaInicio}.`;
+      const summaryEl = document.getElementById('cModalSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `${r.clienteNome || 'Cliente'}, reservado para ${dFmt} às ${r.horaInicio || ''}.`;
+      }
       const pixBox = document.getElementById('cPixBox');
-      if (String(r.metodoPagamento || '').includes('PIX')) {
+      if (pixBox && String(r.metodoPagamento || '').includes('PIX')) {
         pixBox.classList.remove('hidden');
-        document.getElementById('cPixVal').textContent = `R$ ${Number(r.valorCobradoAgora).toFixed(2).replace('.', ',')}`;
-        document.getElementById('cPixRaw').textContent = r.pixCopiaECola || '';
-        document.getElementById('cChavePixText').textContent = pubData.studio.pixChave || 'Não informada';
-        document.getElementById('cTitularPixText').textContent = 'Titular: ' + (pubData.studio.pixRecebedor || pubData.studio.nome || 'Studio');
+        const valorCobrado = Number.isFinite(Number(r.valorCobradoAgora))
+          ? Number(r.valorCobradoAgora)
+          : (r.metodoPagamento === 'PIX_SINAL_50' ? Number(r.valorTotal || 0) / 2 : Number(r.valorTotal || 0));
+        const pixBr = getPixPayloadFromBooking(r);
+        const pixKey = String(st.pixChave || '').trim();
+        const qrPayload = pixBr || pixKey;
+
+        const pixValEl = document.getElementById('cPixVal');
+        const pixRawEl = document.getElementById('cPixRaw');
+        const pixChaveEl = document.getElementById('cChavePixText');
+        const pixTitularEl = document.getElementById('cTitularPixText');
+        const copyPixBtn = document.getElementById('cBtnCopyPix');
+        if (pixValEl) pixValEl.textContent = formatBrl(valorCobrado);
+        if (pixRawEl) pixRawEl.textContent = qrPayload || 'Não disponível';
+        if (pixChaveEl) pixChaveEl.textContent = pixKey || 'Não informada';
+        if (pixTitularEl) pixTitularEl.textContent = 'Titular: ' + (st.pixRecebedor || st.nome || 'Studio');
+        if (copyPixBtn) copyPixBtn.disabled = !pixBr;
+
         const qr = document.getElementById('cQrCanvas');
-        qr.innerHTML = '';
-        if (typeof QRCode === 'function') {
-          new QRCode(qr, { text: r.pixCopiaECola || pubData.studio.pixChave || 'PIX', width: 170, height: 170 });
+        if (qr) {
+          qr.innerHTML = '';
+          if (qrPayload && window.NailQr && typeof window.NailQr.render === 'function') {
+            try {
+              const rendered = window.NailQr.render(qr, qrPayload, 180);
+              if (!rendered || rendered.ok === false) {
+                qr.innerHTML = '<div style="padding:12px; font-size:0.76rem; color:#64748b;">Use o botão Pix Copia e Cola abaixo.</div>';
+              }
+            } catch (err) {
+              qr.innerHTML = '<div style="padding:12px; font-size:0.76rem; color:#64748b;">Use o botão Pix Copia e Cola abaixo.</div>';
+            }
+          } else if (qrPayload) {
+            qr.innerHTML = '<div style="padding:12px; font-size:0.76rem; color:#64748b;">Use o botão Pix Copia e Cola abaixo.</div>';
+          } else {
+            qr.innerHTML = '<div style="padding:12px; font-size:0.76rem; color:#b45309;">Chave Pix não configurada pelo Studio.</div>';
+          }
         }
-      } else {
+      } else if (pixBox) {
         pixBox.classList.add('hidden');
       }
       const metodoTxt = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal de 50% via Pix' : 'Pix Valor Total');
@@ -2051,43 +2205,57 @@
 `Olá! Acabei de fazer um agendamento online:
 
 💅 Procedimento: ${r.servicoNome}
-📅 Data: ${d}/${m}/${y}
-⏰ Horário: ${r.horaInicio} às ${r.horaFim}
+📅 Data: ${dFmt}
+⏰ Horário: ${r.horaInicio} às ${r.horaFim || r.horaInicio}
 👤 Cliente: ${r.clienteNome}
-💵 Valor: R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')}
+💵 Valor: ${formatBrl(r.valorTotal)}
 💳 Pagamento: ${metodoTxt}
 🔖 Reserva: #${r.id}
 
 Gostaria de confirmar meu horário!`;
 
       const wEl = document.getElementById('cWhatsLink');
-      const studioWhats = r.whatsappStudio || pubData.studio.whatsapp || '';
-      const cleanStudioPhone = normalizeBrPhone(studioWhats);
-      const waApiUrl = 'https://api.whatsapp.com/send?phone=' + cleanStudioPhone + '&text=' + encodeURIComponent(msgTextoPuro);
+      if (wEl) {
+        const studioWhats = r.whatsappStudio || st.whatsapp || '';
+        const cleanStudioPhone = normalizeBrPhone(studioWhats);
+        const hasValidPhone = isValidBrPhone(cleanStudioPhone);
+        const waApiUrl = hasValidPhone
+          ? 'https://api.whatsapp.com/send?phone=' + cleanStudioPhone + '&text=' + encodeURIComponent(msgTextoPuro)
+          : '#';
 
-      wEl.href = waApiUrl;
-      wEl.onclick = (e) => {
-        if (e) e.preventDefault();
-        window.location.href = waApiUrl;
-      };
-      wEl.style.display = cleanStudioPhone ? 'inline-flex' : 'none';
-      document.getElementById('cPixModal').classList.add('open');
+        wEl.href = waApiUrl;
+        wEl.onclick = hasValidPhone ? (e) => {
+          if (e) e.preventDefault();
+          window.location.href = waApiUrl;
+        } : null;
+        wEl.style.display = hasValidPhone ? 'inline-flex' : 'none';
+      }
+      const modalEl = document.getElementById('cPixModal');
+      if (modalEl) modalEl.classList.add('open');
     }
 
     async function notifyPaid() {
       if (!lastRes) return;
       // O servidor só aceita o aviso com o WhatsApp da própria reserva.
-      const phone = lastRes.clienteWhatsApp || localStorage.getItem('NAIL_CLIENT_WHATS') || '';
+      const phone = lastRes.clienteWhatsApp || safeStorageGet('NAIL_CLIENT_WHATS');
+      const btn = document.getElementById('cBtnPaid');
+      if (btn) btn.disabled = true;
       try {
         await rpc('notifyPixPaidByCustomer', lastRes.id, phone);
       } catch (e) {
+        if (btn) btn.disabled = false;
         showToast(e.message || 'Erro ao avisar Studio.');
         return;
       }
-      const btn = document.getElementById('cBtnPaid');
-      btn.textContent = 'Manicure Avisada!';
-      btn.disabled = true;
+      lastRes.statusPagamento = 'CLIENTE_INFORMOU_PIX';
+      const cached = myBookingsCache.find(x => x && x.id === lastRes.id);
+      if (cached) cached.statusPagamento = 'CLIENTE_INFORMOU_PIX';
+      if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Manicure Avisada!';
+        btn.disabled = true;
+      }
       showToast('✅ Studio avisado sobre o Pix!');
+      searchMyBookings(true);
     }
 
     // ----------------------------------------------------------- GALERIA DE FOTOS
@@ -2095,23 +2263,28 @@ Gostaria de confirmar meu horário!`;
 
     function openGallery(srvId) {
       const srv = (pubData.catalogo || []).find(x => x.id === srvId);
-      const fotos = srv && window.NailBrand ? NailBrand.ownPhotos(srv) : [];
+      const fotos = srv ? (window.NailBrand ? NailBrand.ownPhotos(srv) : (srv.fotoUrl ? [srv.fotoUrl] : [])) : [];
       if (!fotos.length) return;
       gal = { list: fotos, i: 0, srv };
-      document.getElementById('gTitle').textContent = srv.nome;
-      document.getElementById('gDots').innerHTML = fotos.length > 1 ? fotos.map(() => '<span></span>').join('') : '';
+      const titleEl = document.getElementById('gTitle');
+      const dotsEl = document.getElementById('gDots');
+      const galEl = document.getElementById('cGallery');
+      if (titleEl) titleEl.textContent = srv.nome || '';
+      if (dotsEl) dotsEl.innerHTML = fotos.length > 1 ? fotos.map(() => '<span></span>').join('') : '';
       document.querySelectorAll('#cGallery .gallery-nav').forEach(b => b.classList.toggle('hidden', fotos.length < 2));
       showGalleryPhoto();
-      document.getElementById('cGallery').classList.remove('hidden');
+      if (galEl) galEl.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
 
     function showGalleryPhoto() {
       const img = document.getElementById('gImg');
+      const countEl = document.getElementById('gCount');
+      if (!img) return;
       const fallbackUrl = (window.NailBrand && gal.srv) ? NailBrand.thumbFor(gal.srv.categoria, gal.srv.nome) : '';
       img.onerror = fallbackUrl ? () => { img.onerror = null; img.src = fallbackUrl; } : null;
-      img.src = gal.list[gal.i];
-      document.getElementById('gCount').textContent = gal.list.length > 1 ? `Foto ${gal.i + 1} de ${gal.list.length} • trabalhos do Studio` : 'Trabalho do Studio';
+      img.src = gal.list[gal.i] || '';
+      if (countEl) countEl.textContent = gal.list.length > 1 ? `Foto ${gal.i + 1} de ${gal.list.length} • trabalhos do Studio` : 'Trabalho do Studio';
       document.querySelectorAll('#gDots span').forEach((d, k) => d.classList.toggle('on', k === gal.i));
     }
 
@@ -2122,7 +2295,8 @@ Gostaria de confirmar meu horário!`;
     }
 
     function closeGallery() {
-      document.getElementById('cGallery').classList.add('hidden');
+      const galEl = document.getElementById('cGallery');
+      if (galEl) galEl.classList.add('hidden');
       document.body.style.overflow = '';
     }
 
@@ -2227,6 +2401,10 @@ Gostaria de confirmar meu horário!`;
       }
       if (act === 'wa-fallback') {
         openStudioWhatsAppFallback();
+        return;
+      }
+      if (act === 'reload-page') {
+        window.location.reload();
         return;
       }
       const r = myBookingsCache[el.dataset.idx];
