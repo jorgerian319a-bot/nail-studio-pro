@@ -1209,6 +1209,388 @@
       cursor: pointer;
       white-space: nowrap;
     }
+
+    /* UPGRADE 1: MENU DE OPÇÕES ESTILO CONFIGURAÇÕES NATIVAS (IOS / WHATSAPP) */
+    .cfg-menu-list {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+    }
+    .cfg-menu-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.14s ease;
+    }
+    .cfg-menu-row:last-child { border-bottom: none; }
+    .cfg-menu-row:active { background: var(--bg-app); }
+    .cfg-menu-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .cfg-menu-txt { flex: 1; min-width: 0; }
+    .cfg-menu-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cfg-menu-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cfg-menu-chev {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .cfg-sub-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cfg-back-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cfg-sub-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    /* UPGRADE 2: BOTTOM SHEETS NATIVOS */
+    @keyframes bsSlideUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .bs-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 99980;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .bs-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px 24px 0 0;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.22);
+      animation: bsSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bs-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: #cbd5e1;
+      margin: 9px auto 4px;
+      flex-shrink: 0;
+    }
+    .bs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .bs-head h2, .bs-head h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .bs-close {
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bs-body {
+      padding: 12px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 76vh;
+      flex: 1 1 auto;
+    }
+    .bs-foot {
+      padding: 10px 16px max(12px, env(safe-area-inset-bottom, 12px));
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* UPGRADE 3: CHECKLIST PRIMEIROS PASSOS */
+    .chk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chk-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .chk-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--primary-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .chk-bar-fill {
+      height: 100%;
+      background: var(--gradient);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+    .chk-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      border-top: 1px solid rgba(31, 18, 25, 0.05);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+    }
+    .chk-item.done { color: var(--text-muted); text-decoration: line-through; }
+    .chk-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .chk-item.done .chk-dot { background: #10b981; color: #fff; }
+
+    /* UPGRADE 4: FAB FLUTUANTE DISCRETO */
+    .main-fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gradient);
+      color: #ffffff;
+      font-size: 1.25rem;
+      box-shadow: 0 8px 22px var(--primary-glow), 0 3px 10px rgba(0,0,0,0.14);
+      cursor: pointer;
+      z-index: 990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .main-fab:active { transform: scale(0.93); }
+
+    /* UPGRADE 5: SWITCHES NATIVOS (.ios-switch) + SKELETON + EMPTY STATES */
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 99px;
+      transition: background 0.18s ease;
+    }
+    .ios-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      transition: transform 0.18s ease;
+    }
+    .ios-switch input:checked + .ios-slider { background: var(--primary); }
+    .ios-switch input:checked + .ios-slider::before { transform: translateX(18px); }
+    .ios-switch.sm { width: 36px; height: 21px; }
+    .ios-switch.sm .ios-slider::before { width: 15px; height: 15px; left: 3px; top: 3px; }
+    .ios-switch.sm input:checked + .ios-slider::before { transform: translateX(15px); }
+
+    @keyframes skelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel-pulse {
+      background: linear-gradient(90deg, #f1edf0 25%, #f9f6f8 50%, #f1edf0 75%);
+      background-size: 200% 100%;
+      animation: skelShimmer 1.3s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    .skel-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .empty-state {
+      background: #ffffff;
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .empty-state-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin: 0 auto 8px;
+    }
+    .empty-state-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .empty-state-desc {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+    .empty-state-actions {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* UPGRADE 6: MARCADOR AGORA NA AGENDA DO DIA */
+    .tl-now-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .tl-now-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      flex-shrink: 0;
+    }
+    .tl-now-rule {
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--primary) 0%, rgba(225, 29, 116, 0.12) 100%);
+      border-radius: 99px;
+    }
   </style>
 </head>
 <body data-theme="pink-gold">
@@ -1249,8 +1631,9 @@
             <label>Senha / PIN</label>
             <input type="password" id="pinInput" class="inp" inputmode="numeric" maxlength="6" placeholder="Seu PIN de 4 a 6 números" autocomplete="current-password" onkeydown="if(event.key==='Enter') unlockApp()">
           </div>
-          <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#475569; margin-bottom:12px; cursor:pointer;">
-            <input type="checkbox" id="chkRemember" checked> Manter conectada neste aparelho
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:12px; cursor:pointer;">
+            <span>Manter conectada neste aparelho</span>
+            <span class="ios-switch sm"><input type="checkbox" id="chkRemember" checked><span class="ios-slider"></span></span>
           </label>
           <button type="button" id="btnUnlock" class="btn-main" onclick="unlockApp()">
             <i class="fa-solid fa-lock-open"></i> Entrar
@@ -1401,8 +1784,8 @@
         <h1 id="hdrStudioName" style="font-size:1.08rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">Carregando Studio...</h1>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" onclick="shareClientLinkNative()" class="btn-header-pill" title="Compartilhar Link das Clientes">
-          <i class="fa-solid fa-share-nodes" style="font-size:0.78rem;"></i> <span>Link</span>
+        <button type="button" id="btnHeaderLink" onclick="openShareLinkSheet()" class="btn-header-pill" title="Abrir Meu Link e QR Code">
+          <i class="fa-solid fa-link" style="font-size:0.78rem;"></i> <span>Link</span>
         </button>
         <button type="button" onclick="copyClientLink()" class="btn-header-pill" title="Copiar Link das Clientes" style="padding:0 10px;">
           <i class="fa-regular fa-copy"></i>
@@ -1428,6 +1811,9 @@
     <!-- ABA 1: AGENDA DO DIA & RESUMO COMPACTO                               -->
     <!-- =================================================================== -->
     <section id="tabAgenda">
+      <!-- UPGRADE 3: CHECKLIST PRIMEIROS PASSOS (SOME AO COMPLETAR 4/4 OU DISPENSAR) -->
+      <div id="onboardingChecklistCard" class="chk-card hidden"></div>
+
       <!-- Período compacto + Atalho direto para Horários -->
       <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
         <div id="kpiPeriodBar" class="filter-pills" style="flex:1; min-width:0; margin-bottom:0; padding-bottom:0;">
@@ -1463,7 +1849,7 @@
           <button type="button" class="seg-btn active" onclick="setAgendaMode('LISTA', this)"><i class="fa-solid fa-list-ul"></i> Lista</button>
           <button type="button" class="seg-btn" onclick="setAgendaMode('DIA', this)"><i class="fa-regular fa-calendar"></i> Dia</button>
         </div>
-        <button type="button" onclick="toggleBox('boxManualBooking', true)" class="btn-agenda-new">
+        <button type="button" onclick="openBottomSheet('boxManualBooking')" class="btn-agenda-new">
           <i class="fa-solid fa-plus"></i> Novo
         </button>
         <button type="button" onclick="refreshAdminData()" class="btn-agenda-icon" title="Atualizar Agenda" aria-label="Atualizar Agenda">
@@ -1471,79 +1857,15 @@
         </button>
       </div>
 
-      <!-- GAVETA EXPANSÍVEL: LANÇAR ENCAIXE MANUAL OU BLOQUEAR FOLGA -->
-      <div id="boxManualBooking" class="card-panel hidden" style="border:1.5px solid var(--primary);">
-        <div class="section-head">
-          <h3 style="font-size:0.95rem;">📌 Novo Encaixe ou Bloqueio</h3>
-          <button type="button" onclick="toggleBox('boxManualBooking')" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
-        </div>
-
-        <div class="field">
-          <label>Tipo de Lançamento</label>
-          <select id="manTipo" class="inp" onchange="onManTipoChange(this.value)">
-            <option value="ENCAIXE">💅 Agendar Cliente (Encaixe)</option>
-            <option value="BLOQUEIO">🔒 Bloquear Horário / Folga</option>
-            <option value="FERIAS">🏖️ Férias / Folga de Vários Dias</option>
-          </select>
-        </div>
-
-        <div class="form-row-2-compact">
-          <div class="field">
-            <label id="manDataLabel">Data *</label>
-            <input type="date" id="manData" class="inp">
-          </div>
-          <div class="field" id="manHoraInicioField">
-            <label>Início *</label>
-            <input type="time" id="manHoraInicio" class="inp" value="14:00">
-          </div>
-          <div class="field hidden" id="manFeriasFields">
-            <label>Até a Data *</label>
-            <input type="date" id="manDataFim" class="inp">
-          </div>
-        </div>
-
-        <div id="manClientFields">
-          <div class="field">
-            <label>Nome da Cliente *</label>
-            <input type="text" id="manClienteNome" class="inp" placeholder="Digite o nome da cliente">
-          </div>
-          <div class="form-row-2-compact">
-            <div class="field">
-              <label>WhatsApp (DDD)</label>
-              <input type="tel" id="manClienteWhats" class="inp" placeholder="(11) 99999-9999">
-            </div>
-            <div class="field">
-              <label>Procedimento *</label>
-              <select id="manServicoSelect" class="inp"></select>
-            </div>
-          </div>
-        </div>
-
-        <div id="manBlockFields" class="hidden">
-          <div class="field" id="manHoraFimField">
-            <label>Hora Final (Bloqueio)</label>
-            <input type="time" id="manHoraFim" class="inp" value="18:00">
-          </div>
-          <div class="field">
-            <label>Observação / Motivo (Opcional)</label>
-            <input type="text" id="manMotivo" class="inp" placeholder="Ex: Horário pessoal / Folga / Férias">
-          </div>
-        </div>
-
-        <div style="display:flex; gap:6px; margin-top:4px;">
-          <button id="btnSaveManual" class="btn-main" style="flex:1.5; min-height:42px; font-size:0.84rem;" onclick="saveManualBookingOrBlock()">
-            <i class="fa-solid fa-check"></i> Confirmar
-          </button>
-          <button type="button" class="btn-sm" style="flex:1; background:#fee2e2; color:#991b1b; min-height:42px;" onclick="quickBlockRestOfToday()">
-            <i class="fa-solid fa-ban"></i> Fechar Hoje
-          </button>
-        </div>
-      </div>
-
       <!-- VISÃO: AGENDA DO DIA (TIMELINE INTERATIVA) -->
       <div id="dayView" class="hidden">
         <div id="dayStrip" class="day-strip"></div>
-        <div id="dayHeader" class="card-panel" style="padding:11px 12px; margin-bottom:9px;"></div>
+        <div id="dayHeader" class="card-panel" style="padding:11px 12px; margin-bottom:8px;"></div>
+        <div id="dayFilterBar" class="seg-control" style="margin-bottom:8px;">
+          <button type="button" class="seg-btn active" data-day-filter="TODOS" onclick="setDayTimelineFilter('TODOS', this)">Todos</button>
+          <button type="button" class="seg-btn" data-day-filter="LIVRES" onclick="setDayTimelineFilter('LIVRES', this)">Livres</button>
+          <button type="button" class="seg-btn" data-day-filter="OCUPADOS" onclick="setDayTimelineFilter('OCUPADOS', this)">Ocupados</button>
+        </div>
         <div id="dayTimeline"></div>
       </div>
 
@@ -1566,7 +1888,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 2: CATÁLOGO COMPACTO (LISTA ENXUTA + FORMULÁRIO SOB DEMANDA)    -->
+    <!-- ABA 2: CATÁLOGO COMPACTO (FORMULÁRIOS EM BOTTOM SHEET NATIVO)       -->
     <!-- =================================================================== -->
     <section id="tabCatalogo" class="hidden">
       <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:8px; margin-bottom:10px;">
@@ -1578,112 +1900,13 @@
         </button>
       </div>
 
-      <!-- GAVETA DE CATEGORIAS (RECOLHIDA POR PADRÃO) -->
-      <div id="boxCatCrud" class="card-panel hidden" style="border:1.5px solid var(--primary);">
-        <div class="section-head">
-          <h3 style="font-size:0.95rem;"><i class="fa-solid fa-tags" style="color:var(--primary)"></i> Categorias / Tags</h3>
-          <button type="button" onclick="toggleBox('boxCatCrud')" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
-        </div>
-        <input type="hidden" id="catEditId">
-        <div class="field">
-          <label>Nome da Categoria *</label>
-          <input type="text" id="catEditName" class="inp" placeholder="Ex: Alongamentos em Gel">
-        </div>
-        <div class="form-row-2-compact">
-          <div class="field">
-            <label>Emoji</label>
-            <input type="text" id="catEditIcon" class="inp" value="💅">
-          </div>
-          <div class="field">
-            <label>Ordem</label>
-            <input type="number" id="catEditOrder" class="inp" value="1">
-          </div>
-        </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button id="btnSaveCat" class="btn-main" style="flex:2; min-height:40px; font-size:0.84rem;" onclick="saveCategoryCrud()">
-            <i class="fa-solid fa-check"></i> Salvar
-          </button>
-          <button type="button" class="btn-sm" style="flex:1; min-height:40px; background:#e2e8f0; color:#334155;" onclick="clearCatCrud()">Limpar</button>
-        </div>
-        <div id="categoriesCrudList"></div>
-      </div>
-
-      <!-- FORMULÁRIO DE PROCEDIMENTO COMPACTO (RECOLHIDO POR PADRÃO) -->
-      <div id="boxSrvForm" class="card-panel hidden" style="border:1.5px solid var(--primary);">
-        <div class="section-head">
-          <h2 id="srvFormTitle" style="font-size:0.96rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i> Cadastrar Procedimento</h2>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" id="btnDupCurrentSrv" class="hidden" onclick="duplicateEditingSrv()" style="background:#e0e7ff; color:#3730a3; border:none; height:30px; padding:0 9px; border-radius:9px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Duplicar este serviço">
-              <i class="fa-regular fa-copy"></i> Duplicar
-            </button>
-            <button type="button" onclick="document.getElementById('boxSrvForm').classList.add('hidden')" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
-          </div>
-        </div>
-        <input type="hidden" id="srvId">
-        <div class="field">
-          <label>Nome do Procedimento *</label>
-          <input type="text" id="srvNome" class="inp" placeholder="Ex: Alongamento em Fibra de Vidro">
-        </div>
-        <div class="form-row-2-compact">
-          <div class="field">
-            <label>Preço (R$) *</label>
-            <input type="number" step="0.50" id="srvPreco" class="inp" placeholder="150.00">
-          </div>
-          <div class="field">
-            <label>Duração *</label>
-            <select id="srvDuracao" class="inp">
-              <option value="30">30 min</option>
-              <option value="45">45 min</option>
-              <option value="60" selected>1h (60m)</option>
-              <option value="90">1h30 (90m)</option>
-              <option value="120">2h (120m)</option>
-              <option value="150">2h30</option>
-              <option value="180">3h (180m)</option>
-            </select>
-          </div>
-        </div>
-        <div class="field">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <label style="margin:0;">Categoria *</label>
-            <a href="javascript:void(0)" onclick="openCategoryDrawer(true)" style="font-size:0.74rem; font-weight:800; color:var(--primary); text-decoration:none;">
-              + Nova Tag
-            </a>
-          </div>
-          <select id="srvCat" class="inp"></select>
-        </div>
-        <div class="field">
-          <label>Fotos (até 8 • 1ª é a capa)</label>
-          <div id="srvPhotos" class="photo-grid"></div>
-          <label id="btnAddPhotos" for="srvFile" class="btn-sm" style="width:100%; min-height:38px; background:var(--primary-soft); color:var(--primary-dark); border:1.5px dashed var(--primary); margin-bottom:6px; cursor:pointer;">
-            <i class="fa-solid fa-camera"></i> Enviar fotos (Câmera ou Galeria)
-          </label>
-          <input type="file" id="srvFile" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(event)">
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="srvFotoUrl" class="inp" placeholder="Ou cole link https:// (opcional)" style="flex:1; min-height:38px; font-size:14px;">
-            <button type="button" class="btn-sm" style="flex:0 0 auto; min-height:38px; background:#f1f5f9; color:#334155;" onclick="addPhotoLink()">+ Link</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Descrição (Opcional)</label>
-          <textarea id="srvDesc" rows="2" class="inp" placeholder="Detalhes do procedimento..."></textarea>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button id="btnSaveSrv" class="btn-main" style="flex:1.6; min-height:42px; font-size:0.86rem;" onclick="saveService()">
-            <i class="fa-solid fa-floppy-disk"></i> Salvar Serviço
-          </button>
-          <button type="button" class="btn-sm" style="flex:1; min-height:42px; background:#e2e8f0; color:#334155;" onclick="clearSrvForm(); document.getElementById('boxSrvForm').classList.add('hidden');">
-            Cancelar
-          </button>
-        </div>
-      </div>
-
       <!-- AVISO COMPACTO PARA SERVIÇOS SEM FOTO -->
       <div id="photoNudge" class="hidden" style="background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:0.75rem; line-height:1.35;"></div>
 
       <!-- LISTA COMPACTA DE PROCEDIMENTOS -->
       <div style="margin-bottom:6px; font-weight:800; font-size:0.8rem; color:var(--text-muted); padding:0 2px; display:flex; justify-content:space-between; align-items:center;">
         <span>Catálogo (<span id="catCount">0</span>)</span>
-        <span style="font-size:0.7rem; font-weight:600;">Toque na foto ou ✏️ para editar</span>
+        <span style="font-size:0.7rem; font-weight:600;">Toque para editar • Switch pausa</span>
       </div>
       <div id="catalogList"></div>
     </section>
@@ -1703,18 +1926,63 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 4: OPÇÕES (HORÁRIOS EM 1º LUGAR, COMPACTO E SEM POLUIÇÃO)       -->
+    <!-- ABA 4: OPÇÕES EM LISTA LIMPA (ESTILO CONFIGURAÇÕES IOS/WHATSAPP)     -->
     <!-- =================================================================== -->
     <section id="tabConfig" class="hidden">
-      <div id="configSubNav" class="seg-control">
-        <button type="button" class="seg-btn active" data-cfg-tab="all" onclick="setConfigSubtab('all', this)">Tudo</button>
-        <button type="button" class="seg-btn" data-cfg-tab="horarios" onclick="setConfigSubtab('horarios', this)">⏰ Horários</button>
-        <button type="button" class="seg-btn" data-cfg-tab="studio" onclick="setConfigSubtab('studio', this)">🏪 Studio</button>
-        <button type="button" class="seg-btn" data-cfg-tab="pix" onclick="setConfigSubtab('pix', this)">💸 Pix &amp; Conta</button>
+      <!-- MENU PRINCIPAL DE OPÇÕES (5 LINHAS COM RESUMO AO VIVO) -->
+      <div id="configMenuList" class="cfg-menu-list">
+        <button type="button" class="cfg-menu-row" onclick="openConfigSection('horarios')">
+          <div class="cfg-menu-ico"><i class="fa-regular fa-clock"></i></div>
+          <div class="cfg-menu-txt">
+            <div class="cfg-menu-title">Horários &amp; Folgas</div>
+            <div id="cfgSumHorarios" class="cfg-menu-sub">Seg–Sáb • Configurar dias e pausas</div>
+          </div>
+          <i class="fa-solid fa-chevron-right cfg-menu-chev"></i>
+        </button>
+        <button type="button" class="cfg-menu-row" onclick="openConfigSection('studio')">
+          <div class="cfg-menu-ico" style="background:#f3e8ff; color:#7c3aed;"><i class="fa-solid fa-store"></i></div>
+          <div class="cfg-menu-txt">
+            <div class="cfg-menu-title">Dados do Studio &amp; Tema</div>
+            <div id="cfgSumStudio" class="cfg-menu-sub">Nome, WhatsApp, endereço e cor</div>
+          </div>
+          <i class="fa-solid fa-chevron-right cfg-menu-chev"></i>
+        </button>
+        <button type="button" class="cfg-menu-row" onclick="openConfigSection('pix')">
+          <div class="cfg-menu-ico" style="background:#dcfce7; color:#059669;"><i class="fa-brands fa-pix"></i></div>
+          <div class="cfg-menu-txt">
+            <div class="cfg-menu-title">Pix &amp; Recebimento</div>
+            <div id="cfgSumPix" class="cfg-menu-sub">Não configurada</div>
+          </div>
+          <i class="fa-solid fa-chevron-right cfg-menu-chev"></i>
+        </button>
+        <button type="button" class="cfg-menu-row" onclick="openConfigSection('gcal')">
+          <div class="cfg-menu-ico" style="background:#dbeafe; color:#2563eb;"><i class="fa-regular fa-calendar-check"></i></div>
+          <div class="cfg-menu-txt">
+            <div class="cfg-menu-title">Google Agenda</div>
+            <div id="cfgSumGcal" class="cfg-menu-sub">Toque para conectar</div>
+          </div>
+          <i class="fa-solid fa-chevron-right cfg-menu-chev"></i>
+        </button>
+        <button type="button" class="cfg-menu-row" onclick="openConfigSection('conta')">
+          <div class="cfg-menu-ico" style="background:#f1f5f9; color:#334155;"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="cfg-menu-txt">
+            <div class="cfg-menu-title">Conta, PIN &amp; App</div>
+            <div id="cfgSumConta" class="cfg-menu-sub">PIN, dispositivos e versão do app</div>
+          </div>
+          <i class="fa-solid fa-chevron-right cfg-menu-chev"></i>
+        </button>
+      </div>
+
+      <!-- CABEÇALHO DE VOLTA DA SUBTELA DE OPÇÕES -->
+      <div id="configSubHeader" class="cfg-sub-header hidden">
+        <button type="button" class="cfg-back-btn" onclick="closeConfigSection()">
+          <i class="fa-solid fa-arrow-left"></i> Opções
+        </button>
+        <div id="configSubTitle" class="cfg-sub-title">Horários &amp; Folgas</div>
       </div>
 
       <!-- 1. HORÁRIOS POR DIA DA SEMANA (7 CHIPS EM 1 LINHA + EDITOR ÚNICO) -->
-      <div class="card-panel cfg-group-horarios" id="weeklyScheduleCard">
+      <div class="card-panel cfg-sec-horarios hidden" id="weeklyScheduleCard">
         <div class="section-head" style="margin-bottom:8px;">
           <h2 class="section-title"><i class="fa-regular fa-clock" style="color:var(--primary)"></i> Horários por Dia</h2>
           <span id="weekOpenCountBadge" class="badge b-ok">0/7 abertos</span>
@@ -1776,8 +2044,8 @@
         </button>
       </div>
 
-      <!-- 2. DATAS ESPECIAIS & FOLGAS (FORMULÁRIO SUPER ENXUTO EM 2 COLUNAS) -->
-      <div class="card-panel cfg-group-horarios" id="specialDaysCard">
+      <!-- 2. DATAS ESPECIAIS & FOLGAS -->
+      <div class="card-panel cfg-sec-horarios hidden" id="specialDaysCard">
         <h2 class="section-title" style="margin-bottom:8px;"><i class="fa-solid fa-calendar-day" style="color:var(--primary)"></i> Datas Especiais &amp; Folgas</h2>
         <div class="form-row-2-compact">
           <div class="field">
@@ -1816,7 +2084,7 @@
       </div>
 
       <!-- 3. IDENTIDADE DO STUDIO & APARÊNCIA -->
-      <div class="card-panel cfg-group-studio">
+      <div class="card-panel cfg-sec-studio hidden">
         <h2 class="section-title" style="margin-bottom:10px;"><i class="fa-solid fa-store" style="color:var(--primary)"></i> Dados do Studio</h2>
         <div class="form-row-2-compact">
           <div class="field">
@@ -1860,7 +2128,7 @@
       </div>
 
       <!-- 4. RECEBIMENTO VIA PIX -->
-      <div class="card-panel cfg-group-pix">
+      <div class="card-panel cfg-sec-pix hidden">
         <h2 class="section-title" style="margin-bottom:10px;"><i class="fa-brands fa-pix" style="color:var(--primary)"></i> Recebimento via Pix</h2>
         <div class="field">
           <label>Chave Pix (Celular, CPF, E-mail ou Aleatória)</label>
@@ -1883,7 +2151,7 @@
       </div>
 
       <!-- 5. CONTA GOOGLE & AGENDA -->
-      <div class="card-panel cfg-group-pix" style="border:1px solid #bfdbfe; background:linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);">
+      <div class="card-panel cfg-sec-gcal hidden" style="border:1px solid #bfdbfe; background:linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
@@ -1914,17 +2182,10 @@
         </div>
       </div>
 
-      <!-- BOTÃO ÚNICO DE SALVAR CONFIGURAÇÕES (STUDIO, PIX, PIN E HORÁRIOS) -->
-      <div class="cfg-group-studio cfg-group-pix" style="margin-bottom:10px;">
-        <button id="btnSaveCfg" class="btn-main" onclick="saveSettings()">
-          <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
-        </button>
-      </div>
-
-      <!-- 6. OPÇÕES AVANÇADAS E SEGURANÇA (RECOLHIDO POR PADRÃO) -->
-      <details class="adv-details cfg-group-pix" id="advOptionsDetails">
+      <!-- 6. CONTA, PIN & APP -->
+      <details class="adv-details cfg-sec-conta hidden" id="advOptionsDetails">
         <summary>
-          <span style="white-space:nowrap;"><i class="fa-solid fa-screwdriver-wrench" style="color:#64748b; margin-right:6px;"></i> Avançado &amp; Segurança (PIN / Sair)</span>
+          <span style="white-space:nowrap;"><i class="fa-solid fa-screwdriver-wrench" style="color:#64748b; margin-right:6px;"></i> Conta, Segurança &amp; App</span>
           <i class="fa-solid fa-chevron-down" style="font-size:0.78rem; color:#64748b;"></i>
         </summary>
 
@@ -2015,6 +2276,13 @@
         </div>
       </details>
 
+      <!-- BOTÃO ÚNICO DE SALVAR CONFIGURAÇÕES (EXIBIDO EM STUDIO, PIX E CONTA) -->
+      <div id="btnSaveCfgWrap" class="cfg-sec-studio cfg-sec-pix cfg-sec-conta hidden" style="margin-bottom:10px;">
+        <button id="btnSaveCfg" class="btn-main" onclick="saveSettings()">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+        </button>
+      </div>
+
       <!-- MODAL ASSISTENTE PASSO A PASSO APPS SCRIPT -->
       <div id="modalAppsScriptWizard" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px;">
         <div style="background:#fff; border-radius:20px; max-width:460px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column;">
@@ -2049,73 +2317,28 @@
 
     </section>
 
-    <!-- =================================================================== -->
-    <!-- ABA 5: MEU LINK DE AGENDAMENTO (COMPACTO)                            -->
-    <!-- =================================================================== -->
-    <section id="tabShare" class="hidden">
-      <div class="card-panel" style="text-align:center;">
-        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:6px;">
-          <div style="width:36px; height:36px; border-radius:11px; background:var(--primary-soft); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.05rem;">
-            <i class="fa-solid fa-link"></i>
-          </div>
-          <h2 style="font-size:1.05rem; margin:0;">Link das Clientes</h2>
-        </div>
-        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px; line-height:1.35;">
-          Coloque na Bio do Instagram ou envie no WhatsApp para agendarem online.
-        </p>
-
-        <input type="text" id="clientPageUrlInput" class="inp" readonly style="text-align:center; font-weight:700; font-size:13px; min-height:38px; margin-bottom:10px; background:#fff;">
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:7px;">
-          <button type="button" onclick="shareClientLinkNative()" class="btn-main" style="min-height:40px; font-size:0.82rem; box-shadow:0 4px 12px var(--primary-glow);">
-            <i class="fa-solid fa-share-nodes"></i> Compartilhar
-          </button>
-          <a id="whatsShareClientBtn" href="javascript:void(0)" onclick="shareClientLinkOnWhatsApp()" class="btn-main" style="min-height:40px; font-size:0.82rem; background:#25d366; text-decoration:none; box-shadow:0 4px 12px rgba(37,211,102,0.22);">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp
-          </a>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
-          <button type="button" class="btn-sm" style="background:var(--primary-soft); color:var(--primary-dark); min-height:36px;" onclick="copyClientLink()">
-            <i class="fa-regular fa-copy"></i> Copiar Link
-          </button>
-          <a href="Pagina_Cliente.html" onclick="openClientPage(event)" class="btn-sm" style="background:#f1f5f9; color:#334155; min-height:36px;">
-            <i class="fa-solid fa-eye"></i> Ver Página
-          </a>
-        </div>
-
-        <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
-          <div style="font-weight:800; font-size:0.8rem; margin-bottom:6px; color:var(--text-muted);">QR Code para bancada ou cartão</div>
-          <div id="shareQrBox" style="display:inline-block; padding:9px; background:#fff; border:1.5px solid var(--border); border-radius:14px; margin-bottom:8px;"></div>
-          <div>
-            <button type="button" class="btn-sm" style="background:#f1f5f9; color:#334155; min-height:36px;" onclick="downloadShareQr()">
-              <i class="fa-solid fa-download"></i> Baixar QR Code
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- BARRA DE NAVEGAÇÃO MOBILE DE 5 ABAS -->
+  <!-- FAB FLUTUANTE DISCRETO (VISÍVEL EM AGENDA E SERVIÇOS) -->
+  <button type="button" id="mainFab" class="main-fab hidden" onclick="onMainFabClick()" title="Adicionar novo" aria-label="Adicionar novo">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <!-- BARRA DE NAVEGAÇÃO MOBILE DE 4 ABAS ESPAÇOSAS -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('tabAgenda', this)">
+    <button class="nav-btn active" data-tab="tabAgenda" onclick="switchTab('tabAgenda', this)">
       <i class="fa-solid fa-calendar-check"></i>
       <span>Agenda</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('tabCatalogo', this)">
+    <button class="nav-btn" data-tab="tabCatalogo" onclick="switchTab('tabCatalogo', this)">
       <i class="fa-solid fa-wand-magic-sparkles"></i>
       <span>Serviços</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('tabClientes', this)">
+    <button class="nav-btn" data-tab="tabClientes" onclick="switchTab('tabClientes', this)">
       <i class="fa-solid fa-users"></i>
       <span>Clientes</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('tabShare', this)">
-      <i class="fa-solid fa-share-nodes"></i>
-      <span>Meu Link</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('tabConfig', this)">
+    <button class="nav-btn" data-tab="tabConfig" onclick="switchTab('tabConfig', this)">
       <i class="fa-solid fa-sliders"></i>
       <span>Opções</span>
     </button>
@@ -2149,38 +2372,91 @@
       toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
     }
 
+    let activeTabId = 'tabAgenda';
+    let activeConfigSection = null;
+    let gcalConnectedState = false;
+    let dashboardLoadedOnce = false;
+
+    function openBottomSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (id === 'boxManualBooking') {
+        const mt = document.getElementById('manTipo');
+        if (mt) onManTipoChange(mt.value);
+      }
+      if (id === 'modalShareLink') {
+        const urlInp = document.getElementById('clientPageUrlInput');
+        const link = (urlInp && urlInp.value) || clientPageUrl();
+        renderShareQr(link);
+      }
+    }
+
+    function closeBottomSheet(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
     function toggleBox(id, scrollIntoView = false) {
       const el = document.getElementById(id);
       if (!el) return;
+      if (el.classList.contains('bs-overlay')) {
+        if (el.classList.contains('hidden')) openBottomSheet(id);
+        else closeBottomSheet(id);
+        return;
+      }
       el.classList.toggle('hidden');
       if (scrollIntoView && !el.classList.contains('hidden')) {
         setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
       }
     }
 
+    function openShareLinkSheet() {
+      openBottomSheet('modalShareLink');
+    }
+
+    function updateMainFab() {
+      const fab = document.getElementById('mainFab');
+      const lock = document.getElementById('lockScreen');
+      if (!fab) return;
+      const locked = lock && !lock.classList.contains('hidden');
+      const show = !locked && (activeTabId === 'tabAgenda' || activeTabId === 'tabCatalogo');
+      fab.classList.toggle('hidden', !show);
+      if (show) {
+        fab.setAttribute('aria-label', activeTabId === 'tabCatalogo' ? 'Novo serviço' : 'Novo agendamento ou bloqueio');
+        fab.title = activeTabId === 'tabCatalogo' ? 'Novo serviço' : 'Novo agendamento ou bloqueio';
+      }
+    }
+
+    function onMainFabClick() {
+      if (activeTabId === 'tabCatalogo') openNewServiceForm();
+      else openBottomSheet('boxManualBooking');
+    }
+
+    function goToTab(tabId) {
+      if (tabId === 'tabShare') {
+        openShareLinkSheet();
+        return;
+      }
+      const btn = document.querySelector(`.bottom-nav .nav-btn[data-tab="${tabId}"]`);
+      switchTab(tabId, btn);
+    }
+
     function openCategoryDrawer(focusInput = false) {
-      const srvBox = document.getElementById('boxSrvForm');
       const catBox = document.getElementById('boxCatCrud');
       if (!catBox) return;
       const willOpen = focusInput || catBox.classList.contains('hidden');
       if (willOpen) {
-        if (srvBox && !focusInput) srvBox.classList.add('hidden');
-        catBox.classList.remove('hidden');
-        setTimeout(() => {
-          catBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          if (focusInput) document.getElementById('catEditName')?.focus();
-        }, 40);
+        if (!focusInput) closeBottomSheet('boxSrvForm');
+        openBottomSheet('boxCatCrud');
+        if (focusInput) setTimeout(() => document.getElementById('catEditName')?.focus(), 80);
       } else {
-        catBox.classList.add('hidden');
+        closeBottomSheet('boxCatCrud');
       }
     }
 
     function openHorariosShortcut() {
-      const navBtns = document.querySelectorAll('.bottom-nav .nav-btn');
-      if (navBtns[4]) switchTab('tabConfig', navBtns[4]);
-      const horBtn = document.querySelector('#configSubNav .seg-btn[data-cfg-tab="horarios"]');
-      if (horBtn) setConfigSubtab('horarios', horBtn);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openConfigSection('horarios');
     }
 
     function quickFilterPixPending() {
@@ -2559,6 +2835,7 @@
         const optOAuth = document.getElementById('gcalOptionOAuth');
 
         if (st.connected) {
+          gcalConnectedState = true;
           if (badge) {
             badge.style.background = '#dcfce7';
             badge.style.color = '#15803d';
@@ -2570,6 +2847,7 @@
           if (connActions) connActions.classList.remove('hidden');
           if (optOAuth) optOAuth.classList.add('hidden');
         } else {
+          gcalConnectedState = false;
           if (badge) {
             badge.style.background = '#fee2e2';
             badge.style.color = '#b91c1c';
@@ -2581,6 +2859,8 @@
           if (connActions) connActions.classList.add('hidden');
           if (optOAuth) optOAuth.classList.remove('hidden');
         }
+        updateConfigMenuSummaries();
+        renderOnboardingChecklist();
       } catch (e) {}
     }
 
@@ -3260,6 +3540,7 @@
       showAuthMode('login');
       const lockScreen = document.getElementById('lockScreen');
       if (lockScreen) lockScreen.classList.remove('hidden');
+      updateMainFab();
       showToast('Sessão encerrada com sucesso.');
     }
 
@@ -3286,34 +3567,73 @@
       }
     }
 
+    function renderBookingsSkeleton() {
+      const bList = document.getElementById('bookingsList');
+      if (!bList) return;
+      bList.innerHTML = [1, 2, 3].map(() => `
+        <div class="skel-card">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div class="skel-pulse" style="width:76px; height:18px;"></div>
+            <div class="skel-pulse" style="flex:1; height:18px;"></div>
+            <div class="skel-pulse" style="width:58px; height:18px; border-radius:99px;"></div>
+          </div>
+          <div class="skel-pulse" style="width:72%; height:13px; margin-bottom:9px;"></div>
+          <div style="display:flex; gap:6px;">
+            <div class="skel-pulse" style="width:74px; height:28px;"></div>
+            <div class="skel-pulse" style="width:82px; height:28px;"></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderDayTimelineSkeleton() {
+      const tl = document.getElementById('dayTimeline');
+      if (!tl) return;
+      tl.innerHTML = [1, 2, 3, 4, 5].map(() => `
+        <div class="skel-card" style="padding:10px 12px; display:flex; align-items:center; gap:10px;">
+          <div class="skel-pulse" style="width:44px; height:18px; flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div class="skel-pulse" style="width:60%; height:14px; margin-bottom:5px;"></div>
+            <div class="skel-pulse" style="width:40%; height:11px;"></div>
+          </div>
+          <div class="skel-pulse" style="width:68px; height:28px; flex-shrink:0;"></div>
+        </div>`).join('');
+    }
+
     async function refreshAdminData() {
+      if (!dashboardLoadedOnce) renderBookingsSkeleton();
       try {
         const data = await rpc('getAdminDashboardData');
+        dashboardLoadedOnce = true;
         dashState = data;
         renderDashboard(data);
+        updateMainFab();
         initApkVersionUi();
         checkApkUpdate(false);
+        if (typeof checkGcalStatus === 'function') checkGcalStatus();
       } catch (e) {
         showToast(e.message);
       }
     }
 
     function switchTab(tabId, btn) {
-      ['tabAgenda', 'tabCatalogo', 'tabClientes', 'tabConfig', 'tabShare'].forEach(id => {
+      if (tabId === 'tabShare') {
+        openShareLinkSheet();
+        return;
+      }
+      ['tabAgenda', 'tabCatalogo', 'tabClientes', 'tabConfig'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
       const target = document.getElementById(tabId);
       if (target) target.classList.remove('hidden');
+      activeTabId = tabId;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      if (tabId === 'tabConfig' && typeof checkGcalStatus === 'function') {
-        checkGcalStatus();
-      }
-      if (tabId === 'tabShare') {
-        const urlInp = document.getElementById('clientPageUrlInput');
-        const link = (urlInp && urlInp.value) || clientPageUrl();
-        renderShareQr(link);
+      const activeBtn = btn || document.querySelector(`.bottom-nav .nav-btn[data-tab="${tabId}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+      updateMainFab();
+      if (tabId === 'tabConfig') {
+        closeConfigSection();
+        if (typeof checkGcalStatus === 'function') checkGcalStatus();
       }
     }
 
@@ -3444,6 +3764,8 @@
       populateConfigForm(data.studio);
       renderWeekEditor(getWeeklyFromDash(data));
       renderSpecialDays(getSpecialsFromDash(data));
+      updateConfigMenuSummaries();
+      renderOnboardingChecklist();
       if (agendaMode === 'DIA') scheduleDayReload();
     }
 
@@ -3472,7 +3794,17 @@
       else if (agendaFilter === 'CONCLUIDOS') list = list.filter(a => a.statusReserva === 'CONCLUIDO');
 
       if (!list.length) {
-        bList.innerHTML = `<div style="text-align:center; padding:22px; color:var(--text-muted); font-size:0.85rem;">Nenhum registro para este filtro.</div>`;
+        const isFiltered = agendaFilter !== 'TODOS';
+        bList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-ico"><i class="fa-regular fa-calendar-check"></i></div>
+            <div class="empty-state-title">${isFiltered ? 'Nenhum atendimento neste filtro' : 'Sua agenda está livre!'}</div>
+            <div class="empty-state-desc">${isFiltered ? 'Experimente trocar o filtro acima ou lance um novo encaixe.' : 'Envie seu link de agendamento para as clientes ou registre um atendimento manual.'}</div>
+            <div class="empty-state-actions">
+              <button type="button" class="bk-act-pill" style="background:#25d366; color:#fff; height:36px; padding:0 12px;" data-act="empty-share-wa"><i class="fa-brands fa-whatsapp"></i> Enviar link no WhatsApp</button>
+              <button type="button" class="bk-act-pill" style="background:var(--primary); color:#fff; height:36px; padding:0 12px;" data-act="empty-new-booking"><i class="fa-solid fa-plus"></i> Novo encaixe</button>
+            </div>
+          </div>`;
         return;
       }
 
@@ -3645,15 +3977,14 @@
       cList.innerHTML = '';
       if (!catalogo.length) {
         cList.innerHTML = `
-          <div style="text-align:center; padding:22px 16px; background:var(--bg-app); border:1.5px dashed var(--primary); border-radius:18px;">
-            <div style="font-size:1.8rem; margin-bottom:6px;">💅✨</div>
-            <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">Seu catálogo ainda está vazio!</div>
-            <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:14px;">
-              Comece em 1 segundo carregando 4 procedimentos clássicos prontos (você pode alterar preços e fotos depois):
-            </p>
-            <button type="button" id="btnSeedCatalog" class="btn-main" style="max-width:320px; margin:0 auto; min-height:44px; font-size:0.85rem;" onclick="seedStarterCatalog()">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Carregar 4 Procedimentos Prontos (1 Toque)
-            </button>
+          <div class="empty-state">
+            <div class="empty-state-ico"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div class="empty-state-title">Seu catálogo ainda está vazio</div>
+            <div class="empty-state-desc">Cadastre seu primeiro procedimento ou carregue 4 modelos prontos para começar em segundos.</div>
+            <div class="empty-state-actions">
+              <button type="button" class="bk-act-pill" style="background:var(--primary); color:#fff; height:38px; padding:0 13px;" data-act="empty-new-srv"><i class="fa-solid fa-plus"></i> Cadastrar serviço</button>
+              <button type="button" id="btnSeedCatalog" class="bk-act-pill" style="background:var(--primary-soft); color:var(--primary-dark); height:38px; padding:0 13px;" onclick="seedStarterCatalog()"><i class="fa-solid fa-sparkles"></i> 4 modelos prontos</button>
+            </div>
           </div>`;
         return;
       }
@@ -3695,12 +4026,13 @@
               <strong style="color:var(--primary-dark);">${fmtPriceShort(s.preco)}</strong> • ${fmtDuracao(s.duracaoMin)} • ${esc(s.categoria)}
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+            <label class="ios-switch sm" title="${s.ativo ? 'Ativo (toque para pausar)' : 'Pausado (toque para ativar)'}">
+              <input type="checkbox" ${s.ativo ? 'checked' : ''} data-act="srv-toggle" data-id="${esc(s.id)}" aria-label="${s.ativo ? 'Pausar' : 'Ativar'}">
+              <span class="ios-slider"></span>
+            </label>
             <button type="button" class="srv-icon-btn" style="background:var(--primary-soft); color:var(--primary-dark);" data-act="srv-edit" data-idx="${idx}" title="Editar" aria-label="Editar">
               <i class="fa-solid fa-pen"></i><span class="sr-only">Editar</span>
-            </button>
-            <button type="button" class="srv-icon-btn" style="background:${s.ativo ? '#fef3c7' : '#d1fae5'}; color:${s.ativo ? '#b45309' : '#065f46'};" data-act="srv-toggle" data-id="${esc(s.id)}" title="${s.ativo ? 'Pausar' : 'Ativar'}" aria-label="${s.ativo ? 'Pausar' : 'Ativar'}">
-              <i class="fa-solid ${s.ativo ? 'fa-eye' : 'fa-eye-slash'}"></i><span class="sr-only">${s.ativo ? 'Pausar' : 'Ativar'}</span>
             </button>
             <button type="button" class="srv-icon-btn" style="background:#fee2e2; color:#b91c1c;" data-act="srv-del" data-id="${esc(s.id)}" title="Excluir" aria-label="Excluir">
               <i class="fa-solid fa-trash"></i><span class="sr-only">Excluir</span>
@@ -3749,7 +4081,13 @@
       clients.sort((a, b) => b.daysAgo - a.daysAgo);
 
       if (!clients.length) {
-        box.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.85rem;">${searchQ ? 'Nenhuma cliente encontrada para esta busca.' : 'Assim que suas clientes agendarem, o histórico e alerta de manutenção aparecerão aqui automaticamente!'}</div>`;
+        box.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-ico"><i class="fa-solid fa-users"></i></div>
+            <div class="empty-state-title">${searchQ ? 'Nenhuma cliente encontrada' : 'Suas clientes aparecerão aqui'}</div>
+            <div class="empty-state-desc">${searchQ ? 'Tente buscar por outro nome ou telefone.' : 'Assim que receber o primeiro agendamento, o histórico e o alerta de manutenção (+15 dias) ficam automáticos.'}</div>
+            ${searchQ ? '' : '<div class="empty-state-actions"><button type="button" class="bk-act-pill" style="background:var(--primary); color:#fff; height:36px; padding:0 13px;" data-act="open-share-sheet"><i class="fa-solid fa-share-nodes"></i> Compartilhar meu link</button></div>'}
+          </div>`;
         return;
       }
 
@@ -3810,6 +4148,7 @@
       document.querySelectorAll('.chk-dia').forEach(chk => {
         chk.checked = dias.includes(chk.value);
       });
+      updateConfigMenuSummaries();
     }
 
     function onManTipoChange(v) {
@@ -4044,20 +4383,13 @@
 
     function openNewServiceForm() {
       clearSrvForm();
-      const catBox = document.getElementById('boxCatCrud');
-      if (catBox) catBox.classList.add('hidden');
+      closeBottomSheet('boxCatCrud');
       const dupBtn = document.getElementById('btnDupCurrentSrv');
       if (dupBtn) dupBtn.classList.add('hidden');
       const titleEl = document.getElementById('srvFormTitle');
       if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:var(--primary)"></i> Novo Procedimento';
-      const box = document.getElementById('boxSrvForm');
-      if (box) {
-        box.classList.remove('hidden');
-        setTimeout(() => {
-          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          document.getElementById('srvNome')?.focus();
-        }, 60);
-      }
+      openBottomSheet('boxSrvForm');
+      setTimeout(() => document.getElementById('srvNome')?.focus(), 100);
     }
 
     function loadServicePhotosIntoForm(s) {
@@ -4080,10 +4412,7 @@
     }
 
     function editSrv(s) {
-      const catBox = document.getElementById('boxCatCrud');
-      if (catBox) catBox.classList.add('hidden');
-      const box = document.getElementById('boxSrvForm');
-      if (box) box.classList.remove('hidden');
+      closeBottomSheet('boxCatCrud');
       const dupBtn = document.getElementById('btnDupCurrentSrv');
       if (dupBtn) dupBtn.classList.remove('hidden');
       const titleEl = document.getElementById('srvFormTitle');
@@ -4096,7 +4425,7 @@
       document.getElementById('srvFotoUrl').value = '';
       loadServicePhotosIntoForm(s);
       document.getElementById('srvDesc').value = s.descricao || '';
-      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openBottomSheet('boxSrvForm');
       showToast('Editando: ' + s.nome);
     }
 
@@ -4107,10 +4436,7 @@
     }
 
     function duplicateSrv(s) {
-      const catBox = document.getElementById('boxCatCrud');
-      if (catBox) catBox.classList.add('hidden');
-      const box = document.getElementById('boxSrvForm');
-      if (box) box.classList.remove('hidden');
+      closeBottomSheet('boxCatCrud');
       const dupBtn = document.getElementById('btnDupCurrentSrv');
       if (dupBtn) dupBtn.classList.add('hidden');
       const titleEl = document.getElementById('srvFormTitle');
@@ -4123,7 +4449,7 @@
       document.getElementById('srvFotoUrl').value = '';
       loadServicePhotosIntoForm(s);
       document.getElementById('srvDesc').value = s.descricao || '';
-      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openBottomSheet('boxSrvForm');
       showToast('Pronto para salvar cópia!');
     }
 
@@ -4367,6 +4693,7 @@
       document.body.setAttribute('data-theme', themeName);
       const sel = document.getElementById('cfgTema');
       if (sel) sel.value = themeName;
+      updateConfigMenuSummaries();
       showToast('🎨 Tema aplicado! Clique em Salvar Configurações para gravar.');
     }
 
@@ -4555,7 +4882,7 @@
         <div class="wk-card">
           <div class="wk-card-top">
             <label class="wk-toggle">
-              <input type="checkbox" id="wkActiveChk" ${r.ativo ? 'checked' : ''}>
+              <span class="ios-switch sm"><input type="checkbox" id="wkActiveChk" ${r.ativo ? 'checked' : ''}><span class="ios-slider"></span></span>
               <span>${esc(WEEK_NAMES[d])} <small style="font-weight:700; color:${r.ativo ? '#059669' : '#64748b'};">(${r.ativo ? 'Aberto' : 'Folga'})</small></span>
             </label>
             <button type="button" class="wk-copy-link" data-act="wk-copy-weekdays" data-day="${d}">
@@ -4778,11 +5105,8 @@
       document.getElementById('spHorarios').value = parseTimesList(sp && sp.horarios).join(', ');
       document.getElementById('spMotivo').value = (sp && sp.motivo) || '';
       onSpTipoChange();
-      const navBtns = document.querySelectorAll('.bottom-nav .nav-btn');
-      if (navBtns[4]) switchTab('tabConfig', navBtns[4]);
-      const horBtn = document.querySelector('#configSubNav .seg-btn[data-cfg-tab="horarios"]');
-      if (horBtn) setConfigSubtab('horarios', horBtn);
-      setTimeout(() => document.getElementById('specialDaysCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      openConfigSection('horarios');
+      setTimeout(() => document.getElementById('specialDaysCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     }
 
     async function saveSpecialDay() {
@@ -4849,16 +5173,170 @@
       }
     }
 
-    function setConfigSubtab(subtab, btn) {
-      document.querySelectorAll('#configSubNav .seg-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.querySelectorAll('#tabConfig [class*="cfg-group-"]').forEach((el) => {
-        if (subtab === 'all') {
-          el.classList.remove('hidden');
+    const CONFIG_SECTION_TITLES = {
+      horarios: 'Horários & Folgas',
+      studio: 'Dados do Studio & Tema',
+      pix: 'Pix & Recebimento',
+      gcal: 'Google Agenda',
+      conta: 'Conta, PIN & App',
+    };
+    const THEME_LABELS = {
+      'pink-gold': 'Rosa & Ouro',
+      'purple-neon': 'Roxo Neon',
+      'rose-luxury': 'Rubi Luxo',
+      'emerald-chic': 'Esmeralda',
+    };
+
+    function openConfigSection(sec) {
+      if (!CONFIG_SECTION_TITLES[sec]) {
+        closeConfigSection();
+        return;
+      }
+      if (activeTabId !== 'tabConfig') {
+        ['tabAgenda', 'tabCatalogo', 'tabClientes', 'tabConfig'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        const cfgTab = document.getElementById('tabConfig');
+        if (cfgTab) cfgTab.classList.remove('hidden');
+        activeTabId = 'tabConfig';
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        const cfgBtn = document.querySelector('.bottom-nav .nav-btn[data-tab="tabConfig"]');
+        if (cfgBtn) cfgBtn.classList.add('active');
+        updateMainFab();
+      }
+      activeConfigSection = sec;
+      const menu = document.getElementById('configMenuList');
+      const subHdr = document.getElementById('configSubHeader');
+      const subTitle = document.getElementById('configSubTitle');
+      if (menu) menu.classList.add('hidden');
+      if (subHdr) subHdr.classList.remove('hidden');
+      if (subTitle) subTitle.textContent = CONFIG_SECTION_TITLES[sec];
+      document.querySelectorAll('#tabConfig [class*="cfg-sec-"]').forEach((el) => {
+        el.classList.toggle('hidden', !el.classList.contains('cfg-sec-' + sec));
+      });
+      if (sec === 'conta') {
+        const adv = document.getElementById('advOptionsDetails');
+        if (adv) adv.open = true;
+        initApkVersionUi();
+      }
+      if (sec === 'gcal' && typeof checkGcalStatus === 'function') {
+        checkGcalStatus();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeConfigSection() {
+      activeConfigSection = null;
+      const menu = document.getElementById('configMenuList');
+      const subHdr = document.getElementById('configSubHeader');
+      if (menu) menu.classList.remove('hidden');
+      if (subHdr) subHdr.classList.add('hidden');
+      document.querySelectorAll('#tabConfig [class*="cfg-sec-"]').forEach((el) => {
+        el.classList.add('hidden');
+      });
+      updateConfigMenuSummaries();
+    }
+
+    function setConfigSubtab(subtab) {
+      if (!subtab || subtab === 'all') closeConfigSection();
+      else openConfigSection(subtab);
+    }
+
+    function updateConfigMenuSummaries() {
+      const st = (dashState && dashState.studio) || {};
+      const sem = Object.keys(weekDraft).length ? weekDraft : getWeeklyFromDash();
+      const openDays = WEEK_ORDER.filter(d => sem[String(d)] && sem[String(d)].ativo);
+      const today = getLocalIsoDate();
+      const upcomingSp = getSpecialsFromDash().filter(sp => sp && sp.data >= today).length;
+      let horTxt = openDays.length
+        ? (openDays.length === 7 ? 'Todos os dias' : (openDays.length >= 2 ? `${WEEK_SHORT[openDays[0]]}–${WEEK_SHORT[openDays[openDays.length - 1]]} (${openDays.length}d)` : WEEK_SHORT[openDays[0]]))
+        : 'Nenhum dia aberto';
+      if (upcomingSp > 0) horTxt += ` • ${upcomingSp} data${upcomingSp > 1 ? 's' : ''} especia${upcomingSp > 1 ? 'is' : 'l'}`;
+      const elHor = document.getElementById('cfgSumHorarios');
+      if (elHor) elHor.textContent = horTxt;
+
+      const themeVal = (document.getElementById('cfgTema') && document.getElementById('cfgTema').value) || st.temaCor || 'pink-gold';
+      const elStudio = document.getElementById('cfgSumStudio');
+      if (elStudio) elStudio.textContent = `${st.nome || 'Meu Studio'} • ${THEME_LABELS[themeVal] || 'Rosa & Ouro'}`;
+
+      const pixKey = String((document.getElementById('cfgPixChave') && document.getElementById('cfgPixChave').value) || st.pixChave || '').trim();
+      const elPix = document.getElementById('cfgSumPix');
+      if (elPix) elPix.textContent = pixKey ? 'Chave ativa ✓' : 'Não configurada';
+
+      const elGcal = document.getElementById('cfgSumGcal');
+      if (elGcal) elGcal.textContent = gcalConnectedState ? 'Conectada ✓' : 'Toque para conectar';
+
+      const apkVer = getInstalledApkVersion();
+      const elConta = document.getElementById('cfgSumConta');
+      if (elConta) elConta.textContent = apkVer ? `PIN, dispositivos e app v${apkVer}` : 'PIN, dispositivos e versão do app';
+    }
+
+    const CHECKLIST_DISMISS_KEY = 'NAIL_CHECKLIST_DISMISSED';
+
+    function dismissOnboardingChecklist() {
+      try { localStorage.setItem(CHECKLIST_DISMISS_KEY, '1'); } catch (e) {}
+      const card = document.getElementById('onboardingChecklistCard');
+      if (card) card.classList.add('hidden');
+    }
+
+    function renderOnboardingChecklist() {
+      const card = document.getElementById('onboardingChecklistCard');
+      if (!card) return;
+      try {
+        if (localStorage.getItem(CHECKLIST_DISMISS_KEY) === '1') {
+          card.classList.add('hidden');
           return;
         }
-        el.classList.toggle('hidden', !el.classList.contains('cfg-group-' + subtab));
-      });
+      } catch (e) {}
+      const st = (dashState && dashState.studio) || {};
+      const sem = dashState.horariosSemana || st.horariosSemana;
+      const steps = [
+        {
+          ok: Boolean((sem && Object.values(sem).some(r => r && r.ativo)) || st.setupConcluido),
+          label: 'Configurar horários da semana',
+          act: 'chk-horarios',
+        },
+        {
+          ok: (dashState.catalogo || []).length > 0,
+          label: 'Revisar catálogo de serviços',
+          act: 'chk-catalogo',
+        },
+        {
+          ok: Boolean(String(st.pixChave || '').trim()),
+          label: 'Cadastrar chave Pix',
+          act: 'chk-pix',
+        },
+        {
+          ok: Boolean(gcalConnectedState),
+          label: 'Conectar Google Agenda',
+          act: 'chk-gcal',
+        },
+      ];
+      const doneCount = steps.filter(s => s.ok).length;
+      if (doneCount >= steps.length) {
+        card.classList.add('hidden');
+        return;
+      }
+      const pct = Math.round((doneCount / steps.length) * 100);
+      card.innerHTML = `
+        <div class="chk-head">
+          <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+            <span style="font-weight:800; font-size:0.84rem; color:var(--text-main);">✨ Primeiros Passos</span>
+            <span class="badge b-local">${doneCount} de ${steps.length}</span>
+          </div>
+          <button type="button" data-act="chk-dismiss" aria-label="Dispensar checklist" style="background:none; border:none; color:#94a3b8; font-size:1.1rem; font-weight:800; cursor:pointer; padding:0 4px; line-height:1;">&times;</button>
+        </div>
+        <div class="chk-bar"><div class="chk-bar-fill" style="width:${pct}%;"></div></div>
+        <div>
+          ${steps.map((s, idx) => `
+            <button type="button" class="chk-item${s.ok ? ' done' : ''}" data-act="${s.act}">
+              <span class="chk-dot">${s.ok ? '<i class="fa-solid fa-check"></i>' : (idx + 1)}</span>
+              <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(s.label)}</span>
+              ${s.ok ? '' : '<i class="fa-solid fa-chevron-right" style="color:#94a3b8; font-size:0.7rem;"></i>'}
+            </button>`).join('')}
+        </div>`;
+      card.classList.remove('hidden');
     }
 
     function scheduleDayReload() {
@@ -4905,12 +5383,22 @@
       if (active) active.scrollIntoView({ inline: 'center', block: 'nearest' });
     }
 
+    let dayTimelineFilter = 'TODOS';
+    let lastDayViewPayload = null;
+
+    function setDayTimelineFilter(filter, btn) {
+      dayTimelineFilter = filter;
+      document.querySelectorAll('#dayFilterBar .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderDayTimelineFromCache();
+    }
+
     async function loadDayView() {
       const date = dayViewDate;
       const head = document.getElementById('dayHeader');
       const tl = document.getElementById('dayTimeline');
       if (!head || !tl) return;
-      tl.innerHTML = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Montando sua agenda...</div>';
+      renderDayTimelineSkeleton();
       let data;
       try {
         data = await rpc('adminGetDayAgenda', { data: date });
@@ -4946,29 +5434,38 @@
 
       const actions = [];
       if (!isPast) {
-        if (isSpecial) actions.push(`<button type="button" class="btn-sm" style="background:#fff7ed; color:#9a3412; height:38px;" data-act="day-del-sp" data-date="${esc(date)}"><i class="fa-solid fa-rotate-left"></i> Voltar ao normal</button>`);
+        if (isSpecial) actions.push(`<button type="button" class="btn-sm" style="background:#fff7ed; color:#9a3412; height:36px;" data-act="day-del-sp" data-date="${esc(date)}"><i class="fa-solid fa-rotate-left"></i> Voltar ao normal</button>`);
         if (aberto) {
-          actions.push(`<button type="button" class="btn-sm" style="background:#e0e7ff; color:#3730a3; height:38px;" data-act="day-open-sp" data-date="${esc(date)}"><i class="fa-solid fa-clock"></i> Mudar horário só deste dia</button>`);
-          actions.push(`<button type="button" class="btn-sm" style="background:#fee2e2; color:#b91c1c; height:38px;" data-act="day-close" data-date="${esc(date)}"><i class="fa-solid fa-ban"></i> Fechar este dia</button>`);
+          actions.push(`<button type="button" class="btn-sm" style="background:#e0e7ff; color:#3730a3; height:36px;" data-act="day-open-sp" data-date="${esc(date)}"><i class="fa-solid fa-clock"></i> Mudar horário</button>`);
+          actions.push(`<button type="button" class="btn-sm" style="background:#fee2e2; color:#b91c1c; height:36px;" data-act="day-close" data-date="${esc(date)}"><i class="fa-solid fa-ban"></i> Fechar dia</button>`);
         } else {
-          actions.push(`<button type="button" class="btn-sm" style="background:#dcfce7; color:#166534; height:38px;" data-act="day-open-sp" data-date="${esc(date)}"><i class="fa-solid fa-door-open"></i> Abrir este dia</button>`);
+          actions.push(`<button type="button" class="btn-sm" style="background:#dcfce7; color:#166534; height:36px;" data-act="day-open-sp" data-date="${esc(date)}"><i class="fa-solid fa-door-open"></i> Abrir este dia</button>`);
         }
       }
 
       head.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
           <div>
-            <div style="font-weight:800; font-size:1rem;">${esc(dName)}, ${esc(fmtBr(date))} ${isSpecial ? '<span class="badge b-warn" style="margin-left:4px;">Especial</span>' : ''}</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${aberto ? esc(hoursTxt) : '🚫 Fechado' + (cfg.motivo ? ' — ' + esc(cfg.motivo) : '')}</div>
-            ${aberto && cfg.motivo ? `<div style="font-size:0.76rem; color:#b45309;">${esc(cfg.motivo)}</div>` : ''}
+            <div style="font-weight:800; font-size:0.96rem;">${esc(dName)}, ${esc(fmtBr(date))} ${isSpecial ? '<span class="badge b-warn" style="margin-left:4px;">Especial</span>' : ''}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${aberto ? esc(hoursTxt) : '🚫 Fechado' + (cfg.motivo ? ' — ' + esc(cfg.motivo) : '')}</div>
+            ${aberto && cfg.motivo ? `<div style="font-size:0.74rem; color:#b45309;">${esc(cfg.motivo)}</div>` : ''}
           </div>
-          <div style="text-align:right; font-size:0.78rem; font-weight:800; color:var(--primary-dark);">${nClientes} cliente(s)<br>${money(total)}</div>
+          <div style="text-align:right; font-size:0.76rem; font-weight:800; color:var(--primary-dark);">${nClientes} cliente(s)<br>${money(total)}</div>
         </div>
-        ${actions.length ? `<div class="btn-row" style="margin-top:10px;">${actions.join('')}</div>` : ''}`;
+        ${actions.length ? `<div class="btn-row" style="margin-top:8px;">${actions.join('')}</div>` : ''}`;
+
+      lastDayViewPayload = { date, aberto, dayBookings, gcalEvents, slots };
+      renderDayTimelineFromCache();
+    }
+
+    function renderDayTimelineFromCache() {
+      const tl = document.getElementById('dayTimeline');
+      if (!tl || !lastDayViewPayload) return;
+      const { date, aberto, dayBookings, gcalEvents, slots } = lastDayViewPayload;
 
       tl.innerHTML = '';
       if (!aberto && !dayBookings.length && !gcalEvents.length) {
-        tl.innerHTML = '<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.85rem;">Dia fechado. As clientes não veem este dia na página de agendamento.</div>';
+        tl.innerHTML = '<div class="empty-state"><div class="empty-state-ico"><i class="fa-solid fa-ban"></i></div><div class="empty-state-title">Dia fechado</div><div class="empty-state-desc">As clientes não veem este dia na página de agendamento.</div></div>';
         return;
       }
 
@@ -4988,7 +5485,36 @@
       });
       rows.sort((a, b) => String(a.t).localeCompare(String(b.t)));
 
-      rows.forEach(({ t, slot, hit, gcal }) => {
+      const filteredRows = rows.filter(({ slot, hit, gcal }) => {
+        if (dayTimelineFilter === 'TODOS') return true;
+        const isFree = !gcal && !hit.length && !(slot && slot.motivo === 'PASSOU') && !(slot && !slot.disponivel);
+        const isBusy = !!gcal || hit.length > 0 || (slot && !slot.disponivel && slot.motivo !== 'PASSOU');
+        return dayTimelineFilter === 'LIVRES' ? isFree : isBusy;
+      });
+
+      if (!filteredRows.length) {
+        tl.innerHTML = `<div class="empty-state"><div class="empty-state-ico"><i class="fa-regular fa-clock"></i></div><div class="empty-state-title">Nenhum horário ${dayTimelineFilter === 'LIVRES' ? 'livre' : 'ocupado'}</div><div class="empty-state-desc">Toque em "Todos" acima para ver a grade completa deste dia.</div></div>`;
+        return;
+      }
+
+      const isToday = date === getLocalIsoDate();
+      const nowObj = new Date();
+      const nowMin = nowObj.getHours() * 60 + nowObj.getMinutes();
+      const nowStr = `${String(nowObj.getHours()).padStart(2, '0')}:${String(nowObj.getMinutes()).padStart(2, '0')}`;
+      let nowInserted = false;
+
+      const appendNowLine = () => {
+        const line = document.createElement('div');
+        line.className = 'tl-now-line';
+        line.innerHTML = `<span class="tl-now-dot"></span><span>Agora (${esc(nowStr)})</span><span class="tl-now-rule"></span>`;
+        tl.appendChild(line);
+        nowInserted = true;
+      };
+
+      filteredRows.forEach(({ t, slot, hit, gcal }) => {
+        if (isToday && !nowInserted && toMin(t) >= nowMin) {
+          appendNowLine();
+        }
         const el = document.createElement('div');
         if (gcal) {
           el.className = 'tl-row gcal';
@@ -5038,17 +5564,19 @@
         }
         tl.appendChild(el);
       });
+
+      if (isToday && !nowInserted) {
+        appendNowLine();
+      }
     }
 
     function reserveFromDay(date, time) {
-      const box = document.getElementById('boxManualBooking');
       document.getElementById('manTipo').value = 'ENCAIXE';
       onManTipoChange('ENCAIXE');
       document.getElementById('manData').value = date;
       document.getElementById('manHoraInicio').value = time;
-      box.classList.remove('hidden');
-      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(() => document.getElementById('manClienteNome')?.focus(), 250);
+      openBottomSheet('boxManualBooking');
+      setTimeout(() => document.getElementById('manClienteNome')?.focus(), 180);
     }
 
     async function blockFromDay(date, time) {
@@ -5148,8 +5676,8 @@
     // INTERAÇÕES COM O SISTEMA MOBILE (BOTÃO VOLTAR ANDROID + TECLADO VIRTUAL)
     // =========================================================================
     window.handleAndroidBackButton = function() {
-      // 1. Fecha modais abertos primeiro
-      const modals = ['modalTestPix', 'modalReschedule', 'modalIosInstall', 'modalAppsScriptWizard'];
+      // 1. Fecha modais e Bottom Sheets abertos primeiro
+      const modals = ['modalTestPix', 'modalReschedule', 'modalIosInstall', 'modalAppsScriptWizard', 'modalShareLink', 'boxManualBooking', 'boxSrvForm', 'boxCatCrud'];
       for (const mId of modals) {
         const el = document.getElementById(mId);
         if (el && !el.classList.contains('hidden')) {
@@ -5168,28 +5696,16 @@
         }
         return 'EXIT';
       }
-      // 3. Se caixas expansíveis (Encaixe Manual ou Categorias) estiverem abertas na aba ativa, recolhe
-      const tabAg = document.getElementById('tabAgenda');
-      const tabCat = document.getElementById('tabCatalogo');
-      const manBox = document.getElementById('boxManualBooking');
-      if (tabAg && !tabAg.classList.contains('hidden') && manBox && !manBox.classList.contains('hidden')) {
-        manBox.classList.add('hidden');
-        return 'HANDLED';
-      }
-      const srvBox = document.getElementById('boxSrvForm');
-      if (tabCat && !tabCat.classList.contains('hidden') && srvBox && !srvBox.classList.contains('hidden')) {
-        srvBox.classList.add('hidden');
-        return 'HANDLED';
-      }
-      const catBox = document.getElementById('boxCatCrud');
-      if (tabCat && !tabCat.classList.contains('hidden') && catBox && !catBox.classList.contains('hidden')) {
-        catBox.classList.add('hidden');
+      // 3. Se estiver dentro de uma subtela de Opções, volta para o menu de Opções
+      const tabCfg = document.getElementById('tabConfig');
+      if (tabCfg && !tabCfg.classList.contains('hidden') && activeConfigSection !== null) {
+        closeConfigSection();
         return 'HANDLED';
       }
       // 4. Se estiver em outra aba que não seja a Agenda principal, volta para a aba Agenda
+      const tabAg = document.getElementById('tabAgenda');
       if (tabAg && tabAg.classList.contains('hidden')) {
-        const firstBtn = document.querySelector('.bottom-nav .nav-btn');
-        switchTab('tabAgenda', firstBtn);
+        goToTab('tabAgenda');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return 'HANDLED';
       }
@@ -5243,9 +5759,247 @@
         case 'day-reserve': reserveFromDay(d.date, d.time); break;
         case 'day-block': blockFromDay(d.date, d.time); break;
         case 'rs-pick-slot': document.getElementById('rsHora').value = d.time; break;
+        case 'empty-share-wa': shareClientLinkOnWhatsApp(); break;
+        case 'empty-new-booking': openBottomSheet('boxManualBooking'); break;
+        case 'empty-new-srv': openNewServiceForm(); break;
+        case 'open-share-sheet': openShareLinkSheet(); break;
+        case 'chk-horarios': openConfigSection('horarios'); break;
+        case 'chk-catalogo': goToTab('tabCatalogo'); break;
+        case 'chk-pix': openConfigSection('pix'); break;
+        case 'chk-gcal': openConfigSection('gcal'); break;
+        case 'chk-dismiss': dismissOnboardingChecklist(); break;
       }
     });
   </script>
+
+  <!-- BOTTOM SHEET 1: NOVO ENCAIXE, BLOQUEIO OU FÉRIAS -->
+  <div id="boxManualBooking" class="bs-overlay hidden" onclick="if(event.target===this) closeBottomSheet('boxManualBooking')">
+    <div class="bs-sheet" role="dialog" aria-modal="true" aria-label="Novo Encaixe ou Bloqueio">
+      <div class="bs-handle"></div>
+      <div class="bs-head">
+        <h3>📌 Novo Encaixe ou Bloqueio</h3>
+        <button type="button" class="bs-close" onclick="closeBottomSheet('boxManualBooking')" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="bs-body">
+        <div class="field">
+          <label>Tipo de Lançamento</label>
+          <select id="manTipo" class="inp" onchange="onManTipoChange(this.value)">
+            <option value="ENCAIXE">💅 Agendar Cliente (Encaixe)</option>
+            <option value="BLOQUEIO">🔒 Bloquear Horário / Folga</option>
+            <option value="FERIAS">🏖️ Férias / Folga de Vários Dias</option>
+          </select>
+        </div>
+
+        <div class="form-row-2-compact">
+          <div class="field">
+            <label id="manDataLabel">Data *</label>
+            <input type="date" id="manData" class="inp">
+          </div>
+          <div class="field" id="manHoraInicioField">
+            <label>Início *</label>
+            <input type="time" id="manHoraInicio" class="inp" value="14:00">
+          </div>
+          <div class="field hidden" id="manFeriasFields">
+            <label>Até a Data *</label>
+            <input type="date" id="manDataFim" class="inp">
+          </div>
+        </div>
+
+        <div id="manClientFields">
+          <div class="field">
+            <label>Nome da Cliente *</label>
+            <input type="text" id="manClienteNome" class="inp" placeholder="Digite o nome da cliente">
+          </div>
+          <div class="form-row-2-compact">
+            <div class="field">
+              <label>WhatsApp (DDD)</label>
+              <input type="tel" id="manClienteWhats" class="inp" placeholder="(11) 99999-9999">
+            </div>
+            <div class="field">
+              <label>Procedimento *</label>
+              <select id="manServicoSelect" class="inp"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="manBlockFields" class="hidden">
+          <div class="field" id="manHoraFimField">
+            <label>Hora Final (Bloqueio)</label>
+            <input type="time" id="manHoraFim" class="inp" value="18:00">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Observação / Motivo (Opcional)</label>
+            <input type="text" id="manMotivo" class="inp" placeholder="Ex: Horário pessoal / Folga / Férias">
+          </div>
+        </div>
+      </div>
+      <div class="bs-foot">
+        <div style="display:flex; gap:6px;">
+          <button id="btnSaveManual" class="btn-main" style="flex:1.5; min-height:42px; font-size:0.84rem;" onclick="saveManualBookingOrBlock()">
+            <i class="fa-solid fa-check"></i> Confirmar
+          </button>
+          <button type="button" class="btn-sm" style="flex:1; background:#fee2e2; color:#991b1b; min-height:42px;" onclick="quickBlockRestOfToday()">
+            <i class="fa-solid fa-ban"></i> Fechar Hoje
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 2: NOVO / EDITAR PROCEDIMENTO -->
+  <div id="boxSrvForm" class="bs-overlay hidden" onclick="if(event.target===this) closeBottomSheet('boxSrvForm')">
+    <div class="bs-sheet" role="dialog" aria-modal="true" aria-label="Procedimento">
+      <div class="bs-handle"></div>
+      <div class="bs-head">
+        <h2 id="srvFormTitle"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i> Cadastrar Procedimento</h2>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" id="btnDupCurrentSrv" class="hidden" onclick="duplicateEditingSrv()" style="background:#e0e7ff; color:#3730a3; border:none; height:30px; padding:0 9px; border-radius:9px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Duplicar este serviço">
+            <i class="fa-regular fa-copy"></i> Duplicar
+          </button>
+          <button type="button" class="bs-close" onclick="closeBottomSheet('boxSrvForm')" aria-label="Fechar">&times;</button>
+        </div>
+      </div>
+      <div class="bs-body">
+        <input type="hidden" id="srvId">
+        <div class="field">
+          <label>Nome do Procedimento *</label>
+          <input type="text" id="srvNome" class="inp" placeholder="Ex: Alongamento em Fibra de Vidro">
+        </div>
+        <div class="form-row-2-compact">
+          <div class="field">
+            <label>Preço (R$) *</label>
+            <input type="number" step="0.50" id="srvPreco" class="inp" placeholder="150.00">
+          </div>
+          <div class="field">
+            <label>Duração *</label>
+            <select id="srvDuracao" class="inp">
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60" selected>1h (60m)</option>
+              <option value="90">1h30 (90m)</option>
+              <option value="120">2h (120m)</option>
+              <option value="150">2h30</option>
+              <option value="180">3h (180m)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label style="margin:0;">Categoria *</label>
+            <a href="javascript:void(0)" onclick="openCategoryDrawer(true)" style="font-size:0.74rem; font-weight:800; color:var(--primary); text-decoration:none;">
+              + Nova Tag
+            </a>
+          </div>
+          <select id="srvCat" class="inp"></select>
+        </div>
+        <div class="field">
+          <label>Fotos (até 8 • 1ª é a capa)</label>
+          <div id="srvPhotos" class="photo-grid"></div>
+          <label id="btnAddPhotos" for="srvFile" class="btn-sm" style="width:100%; min-height:38px; background:var(--primary-soft); color:var(--primary-dark); border:1.5px dashed var(--primary); margin-bottom:6px; cursor:pointer;">
+            <i class="fa-solid fa-camera"></i> Enviar fotos (Câmera ou Galeria)
+          </label>
+          <input type="file" id="srvFile" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(event)">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" id="srvFotoUrl" class="inp" placeholder="Ou cole link https:// (opcional)" style="flex:1; min-height:38px; font-size:14px;">
+            <button type="button" class="btn-sm" style="flex:0 0 auto; min-height:38px; background:#f1f5f9; color:#334155;" onclick="addPhotoLink()">+ Link</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Descrição (Opcional)</label>
+          <textarea id="srvDesc" rows="2" class="inp" placeholder="Detalhes do procedimento..."></textarea>
+        </div>
+      </div>
+      <div class="bs-foot">
+        <div style="display:flex; gap:6px;">
+          <button id="btnSaveSrv" class="btn-main" style="flex:1.6; min-height:42px; font-size:0.86rem;" onclick="saveService()">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar Serviço
+          </button>
+          <button type="button" class="btn-sm" style="flex:1; min-height:42px; background:#e2e8f0; color:#334155;" onclick="clearSrvForm(); closeBottomSheet('boxSrvForm');">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 3: GERENCIAR CATEGORIAS / TAGS -->
+  <div id="boxCatCrud" class="bs-overlay hidden" onclick="if(event.target===this) closeBottomSheet('boxCatCrud')">
+    <div class="bs-sheet" role="dialog" aria-modal="true" aria-label="Gerenciar Categorias">
+      <div class="bs-handle"></div>
+      <div class="bs-head">
+        <h3><i class="fa-solid fa-tags" style="color:var(--primary)"></i> Categorias / Tags</h3>
+        <button type="button" class="bs-close" onclick="closeBottomSheet('boxCatCrud')" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="bs-body">
+        <input type="hidden" id="catEditId">
+        <div class="field">
+          <label>Nome da Categoria *</label>
+          <input type="text" id="catEditName" class="inp" placeholder="Ex: Alongamentos em Gel">
+        </div>
+        <div class="form-row-2-compact">
+          <div class="field">
+            <label>Emoji</label>
+            <input type="text" id="catEditIcon" class="inp" value="💅">
+          </div>
+          <div class="field">
+            <label>Ordem</label>
+            <input type="number" id="catEditOrder" class="inp" value="1">
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button id="btnSaveCat" class="btn-main" style="flex:2; min-height:40px; font-size:0.84rem;" onclick="saveCategoryCrud()">
+            <i class="fa-solid fa-check"></i> Salvar
+          </button>
+          <button type="button" class="btn-sm" style="flex:1; min-height:40px; background:#e2e8f0; color:#334155;" onclick="clearCatCrud()">Limpar</button>
+        </div>
+        <div id="categoriesCrudList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET 4: MEU LINK & QR CODE INSTANTÂNEO -->
+  <div id="modalShareLink" class="bs-overlay hidden" onclick="if(event.target===this) closeBottomSheet('modalShareLink')">
+    <div class="bs-sheet" role="dialog" aria-modal="true" aria-label="Link das Clientes">
+      <div class="bs-handle"></div>
+      <div class="bs-head">
+        <h3><i class="fa-solid fa-link" style="color:var(--primary)"></i> Link das Clientes &amp; QR Code</h3>
+        <button type="button" class="bs-close" onclick="closeBottomSheet('modalShareLink')" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="bs-body" style="text-align:center;">
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px; line-height:1.35;">
+          Coloque na Bio do Instagram ou envie no WhatsApp para agendarem online.
+        </p>
+        <input type="text" id="clientPageUrlInput" class="inp" readonly style="text-align:center; font-weight:700; font-size:13px; min-height:38px; margin-bottom:10px; background:#fff;">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:7px;">
+          <button type="button" onclick="shareClientLinkNative()" class="btn-main" style="min-height:40px; font-size:0.82rem; box-shadow:0 4px 12px var(--primary-glow);">
+            <i class="fa-solid fa-share-nodes"></i> Compartilhar
+          </button>
+          <a id="whatsShareClientBtn" href="javascript:void(0)" onclick="shareClientLinkOnWhatsApp()" class="btn-main" style="min-height:40px; font-size:0.82rem; background:#25d366; text-decoration:none; box-shadow:0 4px 12px rgba(37,211,102,0.22);">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+          <button type="button" class="btn-sm" style="background:var(--primary-soft); color:var(--primary-dark); min-height:36px;" onclick="copyClientLink()">
+            <i class="fa-regular fa-copy"></i> Copiar Link
+          </button>
+          <a href="Pagina_Cliente.html" onclick="openClientPage(event)" class="btn-sm" style="background:#f1f5f9; color:#334155; min-height:36px;">
+            <i class="fa-solid fa-eye"></i> Ver Página
+          </a>
+        </div>
+
+        <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+          <div style="font-weight:800; font-size:0.8rem; margin-bottom:6px; color:var(--text-muted);">QR Code para bancada ou cartão</div>
+          <div id="shareQrBox" style="display:inline-flex; align-items:center; justify-content:center; padding:9px; background:#fff; border:1.5px solid var(--border); border-radius:14px; margin-bottom:8px; min-width:168px; min-height:168px;"></div>
+          <div>
+            <button type="button" class="btn-sm" style="background:#f1f5f9; color:#334155; min-height:36px;" onclick="downloadShareQr()">
+              <i class="fa-solid fa-download"></i> Baixar QR Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: TESTAR QR CODE PIX -->
   <div id="modalTestPix" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:99992; display:flex; align-items:flex-end; justify-content:center; padding:0;">

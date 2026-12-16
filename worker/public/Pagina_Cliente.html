@@ -1002,6 +1002,165 @@
       padding: 0 10px;
     }
 
+    /* Skeleton Loading Suave */
+    @keyframes skelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel-pulse {
+      background: linear-gradient(90deg, rgba(31, 18, 25, 0.06) 25%, rgba(31, 18, 25, 0.13) 50%, rgba(31, 18, 25, 0.06) 75%);
+      background-size: 200% 100%;
+      animation: skelShimmer 1.3s ease-in-out infinite;
+    }
+    .skel-srv-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      min-height: 72px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 7px;
+      width: 100%;
+    }
+    .skel-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+    .skel-lines {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .skel-line {
+      height: 11px;
+      border-radius: 6px;
+    }
+    .skel-price {
+      width: 54px;
+      height: 16px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .skel-slot {
+      height: 40px;
+      border-radius: 10px;
+    }
+
+    /* Estados Vazios (Empty States) */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 16px 14px;
+      background: var(--bg-app);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--text-muted);
+    }
+    .empty-state-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      margin-bottom: 7px;
+    }
+    .empty-state-title {
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+    .empty-state-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+      margin-bottom: 10px;
+    }
+    .empty-state-btn {
+      height: 36px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--gradient);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px var(--primary-glow);
+    }
+
+    /* Card de Resumo Antes de Confirmar (Passo 3) */
+    .confirm-summary-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .confirm-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--text-main);
+    }
+    .confirm-summary-srv {
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .confirm-summary-price {
+      font-weight: 800;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .confirm-summary-sinal {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      margin-top: 1px;
+    }
+    .confirm-reassure {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1011,8 +1170,8 @@
     <div class="hero-inner">
       <div class="avatar">💅</div>
       <div class="hero-text">
-        <h1 id="cStudioName" class="hero-title">Carregando Studio...</h1>
-        <p id="cProName" class="hero-sub">Agendamento Online • Escolha seu horário</p>
+        <h1 id="cStudioName" class="hero-title">Agendamento Online</h1>
+        <p id="cProName" class="hero-sub">Escolha seu procedimento e horário</p>
       </div>
     </div>
     <div id="cStudioTopPills" class="studio-top-pills no-scrollbar"></div>
@@ -1068,7 +1227,12 @@
       <!-- PASSO 1: CATÁLOGO COMPACTO -->
       <section id="cStepCatalog">
         <div id="cChips" class="chips-bar no-scrollbar"></div>
-        <div id="cCatalog"></div>
+        <div id="cCatalog">
+          <div class="skel-srv-card" aria-hidden="true"><div class="skel-thumb skel-pulse"></div><div class="skel-lines"><div class="skel-line skel-pulse" style="width:72%;"></div><div class="skel-line skel-pulse" style="width:48%;"></div></div><div class="skel-price skel-pulse"></div></div>
+          <div class="skel-srv-card" aria-hidden="true"><div class="skel-thumb skel-pulse"></div><div class="skel-lines"><div class="skel-line skel-pulse" style="width:64%;"></div><div class="skel-line skel-pulse" style="width:42%;"></div></div><div class="skel-price skel-pulse"></div></div>
+          <div class="skel-srv-card" aria-hidden="true"><div class="skel-thumb skel-pulse"></div><div class="skel-lines"><div class="skel-line skel-pulse" style="width:78%;"></div><div class="skel-line skel-pulse" style="width:52%;"></div></div><div class="skel-price skel-pulse"></div></div>
+          <div class="skel-srv-card" aria-hidden="true"><div class="skel-thumb skel-pulse"></div><div class="skel-lines"><div class="skel-line skel-pulse" style="width:60%;"></div><div class="skel-line skel-pulse" style="width:45%;"></div></div><div class="skel-price skel-pulse"></div></div>
+        </div>
       </section>
 
       <!-- PASSOS 2 & 3: DATA, HORÁRIO E DADOS -->
@@ -1093,7 +1257,7 @@
           <div id="cSlots" class="slots-grid"></div>
 
           <div id="cForm" class="form-section hidden">
-            <div id="cFormSummaryChip" class="form-summary-chip"></div>
+            <div id="cFormSummaryChip" class="confirm-summary-card"></div>
 
             <input type="text" id="cNome" class="inp" placeholder="Seu Nome Completo *" autocomplete="name">
             <input type="tel" id="cWhats" class="inp" placeholder="Seu WhatsApp (11) 99999-9999 *" autocomplete="tel" oninput="maskBrPhoneInput(this)">
@@ -1232,6 +1396,7 @@
     let currentStep = 1;
     let toastTimer = null;
     let slotsReqSeq = 0;
+    let openDatesList = [];
 
     function safeStorageGet(k) {
       try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
@@ -1579,7 +1744,16 @@
         }
         if (!listEl) return;
         if (!myBookingsCache.length) {
-          listEl.innerHTML = '<div style="text-align:center; padding:16px; background:var(--bg-app); border-radius:12px; color:var(--text-muted); font-size:0.8rem;">Nenhum agendamento encontrado para este WhatsApp.</div>';
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-ico"><i class="fa-regular fa-calendar-xmark"></i></div>
+              <div class="empty-state-title">Nenhum horário encontrado</div>
+              <div class="empty-state-sub">Ainda não há agendamentos neste WhatsApp. Escolha seu serviço e reserve em segundos!</div>
+              <button type="button" class="empty-state-btn" data-act="go-book-step1">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Agendar meu horário
+              </button>
+            </div>
+          `;
           return;
         }
         listEl.innerHTML = myBookingsCache.map((r, idx) => {
@@ -1910,6 +2084,8 @@
         }
       }
 
+      openDatesList = dates;
+
       if (!dates.length) {
         selDate = '';
         updateSelectedDayLabel();
@@ -1931,6 +2107,7 @@
 
         const p = document.createElement('button');
         p.type = 'button';
+        p.dataset.date = iso;
         p.className = 'day-pill' + (specialOpen.has(iso) ? ' special' : '') + (selDate === iso ? ' active' : '');
         p.innerHTML = `<div class="day-wd">${isToday ? 'Hoje' : wdays[d.getDay()]}</div><div class="day-num">${String(dd).padStart(2, '0')}</div>${showMonth ? `<div class="day-mon">${months[mm - 1]}</div>` : ''}`;
         p.onclick = () => {
@@ -1948,53 +2125,126 @@
       updateSelectedDayLabel();
     }
 
+    function activateDayPill(iso) {
+      selDate = iso;
+      selSlot = '';
+      selTime = '';
+      let targetPill = null;
+      document.querySelectorAll('.day-pill').forEach(x => {
+        const match = x.dataset.date === iso;
+        x.classList.toggle('active', match);
+        if (match) targetPill = x;
+      });
+      if (targetPill && typeof targetPill.scrollIntoView === 'function') {
+        try { targetPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+      }
+      updateSelectedDayLabel();
+      updateStepBar(2);
+    }
+
+    async function selectNextAvailableDay() {
+      if (!openDatesList.length) return showToast('Nenhuma outra data disponível no momento.');
+      const curIdx = openDatesList.indexOf(selDate);
+      const after = curIdx >= 0 ? openDatesList.slice(curIdx + 1) : openDatesList.filter(d => d !== selDate);
+      const before = curIdx > 0 ? openDatesList.slice(0, curIdx) : [];
+      const candidates = [...after, ...before];
+      if (!candidates.length) return showToast('Não há outras datas abertas na agenda.');
+
+      const grid = document.getElementById('cSlots');
+      const countEl = document.getElementById('cSlotsCount');
+      const reqId = ++slotsReqSeq;
+      if (countEl) countEl.textContent = 'Buscando...';
+      if (grid) {
+        grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skel-slot skel-pulse" aria-hidden="true"></div>').join('');
+      }
+
+      const maxCheck = Math.min(candidates.length, 6);
+      for (let i = 0; i < maxCheck; i++) {
+        const iso = candidates[i];
+        try {
+          const res = await rpc('getAvailableSlotsForDate', iso, selSrv.id);
+          if (reqId !== slotsReqSeq) return;
+          const slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
+          if (slots.some(s => s.disponivel)) {
+            activateDayPill(iso);
+            renderSlotsResult(slots);
+            return;
+          }
+        } catch (e) {
+          if (reqId !== slotsReqSeq) return;
+          break;
+        }
+      }
+
+      if (reqId !== slotsReqSeq) return;
+      const fallbackIso = candidates[0];
+      activateDayPill(fallbackIso);
+      loadSlots();
+    }
+
     function updateFormSummaryChip() {
       const chip = document.getElementById('cFormSummaryChip');
       if (!chip || !selSrv || !selDate || !selSlot) return;
+      const precoNum = Number(selSrv.preco || 0);
+      const isSinal = payOpt === 'PIX_SINAL_50';
+      const sinalVal = Math.round((precoNum / 2) * 100) / 100;
+      const payHint = isSinal
+        ? `<div class="confirm-summary-sinal"><i class="fa-brands fa-pix"></i> Sinal 50% agora: ${formatBrl(sinalVal)} (restante no Studio)</div>`
+        : '';
       chip.innerHTML = `
-        <span><i class="fa-regular fa-calendar-check" style="color:var(--primary)"></i> ${esc(formatShortBrDate(selDate))} às <strong>${esc(selSlot)}</strong></span>
-        <span style="color:var(--primary-dark); font-weight:800;">${formatBrl(selSrv.preco)}</span>
+        <div class="confirm-summary-row">
+          <span class="confirm-summary-srv">💅 ${esc(selSrv.nome)}</span>
+          <span class="confirm-summary-price">${formatBrl(precoNum)}</span>
+        </div>
+        <div class="confirm-summary-row" style="font-size:0.74rem; color:var(--text-muted);">
+          <span><i class="fa-regular fa-calendar-check" style="color:var(--primary)"></i> ${esc(formatShortBrDate(selDate))} às <strong style="color:var(--text-main);">${esc(selSlot)}</strong></span>
+          <span><i class="fa-regular fa-clock"></i> ${esc(selSrv.duracaoMin)} min</span>
+        </div>
+        ${payHint}
+        <div class="confirm-reassure">
+          <i class="fa-solid fa-shield-heart" style="color:var(--primary); flex-shrink:0;"></i>
+          <span>Confirmação instantânea • Consulte ou cancele fácil em <strong>Meus Horários</strong>.</span>
+        </div>
       `;
     }
 
-    async function loadSlots() {
+    function renderSlotsResult(slots) {
       const grid = document.getElementById('cSlots');
       const countEl = document.getElementById('cSlotsCount');
-      const formEl = document.getElementById('cForm');
-      if (!grid || !selSrv) return;
-      if (formEl) formEl.classList.add('hidden');
-      if (!selDate) {
-        if (countEl) countEl.textContent = '';
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;">Nenhuma data disponível no momento.</div>';
-        return;
-      }
-      const reqId = ++slotsReqSeq;
-      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando horários...</div>';
-      if (countEl) countEl.textContent = '';
-      let slots = [];
-      try {
-        const res = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
-        if (reqId !== slotsReqSeq) return;
-        slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
-      } catch (e) {
-        if (reqId !== slotsReqSeq) return;
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.8rem;">' + esc(e.message) + '</div>';
-        return;
-      }
+      if (!grid) return;
       grid.innerHTML = '';
+      const hasOtherDays = openDatesList.length > 1;
+      const nextBtnHtml = hasOtherDays
+        ? `<button type="button" class="empty-state-btn" data-act="next-open-day"><i class="fa-solid fa-forward-step"></i> Ver próximo dia com vaga</button>`
+        : '';
+
       if (!slots.length) {
         if (countEl) countEl.textContent = 'Fechado';
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;">Dia sem expediente. Escolha outra data acima!</div>';
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-ico"><i class="fa-regular fa-calendar"></i></div>
+            <div class="empty-state-title">Sem expediente neste dia</div>
+            <div class="empty-state-sub">Escolha outra data acima ou avance direto para o próximo dia disponível.</div>
+            ${nextBtnHtml}
+          </div>
+        `;
         return;
       }
+
       const freeCount = slots.filter(s => s.disponivel).length;
-      if (countEl) countEl.textContent = freeCount > 0 ? `${freeCount} ${freeCount === 1 ? 'livre' : 'livres'}` : 'Lotado';
+      if (countEl) countEl.textContent = freeCount > 0 ? `${freeCount} ${freeCount === 1 ? 'livre' : 'livres'}` : 'Sem vagas';
       if (!freeCount) {
-        const note = document.createElement('div');
-        note.style.cssText = 'grid-column:1/-1; text-align:center; padding:4px 6px; color:var(--text-muted); font-size:0.76rem;';
-        note.textContent = 'Dia lotado 😕 Toque em outra data acima.';
-        grid.appendChild(note);
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-ico"><i class="fa-regular fa-clock"></i></div>
+            <div class="empty-state-title">Horários esgotados neste dia</div>
+            <div class="empty-state-sub">Todas as vagas desta data já foram preenchidas.</div>
+            ${nextBtnHtml}
+          </div>
+        `;
+        return;
       }
+
       slots.forEach(s => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2019,10 +2269,44 @@
       });
     }
 
+    async function loadSlots() {
+      const grid = document.getElementById('cSlots');
+      const countEl = document.getElementById('cSlotsCount');
+      const formEl = document.getElementById('cForm');
+      if (!grid || !selSrv) return;
+      if (formEl) formEl.classList.add('hidden');
+      if (!selDate) {
+        if (countEl) countEl.textContent = '';
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-ico"><i class="fa-regular fa-calendar-xmark"></i></div>
+            <div class="empty-state-title">Nenhuma data disponível</div>
+            <div class="empty-state-sub">A agenda está sem datas abertas no momento. Fale com o Studio pelo WhatsApp.</div>
+          </div>
+        `;
+        return;
+      }
+      const reqId = ++slotsReqSeq;
+      grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skel-slot skel-pulse" aria-hidden="true"></div>').join('');
+      if (countEl) countEl.textContent = '';
+      let slots = [];
+      try {
+        const res = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
+        if (reqId !== slotsReqSeq) return;
+        slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
+      } catch (e) {
+        if (reqId !== slotsReqSeq) return;
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.8rem;">' + esc(e.message) + '</div>';
+        return;
+      }
+      renderSlotsResult(slots);
+    }
+
     function setPay(opt, el) {
       payOpt = opt;
       document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('active'));
       if (el) el.classList.add('active');
+      updateFormSummaryChip();
     }
 
     async function submitBooking() {
@@ -2405,6 +2689,15 @@ Gostaria de confirmar meu horário!`;
       }
       if (act === 'reload-page') {
         window.location.reload();
+        return;
+      }
+      if (act === 'next-open-day') {
+        selectNextAvailableDay();
+        return;
+      }
+      if (act === 'go-book-step1') {
+        switchClientView('book');
+        goToStep(1);
         return;
       }
       const r = myBookingsCache[el.dataset.idx];
