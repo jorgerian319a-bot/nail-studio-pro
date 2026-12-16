@@ -1144,6 +1144,71 @@
       gap: 4px;
     }
     .hidden { display: none !important; }
+    .apk-update-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #fff5f9 0%, #ffffff 100%);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .apk-update-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .apk-update-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apk-update-notes {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .apk-update-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .apk-update-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: none;
+      background: var(--gradient);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .apk-update-later {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body data-theme="pink-gold">
@@ -1347,6 +1412,18 @@
   </header>
 
   <main class="container">
+    <!-- BANNER COMPACTO DE ATUALIZAÇÃO DO APK ANDROID -->
+    <div id="apkUpdateBanner" class="apk-update-banner hidden" role="status" aria-live="polite">
+      <div class="apk-update-info">
+        <div id="apkUpdateTitle" class="apk-update-title">✨ Nova versão disponível</div>
+        <div id="apkUpdateNotes" class="apk-update-notes"></div>
+      </div>
+      <div class="apk-update-actions">
+        <button type="button" class="apk-update-btn" onclick="openApkUpdateDownload()">Atualizar</button>
+        <button type="button" class="apk-update-later" onclick="dismissApkUpdateBanner()">Depois</button>
+      </div>
+    </div>
+
     <!-- =================================================================== -->
     <!-- ABA 1: AGENDA DO DIA & RESUMO COMPACTO                               -->
     <!-- =================================================================== -->
@@ -1914,6 +1991,17 @@
               </div>
             </div>
           </details>
+
+          <!-- Versão do App Android (exibido apenas dentro do APK) -->
+          <div id="apkVersionBox" class="hidden" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 11px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:0.82rem; color:#1e293b;">📱 App Android</div>
+              <div id="apkInstalledVersionLabel" style="font-size:0.74rem; color:#64748b;">Versão instalada: —</div>
+            </div>
+            <button type="button" id="btnCheckApkUpdate" onclick="checkApkUpdate(true)" style="height:34px; padding:0 11px; border-radius:9px; border:1px solid var(--border-strong); background:var(--primary-soft); color:var(--primary-dark); font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;">
+              Verificar atualização
+            </button>
+          </div>
 
           <!-- Segurança & Sair -->
           <div style="display:flex; gap:6px;">
@@ -2944,6 +3032,8 @@
       if (manData) manData.value = getLocalIsoDate();
       const manTipo = document.getElementById('manTipo');
       if (manTipo) onManTipoChange(manTipo.value);
+      initApkVersionUi();
+      checkApkUpdate(false);
 
       const oauth = readOAuthReturn();
       if (adminToken && !recoverToken) {
@@ -2961,6 +3051,146 @@
         if (lastEmail && inp && !inp.value) inp.value = lastEmail;
       }
     });
+
+    // =========================================================================
+    // AVISO AUTOMÁTICO DE ATUALIZAÇÃO DO APK ANDROID (/api/app-version)
+    // =========================================================================
+    const APK_DISMISS_KEY = 'NAIL_APK_UPDATE_DISMISSED';
+    let latestApkUpdate = null;
+    let apkAutoChecked = false;
+
+    function getInstalledApkVersion() {
+      try {
+        if (window.AndroidNative && typeof window.AndroidNative.appVersion === 'function') {
+          const v = String(window.AndroidNative.appVersion() || '').trim();
+          if (v) return v.replace(/^v/i, '');
+        }
+        const bridge = nativeBridge();
+        if (bridge && typeof bridge.appVersion === 'function') {
+          const v = String(bridge.appVersion() || '').trim();
+          if (v) return v.replace(/^v/i, '');
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function compareSemver(a, b) {
+      const parse = (v) => String(v || '').trim().replace(/^v/i, '').split('-')[0].split('.').map(n => {
+        const num = parseInt(n, 10);
+        return Number.isFinite(num) && num >= 0 ? num : 0;
+      });
+      const pa = parse(a);
+      const pb = parse(b);
+      const len = Math.max(pa.length, pb.length, 3);
+      for (let i = 0; i < len; i++) {
+        const da = pa[i] || 0;
+        const db = pb[i] || 0;
+        if (da !== db) return da > db ? 1 : -1;
+      }
+      return 0;
+    }
+
+    function initApkVersionUi() {
+      const installed = getInstalledApkVersion();
+      const box = document.getElementById('apkVersionBox');
+      const lbl = document.getElementById('apkInstalledVersionLabel');
+      if (!box) return;
+      if (installed) {
+        box.classList.remove('hidden');
+        if (lbl) lbl.textContent = 'Versão instalada: v' + installed;
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function isApkVersionDismissed(ver) {
+      try {
+        const raw = localStorage.getItem(APK_DISMISS_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        return !!(saved && saved.version === ver && Number(saved.until || 0) > Date.now());
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function dismissApkUpdateBanner() {
+      const banner = document.getElementById('apkUpdateBanner');
+      if (banner) banner.classList.add('hidden');
+      if (latestApkUpdate && latestApkUpdate.latestVersion) {
+        try {
+          localStorage.setItem(APK_DISMISS_KEY, JSON.stringify({
+            version: latestApkUpdate.latestVersion,
+            until: Date.now() + 24 * 60 * 60 * 1000
+          }));
+        } catch (e) {}
+      }
+    }
+
+    function openApkUpdateDownload() {
+      const url = latestApkUpdate && latestApkUpdate.downloadUrl;
+      if (!url || !/^https:\/\//i.test(url)) return showToast('Link de atualização indisponível.');
+      try {
+        if (window.AndroidNative && typeof window.AndroidNative.openExternalUrl === 'function') {
+          window.AndroidNative.openExternalUrl(url);
+          return;
+        }
+        const bridge = nativeBridge();
+        if (bridge && typeof bridge.openExternalUrl === 'function') {
+          bridge.openExternalUrl(url);
+          return;
+        }
+      } catch (e) {}
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    async function checkApkUpdate(manual = false) {
+      const installed = getInstalledApkVersion();
+      if (!installed) {
+        if (manual) showToast('Verificação disponível apenas no aplicativo Android.');
+        return;
+      }
+      if (!manual && apkAutoChecked) return;
+      if (!manual) apkAutoChecked = true;
+
+      const btn = manual ? document.getElementById('btnCheckApkUpdate') : null;
+      const oldTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+      try {
+        const res = await fetch('/api/app-version', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Falha ao consultar versão.');
+        const data = await res.json();
+        if (!data || !data.ok || !data.latestVersion) throw new Error('Resposta inválida.');
+
+        const latest = String(data.latestVersion).trim().replace(/^v/i, '');
+        const rawUrl = String(data.downloadUrl || data.releaseUrl || '').trim();
+        const safeUrl = /^https:\/\//i.test(rawUrl) ? rawUrl : '';
+        const notes = String(data.notes || 'Melhorias e correções disponíveis.').trim();
+
+        if (compareSemver(latest, installed) > 0 && safeUrl) {
+          latestApkUpdate = { latestVersion: latest, downloadUrl: safeUrl, notes };
+          if (!manual && isApkVersionDismissed(latest)) return;
+          const banner = document.getElementById('apkUpdateBanner');
+          const titleEl = document.getElementById('apkUpdateTitle');
+          const notesEl = document.getElementById('apkUpdateNotes');
+          if (titleEl) titleEl.innerHTML = `✨ Nova versão v${esc(latest)} disponível`;
+          if (notesEl) notesEl.innerHTML = esc(notes);
+          if (banner) banner.classList.remove('hidden');
+          if (manual) {
+            showToast(`✨ Nova versão v${latest} disponível!`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        } else {
+          const banner = document.getElementById('apkUpdateBanner');
+          if (banner) banner.classList.add('hidden');
+          if (manual) showToast(`✅ Você já está na versão mais recente (v${installed})!`);
+        }
+      } catch (e) {
+        if (manual) showToast('Não foi possível verificar atualizações agora.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+      }
+    }
 
 
     async function unlockApp() {
@@ -3061,6 +3291,8 @@
         const data = await rpc('getAdminDashboardData');
         dashState = data;
         renderDashboard(data);
+        initApkVersionUi();
+        checkApkUpdate(false);
       } catch (e) {
         showToast(e.message);
       }

@@ -184,3 +184,92 @@ describe('router', () => {
     expect(res.status).toBeLessThan(500);
   });
 });
+
+describe('GET /api/app-version', () => {
+  it('lê a última Release do GitHub, extrai asset .apk e usa cache em memória', async () => {
+    let ghCalls = 0;
+    const w = createWorker({
+      fetchImpl: async (url, init) => {
+        ghCalls++;
+        expect(String(url)).toBe('https://api.github.com/repos/jorgerian319a-bot/nail-studio-pro/releases/latest');
+        expect(init.headers['User-Agent']).toBe('NailStudioPro-Worker');
+        return new Response(JSON.stringify({
+          tag_name: 'v4.2.0',
+          html_url: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/tag/v4.2.0',
+          body: '### Novidades\n- QR Code local instantâneo\n- Correções gerais',
+          assets: [
+            { name: 'checksums.txt', browser_download_url: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/download/v4.2.0/checksums.txt' },
+            { name: 'NailStudioPro-v4.2.0.apk', browser_download_url: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/download/v4.2.0/NailStudioPro-v4.2.0.apk' },
+          ],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      },
+    });
+    const appEnv = {
+      ...env,
+      LATEST_APK_VERSION: '4.1.1',
+      LATEST_APK_REPO: 'jorgerian319a-bot/nail-studio-pro',
+    };
+
+    const r1 = await w.fetch(new Request(`${ORIGIN}/api/app-version`), appEnv, execCtx);
+    expect(r1.status).toBe(200);
+    expect(r1.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
+    expect(r1.headers.get('Cache-Control')).toBe('public, max-age=300');
+    expect(r1.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(await r1.json()).toEqual({
+      ok: true,
+      latestVersion: '4.2.0',
+      downloadUrl: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/download/v4.2.0/NailStudioPro-v4.2.0.apk',
+      releaseUrl: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/tag/v4.2.0',
+      notes: 'Novidades',
+    });
+
+    // Segunda chamada (incluindo HEAD) deve reutilizar o cache sem chamar GitHub novamente
+    const r2 = await w.fetch(new Request(`${ORIGIN}/api/app-version`), appEnv, execCtx);
+    expect(r2.status).toBe(200);
+    expect((await r2.json()).latestVersion).toBe('4.2.0');
+    const rHead = await w.fetch(new Request(`${ORIGIN}/api/app-version`, { method: 'HEAD' }), appEnv, execCtx);
+    expect(rHead.status).toBe(200);
+    expect(await rHead.text()).toBe('');
+    expect(ghCalls).toBe(1);
+  });
+
+  it('faz fallback gracioso para env.LATEST_APK_VERSION quando GitHub retorna 500 ou falha', async () => {
+    const w = createWorker({
+      fetchImpl: async () => new Response('Internal Server Error', { status: 500 }),
+    });
+    const appEnv = {
+      ...env,
+      LATEST_APK_VERSION: '4.1.1',
+      LATEST_APK_REPO: 'jorgerian319a-bot/nail-studio-pro',
+    };
+    const res = await w.fetch(new Request(`${ORIGIN}/api/app-version`), appEnv, execCtx);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ok: true,
+      latestVersion: '4.1.1',
+      downloadUrl: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/latest/download/NailStudioPro.apk',
+      releaseUrl: 'https://github.com/jorgerian319a-bot/nail-studio-pro/releases/latest',
+      notes: 'Nova versão disponível com melhorias de desempenho e correções.',
+    });
+
+    // Com DISABLE_GITHUB_RELEASE_CHECK não faz fetch ao GitHub
+    let called = false;
+    const wDisabled = createWorker({
+      fetchImpl: async () => { called = true; return new Response('{}', { status: 200 }); },
+    });
+    const rDis = await wDisabled.fetch(
+      new Request(`${ORIGIN}/api/app-version`),
+      { ...appEnv, DISABLE_GITHUB_RELEASE_CHECK: '1' },
+      execCtx
+    );
+    expect(rDis.status).toBe(200);
+    expect((await rDis.json()).latestVersion).toBe('4.1.1');
+    expect(called).toBe(false);
+  });
+
+  it('retorna 405 em POST /api/app-version', async () => {
+    const res = await worker.fetch(new Request(`${ORIGIN}/api/app-version`, { method: 'POST' }), env, execCtx);
+    expect(res.status).toBe(405);
+    expect(await res.json()).toEqual({ ok: false, error: 'Método não permitido.' });
+  });
+});

@@ -24,3 +24,5 @@ database_id = "b99e37e8-f866-45ed-8fb8-5b0c6cf87795"
 
 [vars]
 MASTER_SPREADSHEET_ID = "__MASTER__"
+LATEST_APK_VERSION = "4.1.1"
+LATEST_APK_REPO = "jorgerian319a-bot/nail-studio-pro"
