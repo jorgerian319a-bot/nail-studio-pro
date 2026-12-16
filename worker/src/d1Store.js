@@ -230,28 +230,10 @@ export function createD1Store(db, env, googleFallback = null) {
     } catch {}
   }
 
-  // Encaminha chamadas opcionais de Google OAuth / Agenda para googleFallback quando configurado
-  const passthrough = {};
-  if (googleFallback) {
-    for (const fn of [
-      'exchangeOAuthCode',
-      'getUserInfo',
-      'verifyIdToken',
-      'createCalendarEvent',
-      'updateCalendarEvent',
-      'deleteCalendarEvent',
-      'listCalendarEvents',
-      'getCalendarEmail',
-      'getDriveOwnerEmail',
-    ]) {
-      if (typeof googleFallback[fn] === 'function') {
-        passthrough[fn] = (...args) => googleFallback[fn](...args);
-      }
-    }
-  }
-
+  // Encaminha todos os métodos opcionais de Google OAuth / Agenda / Webhook do googleFallback
+  // e sobrescreve somente a camada de persistência (abas/linhas/locks) com Cloudflare D1.
   return {
-    ...passthrough,
+    ...(googleFallback || {}),
     isD1: true,
     readTab,
     readRange,

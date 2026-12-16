@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createD1Store, parseRangeA1 } from '../src/d1Store.js';
+import { createGoogle } from '../src/google.js';
 import { handleRpc } from '../src/rpc.js';
 
 function makeFakeD1() {
@@ -184,5 +185,25 @@ describe('Cloudflare D1 store & cadastro direto sem planilha', () => {
     expect(await store.acquireSlotLock('lock-1', 10000)).toBe(false);
     await store.releaseSlotLock('lock-1');
     expect(await store.acquireSlotLock('lock-1', 10000)).toBe(true);
+  });
+
+  it('encaminha todos os métodos OAuth e Google Agenda do createGoogle sobre D1', () => {
+    const db = makeFakeD1();
+    const env = { SESSION_SECRET: 'segredo-teste-d1-32-bytes-minimo-ok', GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'csec' };
+    const store = createD1Store(db, env, createGoogle(env));
+    for (const method of [
+      'exchangeCode',
+      'userEmail',
+      'verifyIdToken',
+      'calendarAccessToken',
+      'createCalendarEvent',
+      'updateCalendarEvent',
+      'deleteCalendarEvent',
+      'listCalendarEvents',
+      'postWebhook',
+    ]) {
+      expect(typeof store[method]).toBe('function');
+    }
+    expect(store.isD1).toBe(true);
   });
 });

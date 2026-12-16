@@ -142,7 +142,7 @@ export const onboardingHandlers = {
       : await provisionNewSheet(g, d);
 
     await g.appendRow(env.MASTER_SPREADSHEET_ID, 'Contas_Manicures', [
-      d.email, d.profissionalNome, d.studioNome, sid, sheetUrl(sid),
+      d.email, d.profissionalNome, d.studioNome, sid, g.isD1 ? '' : sheetUrl(sid),
       `${ctx.origin}/Pagina_Cliente.html?s=${sid}`, d.pinHash, '', d.criadoEm,
     ]);
 
