@@ -94,7 +94,7 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
@@ -139,14 +139,14 @@
       }
     }
 
-    /* TOPBAR MOBILE-FIRST LIMPA E HARMÔNICA */
+    /* TOPBAR MOBILE-FIRST COMPACTA E HARMÔNICA */
     .admin-header {
       background: var(--gradient);
       color: #fff;
-      padding: max(14px, env(safe-area-inset-top, 14px)) 16px 16px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 4px 18px var(--primary-glow);
+      padding: max(10px, env(safe-area-inset-top, 10px)) 12px 12px;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      box-shadow: 0 4px 14px var(--primary-glow);
     }
     .admin-header-row {
       max-width: 520px;
@@ -154,7 +154,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .admin-header-brand {
       min-width: 0;
@@ -162,7 +162,7 @@
       text-align: left;
     }
     .admin-header-sub {
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       font-weight: 700;
       opacity: 0.88;
       letter-spacing: 0.02em;
@@ -171,50 +171,138 @@
     .btn-header-pill {
       background: rgba(255,255,255,0.2);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.38);
+      border: 1px solid rgba(255,255,255,0.36);
       color: #fff;
-      height: 38px;
-      padding: 0 13px;
+      height: 34px;
+      padding: 0 11px;
       border-radius: 99px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .btn-header-pill:active { transform: scale(0.97); }
 
-    /* CONTAINER MOBILE-FIRST COM RESPIRO EQUILIBRADO */
+    /* CONTAINER MOBILE-FIRST COMPACTO */
     .container {
       max-width: 520px;
       width: 100%;
-      margin: 14px auto 0;
-      padding: 0 16px;
+      margin: 10px auto 0;
+      padding: 0 12px;
     }
 
-    /* SEGMENTED CONTROL ESTILO APP NATIVO (IOS / MATERIAL 3) */
+    /* SEGMENTED CONTROL COMPACTO */
     .seg-control {
       display: flex;
       background: rgba(31, 18, 25, 0.06);
-      padding: 4px;
-      border-radius: 15px;
-      gap: 4px;
-      margin-bottom: 14px;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+      margin-bottom: 10px;
     }
     .seg-btn {
       flex: 1;
-      min-height: 40px;
-      padding: 8px 10px;
+      min-height: 34px;
+      padding: 5px 8px;
       border: none;
-      border-radius: 11px;
+      border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
       font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* STRIP UNIFICADO DE KPI (~60px) */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr 0.8fr;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 8px 4px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-sm);
+      min-height: 58px;
+    }
+    .kpi-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 6px;
+      min-width: 0;
+    }
+    .kpi-cell + .kpi-cell { border-left: 1px solid var(--border); }
+    .kpi-cell-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+    .kpi-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .kpi-lbl {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* BARRA DE CONTROLE UNIFICADA DA AGENDA */
+    .agenda-ctrl-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .agenda-ctrl-bar .seg-control {
+      flex: 1;
+      margin-bottom: 0;
+      min-width: 0;
+    }
+    .btn-agenda-new {
+      height: 38px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 11px;
+      background: var(--gradient);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
@@ -222,53 +310,50 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px var(--primary-glow);
     }
-    .seg-btn.active {
-      background: #ffffff;
-      color: var(--text-main);
-      font-weight: 800;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-
-    /* PAINEL DE INDICADORES MOBILE COMPACTO E HARMÔNICO */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi-box {
-      background: var(--bg-card);
+    .btn-agenda-new:active { transform: scale(0.97); }
+    .btn-agenda-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 14px;
-      text-align: left;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .kpi-box.kpi-featured {
-      grid-column: 1 / -1;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 14px 16px;
-      flex-direction: row;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .kpi-val { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 800; line-height: 1.15; color: var(--text-main); }
-    .kpi-box.kpi-featured .kpi-val { font-size: 1.6rem; }
-    .kpi-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); margin-top: 2px; }
+    .btn-horarios-shortcut {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-horarios-shortcut:active { transform: scale(0.96); }
 
-    /* CARTÕES LIMPOS SEM POLUIÇÃO DE BORDAS */
+    /* CARTÕES COMPACTOS E LIMPOS */
     .card-panel {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px 16px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -276,28 +361,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .section-title {
-      font-size: 1.08rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: var(--text-main);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
-    /* CAMPOS DE FORMULÁRIO MOBILE-FIRST CONFORTÁVEIS */
-    .field { margin-bottom: 14px; text-align: left; width: 100%; min-width: 0; max-width: 100%; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main); }
+    /* CAMPOS DE FORMULÁRIO MOBILE-FIRST ENXUTOS */
+    .field { margin-bottom: 10px; text-align: left; width: 100%; min-width: 0; max-width: 100%; }
+    .field label { display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
     .inp {
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      min-height: 48px;
-      padding: 12px 14px;
-      border-radius: 14px;
+      min-height: 42px;
+      padding: 8px 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-input);
       font-size: 16px;
@@ -323,101 +408,298 @@
     @media (min-width: 480px) {
       .form-row-2 {
         grid-template-columns: 1fr 1fr;
-        gap: 12px;
+        gap: 10px;
       }
+    }
+    .form-row-2-compact {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .form-row-2-compact .field { margin-bottom: 8px; min-width: 0; }
+    .form-row-2-compact .inp {
+      min-height: 39px;
+      padding: 7px 8px;
+      font-size: 14px;
     }
 
     .btn-main {
       width: 100%;
-      min-height: 50px;
+      min-height: 44px;
       border: none;
-      border-radius: 15px;
+      border-radius: 13px;
       background: var(--gradient);
       color: #fff;
       font-family: 'Outfit', sans-serif;
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 18px var(--primary-glow);
-      padding: 12px 16px;
+      gap: 7px;
+      box-shadow: 0 5px 14px var(--primary-glow);
+      padding: 10px 14px;
       line-height: 1.2;
       text-align: center;
     }
     .btn-main:active { transform: scale(0.985); }
 
-    /* CARDS DE AGENDAMENTO, SERVIÇO E CLIENTE AMPLOS E LEVES */
+    /* CARDS DE AGENDAMENTO COMPACTOS */
     .booking-item {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 10px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       box-shadow: var(--shadow-sm);
     }
     .booking-item.pix-warn {
       background: #fffdf5;
       border: 1.5px solid #f59e0b;
     }
+    .bk-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bk-time-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bk-name {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+    .bk-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .bk-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(31, 18, 25, 0.06);
+      flex-wrap: wrap;
+    }
+    .bk-act-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .bk-act-pill {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bk-act-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .bk-act-pill:active, .bk-act-icon:active { transform: scale(0.96); }
+
+    /* LINHAS COMPACTAS DO CATÁLOGO (ESTILO IFOOD/FRESHA) */
+    .srv-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .srv-thumb-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .srv-thumb-wrap img {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+      background: var(--primary-soft);
+    }
+    .srv-photo-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      min-width: 17px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 1.5px solid #fff;
+      background: #1f1219;
+      color: #fff;
+    }
+    .srv-photo-badge.no-photo { background: #f59e0b; color: #fff; }
+    .srv-title {
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1.22;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .srv-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .srv-icon-btn:active { transform: scale(0.95); }
+
+    /* LINHAS COMPACTAS DE CLIENTES & DATAS ESPECIAIS */
+    .crm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+    .crm-row.pix-warn {
+      background: #fffdf5;
+      border: 1.5px solid #f59e0b;
+    }
+    .sp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+    }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
+      gap: 4px;
+      padding: 2px 8px;
       border-radius: 99px;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.02em;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .b-warn { background: #fef3c7; color: #b45309; }
     .b-ok { background: #d1fae5; color: #065f46; }
     .b-local { background: #e0e7ff; color: #3730a3; }
     .b-cancel { background: #fee2e2; color: #991b1b; }
 
-    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .btn-sm {
       flex: 1 1 calc(50% - 6px);
-      min-height: 44px;
-      border-radius: 12px;
+      min-height: 38px;
+      border-radius: 11px;
       border: none;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       text-decoration: none;
-      padding: 8px 12px;
+      padding: 6px 10px;
       line-height: 1.2;
       text-align: center;
     }
     .btn-sm:active { transform: scale(0.98); }
 
-    /* PÍLULAS DESLIZANTES COM TOUCH NATIVO */
+    /* PÍLULAS DESLIZANTES COMPACTAS */
     .filter-pills {
       display: flex;
-      gap: 7px;
+      gap: 5px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 2px 2px 8px;
-      margin-bottom: 10px;
+      padding: 1px 1px 6px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .filter-pills::-webkit-scrollbar { display: none; }
     .f-pill {
-      min-height: 36px;
-      padding: 6px 14px;
+      height: 30px;
+      padding: 0 10px;
       border-radius: 99px;
       border: 1px solid var(--border);
       background: #ffffff;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
@@ -426,51 +708,51 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
     }
     .f-pill.active {
       background: var(--primary);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 3px 10px var(--primary-glow);
+      box-shadow: 0 2px 8px var(--primary-glow);
     }
 
     /* GRADE DE DIAS DA SEMANA CONFORTÁVEL NO CELULAR */
     .days-check-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-top: 6px;
     }
     .day-chk {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      height: 44px;
-      padding: 0 12px;
-      border-radius: 12px;
-      font-size: 0.84rem;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
     .day-chk input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--primary);
       flex-shrink: 0;
     }
 
-    /* BARRA INFERIOR ESTILO MATERIAL 3 / IOS NATIVO */
+    /* BARRA INFERIOR COMPACTA */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: calc(74px + env(safe-area-inset-bottom, 0px));
-      padding: 6px 6px max(10px, env(safe-area-inset-bottom, 10px));
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 4px max(8px, env(safe-area-inset-bottom, 8px));
       background: rgba(255,255,255,0.96);
       backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
@@ -478,7 +760,7 @@
       justify-content: space-around;
       align-items: center;
       z-index: 999;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.04);
     }
     .nav-btn {
       flex: 1;
@@ -489,21 +771,21 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       color: var(--text-muted);
-      font-size: 0.69rem;
+      font-size: 0.66rem;
       font-weight: 700;
       cursor: pointer;
     }
     .nav-btn i {
-      font-size: 1.1rem;
-      width: 48px;
-      height: 28px;
+      font-size: 1rem;
+      width: 44px;
+      height: 26px;
       border-radius: 99px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.18s ease, color 0.18s ease;
+      transition: background 0.16s ease, color 0.16s ease;
     }
     .nav-btn.active { color: var(--primary-dark); font-weight: 800; }
     .nav-btn.active i { background: var(--primary-soft); color: var(--primary); }
@@ -512,13 +794,13 @@
     .adv-details {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
     .adv-details summary {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--text-muted);
       cursor: pointer;
@@ -526,29 +808,29 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .adv-details summary::-webkit-details-marker { display: none; }
 
-    /* SNACKBAR FLUTUANTE INFERIOR (NUNCA TAMPA O TOPO OU A CÂMERA) */
+    /* SNACKBAR FLUTUANTE INFERIOR */
     .toast {
       position: fixed;
-      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: rgba(24, 24, 27, 0.94);
       backdrop-filter: blur(10px);
       color: #fff;
-      padding: 12px 18px;
-      border-radius: 16px;
-      font-size: 0.84rem;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.82rem;
       font-weight: 700;
       z-index: 100000;
       display: none;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
-      max-width: calc(100vw - 32px);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.25);
+      max-width: calc(100vw - 28px);
       text-align: center;
       line-height: 1.35;
     }
@@ -557,13 +839,13 @@
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
     .photo-tile {
       position: relative;
       aspect-ratio: 1;
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       border: 2px solid var(--border);
       background: var(--bg-app);
@@ -573,93 +855,245 @@
     .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ph-btn {
       position: absolute;
-      top: 4px;
-      width: 24px;
-      height: 24px;
+      top: 3px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: none;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .ph-del { right: 4px; background: rgba(15,23,42,0.78); color: #fff; }
-    .ph-star { left: 4px; background: rgba(255,255,255,0.92); color: #f59e0b; }
+    .ph-del { right: 3px; background: rgba(15,23,42,0.78); color: #fff; }
+    .ph-star { left: 3px; background: rgba(255,255,255,0.92); color: #f59e0b; }
     .ph-tag {
       position: absolute;
-      bottom: 4px;
-      left: 4px;
+      bottom: 3px;
+      left: 3px;
       background: var(--primary);
       color: #fff;
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 99px;
     }
 
-    /* Horários flexíveis por dia da semana */
-    .wk-row {
-      background: var(--bg-app);
+    /* SELETOR COMPACTO DE 7 DIAS + EDITOR ÚNICO DO DIA */
+    .wk-chips {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+    .wk-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 46px;
+      padding: 4px 2px;
+      border-radius: 11px;
       border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .wk-row.off { opacity: 0.68; background: #f8fafc; border-color: #e2e8f0; }
-    .wk-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .wk-head label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.7rem;
       font-weight: 800;
-      font-size: 0.9rem;
       cursor: pointer;
-      margin: 0;
+      min-width: 0;
+      transition: all 0.14s ease;
     }
-    .wk-head input[type="checkbox"] {
+    .wk-chip.off {
+      background: #f8fafc;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+    }
+    .wk-chip .wk-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .wk-chip.off .wk-dot { background: #cbd5e1; }
+    .wk-chip.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px var(--primary-glow);
+    }
+    .wk-chip.selected .wk-dot { background: #86efac; }
+    .wk-chip.selected.off .wk-dot { background: rgba(255,255,255,0.45); }
+    .wk-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+    }
+    .wk-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .wk-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .wk-toggle input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .wk-copy-link {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wk-mode-bar {
+      display: flex;
+      gap: 3px;
+      background: rgba(31, 18, 25, 0.06);
+      padding: 3px;
+      border-radius: 9px;
+      margin-bottom: 9px;
+    }
+    .wk-mode-btn {
+      flex: 1;
+      height: 29px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .wk-mode-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .wk-fix-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .wk-fix-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--primary-dark);
+      border-radius: 99px;
+      padding: 3px 6px 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .wk-fix-chip button {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
       width: 18px;
       height: 18px;
-      accent-color: var(--primary);
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
-    .wk-summary {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--primary-dark);
+    .wk-fix-add {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
-    .wk-row.off .wk-summary { color: #64748b; }
-    .wk-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-    .wk-body details { margin-top: 4px; }
-    .wk-body summary {
+    .wk-fix-add input[type="time"] {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 6px 9px;
+      font-size: 14px;
+    }
+    .wk-fix-add button {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
       font-size: 0.78rem;
       font-weight: 800;
-      color: var(--text-muted);
       cursor: pointer;
-      margin-bottom: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wk-week-summary {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     /* Visão Agenda do Dia */
     .day-strip {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 2px 2px 10px;
-      margin-bottom: 12px;
+      padding: 2px 1px 8px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .day-strip::-webkit-scrollbar { display: none; }
     .day-strip-pill {
-      min-width: 56px;
-      padding: 8px 6px;
-      border-radius: 14px;
+      min-width: 50px;
+      padding: 6px 5px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
       background: #fff;
       text-align: center;
@@ -673,35 +1107,35 @@
       background: var(--gradient);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 4px 12px var(--primary-glow);
+      box-shadow: 0 3px 10px var(--primary-glow);
     }
-    .day-strip-pill .dw { font-size: 0.66rem; font-weight: 700; }
-    .day-strip-pill .dn { font-size: 1.08rem; font-weight: 800; line-height: 1.2; }
+    .day-strip-pill .dw { font-size: 0.62rem; font-weight: 700; }
+    .day-strip-pill .dn { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
     .tl-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
       background: #fff;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .tl-row.free { border-color: #bbf7d0; background: #f0fdf4; }
     .tl-row.busy { border-color: var(--primary); background: var(--primary-soft); }
     .tl-row.gcal { border-color: #bfdbfe; background: #eff6ff; }
     .tl-row.muted { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
-    .tl-row.cont { opacity: 0.72; padding: 6px 12px; }
-    .tl-time { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.9rem; min-width: 48px; flex-shrink: 0; }
-    .tl-info { flex: 1; min-width: 0; font-size: 0.82rem; }
-    .tl-info strong { display: block; font-size: 0.88rem; color: var(--text-main); }
+    .tl-row.cont { opacity: 0.72; padding: 5px 10px; }
+    .tl-time { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.84rem; min-width: 44px; flex-shrink: 0; }
+    .tl-info { flex: 1; min-width: 0; font-size: 0.78rem; }
+    .tl-info strong { display: block; font-size: 0.84rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tl-info small { color: var(--text-muted); display: block; }
-    .tl-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .tl-actions { display: flex; gap: 5px; flex-shrink: 0; }
     .tl-actions button, .tl-actions a {
       border: none;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.74rem;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
@@ -899,13 +1333,13 @@
     <div class="admin-header-row">
       <div class="admin-header-brand">
         <div class="admin-header-sub">Painel do Studio</div>
-        <h1 id="hdrStudioName" style="font-size:1.22rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">Carregando Studio...</h1>
+        <h1 id="hdrStudioName" style="font-size:1.08rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">Carregando Studio...</h1>
       </div>
-      <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+      <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
         <button type="button" onclick="shareClientLinkNative()" class="btn-header-pill" title="Compartilhar Link das Clientes">
-          <i class="fa-solid fa-share-nodes" style="font-size:0.82rem;"></i> <span>Link</span>
+          <i class="fa-solid fa-share-nodes" style="font-size:0.78rem;"></i> <span>Link</span>
         </button>
-        <button type="button" onclick="copyClientLink()" class="btn-header-pill" title="Copiar Link das Clientes" style="padding:0 11px;">
+        <button type="button" onclick="copyClientLink()" class="btn-header-pill" title="Copiar Link das Clientes" style="padding:0 10px;">
           <i class="fa-regular fa-copy"></i>
         </button>
       </div>
@@ -914,53 +1348,57 @@
 
   <main class="container">
     <!-- =================================================================== -->
-    <!-- ABA 1: AGENDA DO DIA & RESUMO FINANCEIRO LIMPO                       -->
+    <!-- ABA 1: AGENDA DO DIA & RESUMO COMPACTO                               -->
     <!-- =================================================================== -->
     <section id="tabAgenda">
-      <!-- Seletor de Período Deslizante -->
-      <div id="kpiPeriodBar" class="filter-pills" style="margin-bottom:10px;">
-        <button type="button" class="f-pill active" onclick="setKpiPeriod('MES', this)">📅 Este Mês</button>
-        <button type="button" class="f-pill" onclick="setKpiPeriod('HOJE', this)">☀️ Hoje</button>
-        <button type="button" class="f-pill" onclick="setKpiPeriod('SEMANA', this)">📆 7 Dias</button>
-        <button type="button" class="f-pill" onclick="setKpiPeriod('TUDO', this)">📊 Tudo</button>
-      </div>
-
-      <!-- Indicadores Amplos (1 Card Destaque + 2 Cards Lado a Lado) -->
-      <div class="kpi-grid">
-        <div class="kpi-box kpi-featured">
-          <div>
-            <div class="kpi-lbl" style="color:var(--primary-dark);">Faturamento do Período</div>
-            <div id="kpiFaturamento" class="kpi-val" style="color:#059669;">R$ 0</div>
-          </div>
-          <div style="width:46px; height:46px; border-radius:15px; background:#d1fae5; color:#059669; display:flex; align-items:center; justify-content:center; font-size:1.3rem;">
-            <i class="fa-solid fa-sack-dollar"></i>
-          </div>
+      <!-- Período compacto + Atalho direto para Horários -->
+      <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+        <div id="kpiPeriodBar" class="filter-pills" style="flex:1; min-width:0; margin-bottom:0; padding-bottom:0;">
+          <button type="button" class="f-pill active" onclick="setKpiPeriod('MES', this)">Mês</button>
+          <button type="button" class="f-pill" onclick="setKpiPeriod('HOJE', this)">Hoje</button>
+          <button type="button" class="f-pill" onclick="setKpiPeriod('SEMANA', this)">7 Dias</button>
+          <button type="button" class="f-pill" onclick="setKpiPeriod('TUDO', this)">Tudo</button>
         </div>
-        <div class="kpi-box">
-          <div id="kpiReservas" class="kpi-val">0</div>
-          <div class="kpi-lbl">Reservas Ativas</div>
-        </div>
-        <div class="kpi-box" style="background:#fffbeb; border-color:#f59e0b;">
-          <div id="kpiPix" class="kpi-val" style="color:#d97706;">0</div>
-          <div class="kpi-lbl" style="color:#b45309;">Pix p/ Validar</div>
-        </div>
-      </div>
-
-      <!-- Barra de Ação Principal da Agenda -->
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button type="button" onclick="toggleBox('boxManualBooking')" class="btn-main" style="flex:1; height:48px; font-size:0.9rem;">
-          <i class="fa-solid fa-plus"></i> Novo Agendamento / Bloqueio
+        <button type="button" id="btnQuickHorarios" class="btn-horarios-shortcut" onclick="openHorariosShortcut()" title="Configurar horários de atendimento">
+          <i class="fa-regular fa-clock"></i> Horários
         </button>
-        <button type="button" onclick="refreshAdminData()" style="width:48px; min-height:48px; border-radius:16px; border:1.5px solid var(--border); background:#fff; color:var(--primary-dark); font-size:1rem; cursor:pointer; flex-shrink:0;" title="Atualizar Agenda">
+      </div>
+
+      <!-- Strip Unificado de Indicadores (~58px) -->
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <div id="kpiFaturamento" class="kpi-val" style="color:#059669;">R$ 0</div>
+          <div class="kpi-lbl">Faturamento</div>
+        </div>
+        <div class="kpi-cell">
+          <div id="kpiReservas" class="kpi-val">0</div>
+          <div class="kpi-lbl">Ativas</div>
+        </div>
+        <button type="button" class="kpi-cell kpi-cell-btn" onclick="quickFilterPixPending()" title="Ver reservas com Pix pendente">
+          <div id="kpiPix" class="kpi-val" style="color:#d97706;">0</div>
+          <div class="kpi-lbl" style="color:#b45309;">Pix</div>
+        </button>
+      </div>
+
+      <!-- Barra Unificada de Controle: Lista | Dia + Novo + Atualizar -->
+      <div class="agenda-ctrl-bar">
+        <div id="agendaModeBar" class="seg-control">
+          <button type="button" class="seg-btn active" onclick="setAgendaMode('LISTA', this)"><i class="fa-solid fa-list-ul"></i> Lista</button>
+          <button type="button" class="seg-btn" onclick="setAgendaMode('DIA', this)"><i class="fa-regular fa-calendar"></i> Dia</button>
+        </div>
+        <button type="button" onclick="toggleBox('boxManualBooking', true)" class="btn-agenda-new">
+          <i class="fa-solid fa-plus"></i> Novo
+        </button>
+        <button type="button" onclick="refreshAdminData()" class="btn-agenda-icon" title="Atualizar Agenda" aria-label="Atualizar Agenda">
           <i class="fa-solid fa-rotate"></i>
         </button>
       </div>
 
-      <!-- GAVETA EXPANSÍVEL: LANÇAR ENCAIXE MANUAL OU BLOQUEAR FOLGA (1 COLUNA AMPLA) -->
-      <div id="boxManualBooking" class="card-panel hidden" style="border:2px solid var(--primary);">
+      <!-- GAVETA EXPANSÍVEL: LANÇAR ENCAIXE MANUAL OU BLOQUEAR FOLGA -->
+      <div id="boxManualBooking" class="card-panel hidden" style="border:1.5px solid var(--primary);">
         <div class="section-head">
-          <h3 style="font-size:1.05rem;">📌 Novo Encaixe ou Bloqueio</h3>
-          <button type="button" onclick="toggleBox('boxManualBooking')" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
+          <h3 style="font-size:0.95rem;">📌 Novo Encaixe ou Bloqueio</h3>
+          <button type="button" onclick="toggleBox('boxManualBooking')" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
         </div>
 
         <div class="field">
@@ -972,13 +1410,13 @@
           </select>
         </div>
 
-        <div class="form-row-2">
+        <div class="form-row-2-compact">
           <div class="field">
             <label id="manDataLabel">Data *</label>
             <input type="date" id="manData" class="inp">
           </div>
           <div class="field" id="manHoraInicioField">
-            <label>Hora de Início *</label>
+            <label>Início *</label>
             <input type="time" id="manHoraInicio" class="inp" value="14:00">
           </div>
           <div class="field hidden" id="manFeriasFields">
@@ -992,19 +1430,21 @@
             <label>Nome da Cliente *</label>
             <input type="text" id="manClienteNome" class="inp" placeholder="Digite o nome da cliente">
           </div>
-          <div class="field">
-            <label>WhatsApp da Cliente (com DDD)</label>
-            <input type="tel" id="manClienteWhats" class="inp" placeholder="(11) 99999-9999">
-          </div>
-          <div class="field">
-            <label>Procedimento *</label>
-            <select id="manServicoSelect" class="inp"></select>
+          <div class="form-row-2-compact">
+            <div class="field">
+              <label>WhatsApp (DDD)</label>
+              <input type="tel" id="manClienteWhats" class="inp" placeholder="(11) 99999-9999">
+            </div>
+            <div class="field">
+              <label>Procedimento *</label>
+              <select id="manServicoSelect" class="inp"></select>
+            </div>
           </div>
         </div>
 
         <div id="manBlockFields">
           <div class="field" id="manHoraFimField">
-            <label>Hora Final (Caso seja Bloqueio)</label>
+            <label>Hora Final (Bloqueio)</label>
             <input type="time" id="manHoraFim" class="inp" value="18:00">
           </div>
           <div class="field">
@@ -1013,26 +1453,20 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
-          <button id="btnSaveManual" class="btn-main" onclick="saveManualBookingOrBlock()">
-            <i class="fa-solid fa-check"></i> Confirmar na Minha Agenda
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button id="btnSaveManual" class="btn-main" style="flex:1.5; min-height:42px; font-size:0.84rem;" onclick="saveManualBookingOrBlock()">
+            <i class="fa-solid fa-check"></i> Confirmar
           </button>
-          <button type="button" class="btn-sm" style="width:100%; background:#fee2e2; color:#991b1b;" onclick="quickBlockRestOfToday()">
-            <i class="fa-solid fa-ban"></i> Fechar Agenda de Hoje
+          <button type="button" class="btn-sm" style="flex:1; background:#fee2e2; color:#991b1b; min-height:42px;" onclick="quickBlockRestOfToday()">
+            <i class="fa-solid fa-ban"></i> Fechar Hoje
           </button>
         </div>
-      </div>
-
-      <!-- Alternador Lista vs Agenda do Dia (Segmented Control nativo) -->
-      <div id="agendaModeBar" class="seg-control">
-        <button type="button" class="seg-btn active" onclick="setAgendaMode('LISTA', this)"><i class="fa-solid fa-list-ul"></i> Lista</button>
-        <button type="button" class="seg-btn" onclick="setAgendaMode('DIA', this)"><i class="fa-regular fa-calendar"></i> Agenda do Dia</button>
       </div>
 
       <!-- VISÃO: AGENDA DO DIA (TIMELINE INTERATIVA) -->
       <div id="dayView" class="hidden">
         <div id="dayStrip" class="day-strip"></div>
-        <div id="dayHeader" class="card-panel" style="padding:14px 16px; margin-bottom:12px;"></div>
+        <div id="dayHeader" class="card-panel" style="padding:11px 12px; margin-bottom:9px;"></div>
         <div id="dayTimeline"></div>
       </div>
 
@@ -1041,152 +1475,158 @@
         <!-- Filtros da Agenda Deslizantes -->
         <div id="agendaFilterPills" class="filter-pills">
           <button class="f-pill active" onclick="setAgendaFilter('TODOS', this)">Todos</button>
-          <button class="f-pill" onclick="setAgendaFilter('HOJE', this)">☀️ Hoje</button>
-          <button class="f-pill" onclick="setAgendaFilter('AMANHA', this)">🌤️ Amanhã</button>
-          <button class="f-pill" onclick="setAgendaFilter('PIX_PENDENTE', this)">⚠️ Validar Pix</button>
+          <button class="f-pill" onclick="setAgendaFilter('HOJE', this)">Hoje</button>
+          <button class="f-pill" onclick="setAgendaFilter('AMANHA', this)">Amanhã</button>
+          <button class="f-pill" data-filter="PIX_PENDENTE" onclick="setAgendaFilter('PIX_PENDENTE', this)">⚠️ Pix</button>
           <button class="f-pill" onclick="setAgendaFilter('CONFIRMADOS', this)">Confirmados</button>
           <button class="f-pill" onclick="setAgendaFilter('CONCLUIDOS', this)">Concluídos</button>
-          <input type="date" id="agendaSpecificDate" onchange="setAgendaFilter('DATA_ESPECIFICA', this)" style="min-height:40px; padding:6px 12px; border-radius:99px; border:1.5px solid var(--border); background:#fff; font-size:16px; font-weight:800; color:var(--text-main); outline:none; cursor:pointer; flex-shrink:0;" title="Escolher dia">
+          <input type="date" id="agendaSpecificDate" onchange="setAgendaFilter('DATA_ESPECIFICA', this)" style="height:30px; padding:2px 8px; border-radius:99px; border:1px solid var(--border); background:#fff; font-size:13px; font-weight:700; color:var(--text-main); outline:none; cursor:pointer; flex-shrink:0;" title="Escolher dia">
         </div>
 
-        <!-- Lista de Agendamentos (Cards Soltos e Espaçosos) -->
+        <!-- Lista de Agendamentos Compactos -->
         <div id="bookingsList"></div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 2: CATÁLOGO DE SERVIÇOS (LISTA PRIMEIRO, FORMULÁRIO SOB DEMANDA) -->
+    <!-- ABA 2: CATÁLOGO COMPACTO (LISTA ENXUTA + FORMULÁRIO SOB DEMANDA)    -->
     <!-- =================================================================== -->
     <section id="tabCatalogo" class="hidden">
-      <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:8px; margin-bottom:14px;">
-        <button type="button" onclick="openNewServiceForm()" class="btn-main" style="height:48px; font-size:0.88rem; padding:0 12px;">
+      <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:8px; margin-bottom:10px;">
+        <button type="button" onclick="openNewServiceForm()" class="btn-main" style="min-height:42px; height:42px; font-size:0.84rem; padding:0 12px;">
           <i class="fa-solid fa-plus"></i> <span>Novo Serviço</span>
         </button>
-        <button type="button" onclick="toggleBox('boxCatCrud')" style="height:48px; padding:0 12px; border-radius:16px; border:1.5px solid var(--border); background:#fff; color:var(--primary-dark); font-weight:800; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;">
-          <i class="fa-solid fa-tags"></i> <span>Categorias (<span id="catGroupCount">0</span>)</span>
+        <button type="button" onclick="openCategoryDrawer()" style="height:42px; padding:0 10px; border-radius:13px; border:1px solid var(--border); background:#fff; color:var(--primary-dark); font-weight:800; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;">
+          <i class="fa-solid fa-tags"></i> <span>Tags (<span id="catGroupCount">0</span>)</span>
         </button>
       </div>
 
       <!-- GAVETA DE CATEGORIAS (RECOLHIDA POR PADRÃO) -->
-      <div id="boxCatCrud" class="card-panel hidden" style="border:2px solid var(--primary);">
+      <div id="boxCatCrud" class="card-panel hidden" style="border:1.5px solid var(--primary);">
         <div class="section-head">
-          <h3 style="font-size:1.05rem;"><i class="fa-solid fa-tags" style="color:var(--primary)"></i> Gerenciar Categorias</h3>
-          <button type="button" onclick="toggleBox('boxCatCrud')" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
+          <h3 style="font-size:0.95rem;"><i class="fa-solid fa-tags" style="color:var(--primary)"></i> Categorias / Tags</h3>
+          <button type="button" onclick="toggleBox('boxCatCrud')" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
         </div>
         <input type="hidden" id="catEditId">
         <div class="field">
           <label>Nome da Categoria *</label>
           <input type="text" id="catEditName" class="inp" placeholder="Ex: Alongamentos em Gel">
         </div>
-        <div class="form-row-2">
+        <div class="form-row-2-compact">
           <div class="field">
-            <label>Emoji / Ícone</label>
+            <label>Emoji</label>
             <input type="text" id="catEditIcon" class="inp" value="💅">
           </div>
           <div class="field">
-            <label>Ordem de Exibição</label>
+            <label>Ordem</label>
             <input type="number" id="catEditOrder" class="inp" value="1">
           </div>
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:14px;">
-          <button id="btnSaveCat" class="btn-main" style="flex:2; min-height:46px; font-size:0.9rem;" onclick="saveCategoryCrud()">
-            <i class="fa-solid fa-check"></i> Salvar Categoria
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button id="btnSaveCat" class="btn-main" style="flex:2; min-height:40px; font-size:0.84rem;" onclick="saveCategoryCrud()">
+            <i class="fa-solid fa-check"></i> Salvar
           </button>
-          <button type="button" class="btn-sm" style="flex:1; background:#e2e8f0; color:#334155;" onclick="clearCatCrud()">Limpar</button>
+          <button type="button" class="btn-sm" style="flex:1; min-height:40px; background:#e2e8f0; color:#334155;" onclick="clearCatCrud()">Limpar</button>
         </div>
         <div id="categoriesCrudList"></div>
       </div>
 
-      <!-- FORMULÁRIO DE PROCEDIMENTO (RECOLHIDO POR PADRÃO, ABRE AO CLICAR EM + NOVO OU EDITAR) -->
-      <div id="boxSrvForm" class="card-panel hidden" style="border:2px solid var(--primary);">
+      <!-- FORMULÁRIO DE PROCEDIMENTO COMPACTO (RECOLHIDO POR PADRÃO) -->
+      <div id="boxSrvForm" class="card-panel hidden" style="border:1.5px solid var(--primary);">
         <div class="section-head">
-          <h2 id="srvFormTitle" style="font-size:1.08rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i> Cadastrar Procedimento</h2>
-          <button type="button" onclick="document.getElementById('boxSrvForm').classList.add('hidden')" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
+          <h2 id="srvFormTitle" style="font-size:0.96rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i> Cadastrar Procedimento</h2>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" id="btnDupCurrentSrv" class="hidden" onclick="duplicateEditingSrv()" style="background:#e0e7ff; color:#3730a3; border:none; height:30px; padding:0 9px; border-radius:9px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Duplicar este serviço">
+              <i class="fa-regular fa-copy"></i> Duplicar
+            </button>
+            <button type="button" onclick="document.getElementById('boxSrvForm').classList.add('hidden')" style="background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">&times;</button>
+          </div>
         </div>
         <input type="hidden" id="srvId">
         <div class="field">
           <label>Nome do Procedimento *</label>
           <input type="text" id="srvNome" class="inp" placeholder="Ex: Alongamento em Fibra de Vidro">
         </div>
-        <div class="form-row-2">
+        <div class="form-row-2-compact">
           <div class="field">
-            <label>Valor (R$) *</label>
+            <label>Preço (R$) *</label>
             <input type="number" step="0.50" id="srvPreco" class="inp" placeholder="150.00">
           </div>
           <div class="field">
-            <label>Duração na Agenda *</label>
+            <label>Duração *</label>
             <select id="srvDuracao" class="inp">
-              <option value="30">30 minutos</option>
-              <option value="45">45 minutos</option>
-              <option value="60" selected>1 hora (60 min)</option>
-              <option value="90">1h30 (90 min)</option>
-              <option value="120">2 horas (120 min)</option>
-              <option value="150">2h30 (150 min)</option>
-              <option value="180">3 horas (180 min)</option>
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60" selected>1h (60m)</option>
+              <option value="90">1h30 (90m)</option>
+              <option value="120">2h (120m)</option>
+              <option value="150">2h30</option>
+              <option value="180">3h (180m)</option>
             </select>
           </div>
         </div>
         <div class="field">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <label style="margin:0;">Categoria *</label>
-            <a href="javascript:void(0)" onclick="document.getElementById('boxCatCrud').classList.remove('hidden'); document.getElementById('catEditName').focus();" style="font-size:0.78rem; font-weight:800; color:var(--primary); text-decoration:none;">
-              + Nova Categoria
+            <a href="javascript:void(0)" onclick="openCategoryDrawer(true)" style="font-size:0.74rem; font-weight:800; color:var(--primary); text-decoration:none;">
+              + Nova Tag
             </a>
           </div>
           <select id="srvCat" class="inp"></select>
         </div>
         <div class="field">
-          <label>Fotos dos seus trabalhos (até 8 fotos • 1ª é a capa)</label>
+          <label>Fotos (até 8 • 1ª é a capa)</label>
           <div id="srvPhotos" class="photo-grid"></div>
-          <label id="btnAddPhotos" for="srvFile" class="btn-sm" style="width:100%; background:var(--primary-soft); color:var(--primary-dark); border:1.5px dashed var(--primary); margin-bottom:8px; cursor:pointer;">
+          <label id="btnAddPhotos" for="srvFile" class="btn-sm" style="width:100%; min-height:38px; background:var(--primary-soft); color:var(--primary-dark); border:1.5px dashed var(--primary); margin-bottom:6px; cursor:pointer;">
             <i class="fa-solid fa-camera"></i> Enviar fotos (Câmera ou Galeria)
           </label>
           <input type="file" id="srvFile" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(event)">
           <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="srvFotoUrl" class="inp" placeholder="Ou cole um link https:// de foto (opcional)" style="flex:1;">
-            <button type="button" class="btn-sm" style="flex:0 0 auto; height:48px; background:#f1f5f9; color:#334155;" onclick="addPhotoLink()">+ Link</button>
+            <input type="text" id="srvFotoUrl" class="inp" placeholder="Ou cole link https:// (opcional)" style="flex:1; min-height:38px; font-size:14px;">
+            <button type="button" class="btn-sm" style="flex:0 0 auto; min-height:38px; background:#f1f5f9; color:#334155;" onclick="addPhotoLink()">+ Link</button>
           </div>
         </div>
         <div class="field">
-          <label>Descrição para a Cliente (Opcional)</label>
+          <label>Descrição (Opcional)</label>
           <textarea id="srvDesc" rows="2" class="inp" placeholder="Detalhes do procedimento..."></textarea>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button id="btnSaveSrv" class="btn-main" style="flex:1.6; height:48px; font-size:0.9rem;" onclick="saveService()">
+        <div style="display:flex; gap:6px;">
+          <button id="btnSaveSrv" class="btn-main" style="flex:1.6; min-height:42px; font-size:0.86rem;" onclick="saveService()">
             <i class="fa-solid fa-floppy-disk"></i> Salvar Serviço
           </button>
-          <button type="button" class="btn-sm" style="flex:1; height:48px; background:#e2e8f0; color:#334155;" onclick="clearSrvForm(); document.getElementById('boxSrvForm').classList.add('hidden');">
+          <button type="button" class="btn-sm" style="flex:1; min-height:42px; background:#e2e8f0; color:#334155;" onclick="clearSrvForm(); document.getElementById('boxSrvForm').classList.add('hidden');">
             Cancelar
           </button>
         </div>
       </div>
 
-      <!-- AVISO DISCRETO PARA SERVIÇOS SEM FOTO REAL -->
-      <div id="photoNudge" class="hidden" style="background:#fff7ed; border:1.5px solid #fdba74; color:#9a3412; border-radius:18px; padding:12px 14px; margin-bottom:14px; font-size:0.82rem; line-height:1.45;"></div>
+      <!-- AVISO COMPACTO PARA SERVIÇOS SEM FOTO -->
+      <div id="photoNudge" class="hidden" style="background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:0.75rem; line-height:1.35;"></div>
 
-      <!-- LISTA DE PROCEDIMENTOS NO TOPO -->
-      <div style="margin-bottom:10px; font-weight:800; font-size:0.95rem; color:var(--text-muted); padding:0 4px;">
-        Procedimentos no Catálogo (<span id="catCount">0</span>)
+      <!-- LISTA COMPACTA DE PROCEDIMENTOS -->
+      <div style="margin-bottom:6px; font-weight:800; font-size:0.8rem; color:var(--text-muted); padding:0 2px; display:flex; justify-content:space-between; align-items:center;">
+        <span>Catálogo (<span id="catCount">0</span>)</span>
+        <span style="font-size:0.7rem; font-weight:600;">Toque na foto ou ✏️ para editar</span>
       </div>
       <div id="catalogList"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 3: CLIENTES & ALERTA DE MANUTENÇÃO                               -->
+    <!-- ABA 3: CLIENTES & ALERTA DE MANUTENÇÃO COMPACTA                      -->
     <!-- =================================================================== -->
     <section id="tabClientes" class="hidden">
-      <div class="card-panel" style="padding:16px;">
-        <h2 style="font-size:1.12rem; margin-bottom:4px;"><i class="fa-solid fa-users" style="color:var(--primary)"></i> Minhas Clientes</h2>
-        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
-          Histórico automático e lembrete de retorno (+15 dias) com 1 toque no WhatsApp.
-        </p>
-        <input type="search" id="crmSearchInput" class="inp" placeholder="🔍 Buscar por nome ou telefone..." oninput="renderCrmClients(dashState.agendamentos || [], (dashState.studio && dashState.studio.nome) || 'Studio')">
+      <div class="card-panel" style="padding:11px 12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <h2 style="font-size:0.95rem; margin:0;"><i class="fa-solid fa-users" style="color:var(--primary)"></i> Minhas Clientes</h2>
+          <span style="font-size:0.7rem; font-weight:700; color:var(--text-muted);">Retorno +15 dias</span>
+        </div>
+        <input type="search" id="crmSearchInput" class="inp" style="min-height:38px; padding:7px 11px; font-size:15px;" placeholder="🔍 Buscar nome ou WhatsApp..." oninput="renderCrmClients(dashState.agendamentos || [], (dashState.studio && dashState.studio.nome) || 'Studio')">
       </div>
       <div id="crmClientsList"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 4: OPÇÕES (SUB-ABAS MOBILE LIMPAS: STUDIO | HORÁRIOS | PIX)      -->
+    <!-- ABA 4: OPÇÕES (HORÁRIOS EM 1º LUGAR, COMPACTO E SEM POLUIÇÃO)       -->
     <!-- =================================================================== -->
     <section id="tabConfig" class="hidden">
       <div id="configSubNav" class="seg-control">
@@ -1196,128 +1636,20 @@
         <button type="button" class="seg-btn" data-cfg-tab="pix" onclick="setConfigSubtab('pix', this)">💸 Pix &amp; Conta</button>
       </div>
 
-      <!-- 1. CONECTAR CONTA GOOGLE & AGENDA (A MELHOR OPÇÃO, EM 1º LUGAR) -->
-      <div class="card-panel cfg-group-pix" style="border:1px solid #bfdbfe; background:linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-            <div>
-              <h2 style="font-size:1.08rem; color:#0f172a; margin:0;" id="gcalStatusTitle">Conta Google & Agenda</h2>
-              <div style="font-size:0.75rem; color:#475569;">Sincronização oficial recomendada</div>
-            </div>
-          </div>
-          <span id="gcalStatusBadge" style="padding:5px 12px; border-radius:99px; font-size:0.74rem; font-weight:800; background:#fee2e2; color:#b91c1c;">
-            ⚪ Não Conectada
-          </span>
-        </div>
-
-        <div id="gcalStatusDesc" style="font-size:0.85rem; color:#334155; margin-bottom:14px; line-height:1.45;">
-          Vincule sua Conta Google para que novos agendamentos entrem direto no calendário do seu celular automaticamente.
-        </div>
-
-        <!-- Ações quando já conectada -->
-        <div id="gcalConnectedActions" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-sm" style="background:#10b981; color:#fff;" onclick="testGcalSync()">
-            <i class="fa-solid fa-check-circle"></i> Testar Agenda
-          </button>
-          <button type="button" class="btn-sm" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#ef4444;" onclick="disconnectGcal()">
-            <i class="fa-solid fa-link-slash"></i> Desconectar
-          </button>
-        </div>
-
-        <!-- Botão Principal de Conexão com a Conta Google -->
-        <div id="gcalOptionOAuth" style="display:flex; flex-direction:column; gap:8px;">
-          <button id="btnConnectGCal" type="button" class="btn-main" style="background:#2563eb; box-shadow:0 8px 20px rgba(37,99,235,0.25);" onclick="connectGoogleCalendarOAuth()">
-            <i class="fa-brands fa-google"></i> Conectar com Minha Conta Google
-          </button>
-        </div>
-      </div>
-
-      <!-- 2. IDENTIDADE DO STUDIO & APARÊNCIA -->
-      <div class="card-panel cfg-group-studio">
-        <h2 class="section-title" style="margin-bottom:14px;"><i class="fa-solid fa-store" style="color:var(--primary)"></i> Dados do Meu Studio</h2>
-        <div class="field">
-          <label>Nome do Studio</label>
-          <input type="text" id="cfgNome" class="inp" placeholder="Ex: Studio Bella Nails">
-        </div>
-        <div class="field">
-          <label>Seu Nome / Especialidade</label>
-          <input type="text" id="cfgProfissional" class="inp" placeholder="Ex: Camila • Nail Designer">
-        </div>
-        <div class="field">
-          <label>WhatsApp Oficial de Atendimento (com DDD)</label>
-          <input type="tel" id="cfgWhatsapp" class="inp" placeholder="(11) 99999-9999">
-        </div>
-        <div class="field">
-          <label><i class="fa-brands fa-instagram" style="color:var(--primary)"></i> Instagram do Studio (Opcional)</label>
-          <input type="text" id="cfgInstagram" class="inp" placeholder="Ex: @studiobellanails">
-        </div>
-        <div class="field">
-          <label><i class="fa-solid fa-location-dot" style="color:var(--primary)"></i> Endereço / Localização (Opcional)</label>
-          <input type="text" id="cfgEndereco" class="inp" placeholder="Ex: Rua das Flores, 123 - Centro">
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label>Cor / Tema do Aplicativo:</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-            <button type="button" onclick="selectVisualTheme('pink-gold')" style="min-height:44px; padding:10px; border-radius:14px; border:2px solid #ff1675; background:linear-gradient(135deg,#ff1675,#f59e0b); color:#fff; font-weight:800; font-size:0.82rem; cursor:pointer;">🌸 Rosa & Ouro</button>
-            <button type="button" onclick="selectVisualTheme('purple-neon')" style="min-height:44px; padding:10px; border-radius:14px; border:2px solid #8b2cf5; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; font-weight:800; font-size:0.82rem; cursor:pointer;">🔮 Roxo Neon</button>
-            <button type="button" onclick="selectVisualTheme('rose-luxury')" style="min-height:44px; padding:10px; border-radius:14px; border:2px solid #e11d48; background:linear-gradient(135deg,#be123c,#d97706); color:#fff; font-weight:800; font-size:0.82rem; cursor:pointer;">💎 Rubi Luxo</button>
-            <button type="button" onclick="selectVisualTheme('emerald-chic')" style="min-height:44px; padding:10px; border-radius:14px; border:2px solid #059669; background:linear-gradient(135deg,#047857,#f59e0b); color:#fff; font-weight:800; font-size:0.82rem; cursor:pointer;">🌿 Esmeralda</button>
-          </div>
-          <select id="cfgTema" class="inp hidden" onchange="document.body.setAttribute('data-theme', this.value)">
-            <option value="pink-gold">Rosa Vibrante, Magenta & Dourado</option>
-            <option value="purple-neon">Lilás, Roxo Neon & Rosa</option>
-            <option value="rose-luxury">Rubi Luxo & Rose Gold</option>
-            <option value="emerald-chic">Esmeralda Chic & Ouro</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 3. CHAVE PIX & RECEBIMENTO -->
-      <div class="card-panel cfg-group-pix">
-        <h2 class="section-title" style="margin-bottom:14px;"><i class="fa-brands fa-pix" style="color:var(--primary)"></i> Recebimento via Pix</h2>
-        <div class="field">
-          <label>Sua Chave Pix (Celular, CPF, E-mail ou Aleatória)</label>
-          <input type="text" id="cfgPixChave" class="inp" placeholder="Digite sua chave Pix" oninput="validatePixKeyInput(this.value)">
-          <div id="pixKeyFeedback" style="font-size:0.8rem; margin-top:6px; font-weight:600; padding:8px 12px; border-radius:10px; display:none;"></div>
-        </div>
-        <div class="field">
-          <label>Nome do Titular da Conta Pix</label>
-          <input type="text" id="cfgPixRecebedor" class="inp" maxlength="25" placeholder="Seu nome completo">
-        </div>
-        <div class="field">
-          <label>Cidade do Banco (Sem acento)</label>
-          <input type="text" id="cfgPixCidade" class="inp" maxlength="15" placeholder="SAO PAULO">
-        </div>
-        <button type="button" class="btn-sm" style="width:100%; background:var(--primary-soft); color:var(--primary-dark); border:1px solid var(--border);" onclick="testMyPixModal()">
-          <i class="fa-solid fa-qrcode"></i> Testar Meu QR Code Pix (R$ 50,00)
-        </button>
-      </div>
-
-      <!-- 4. HORÁRIOS POR DIA DA SEMANA (FLEXÍVEL) -->
+      <!-- 1. HORÁRIOS POR DIA DA SEMANA (7 CHIPS EM 1 LINHA + EDITOR ÚNICO) -->
       <div class="card-panel cfg-group-horarios" id="weeklyScheduleCard">
         <div class="section-head" style="margin-bottom:8px;">
-          <h2 class="section-title"><i class="fa-regular fa-clock" style="color:var(--primary)"></i> Horários por Dia da Semana</h2>
-        </div>
-        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px; line-height:1.45;">
-          Defina abertura, fechamento e pausa de cada dia — ou escolha <strong>horários fixos</strong> (ex.: sábado só 08:00, 10:30 e 13:00).
-        </p>
-        <div style="margin-bottom:10px;">
-          <button type="button" class="btn-sm" style="width:100%; background:var(--primary-soft); color:var(--primary-dark);" onclick="copyMondayToWeekdays()">
-            <i class="fa-regular fa-copy"></i> Copiar Segunda para Seg–Sex
-          </button>
+          <h2 class="section-title"><i class="fa-regular fa-clock" style="color:var(--primary)"></i> Horários por Dia</h2>
+          <span id="weekOpenCountBadge" class="badge b-ok">0/7 abertos</span>
         </div>
         <div id="weekEditor"></div>
-        <button type="button" id="btnSaveWeek" class="btn-main" style="margin-top:8px;" onclick="saveWeekSchedule()">
-          <i class="fa-solid fa-calendar-week"></i> Salvar Horários da Semana
-        </button>
 
-        <!-- Campos padrão gerais / compatibilidade + intervalo -->
-        <details style="margin-top:14px; border-top:1px dashed var(--border); padding-top:12px;">
-          <summary style="font-size:0.8rem; font-weight:800; color:var(--text-muted); cursor:pointer;">⚙️ Intervalo e Horário Padrão Geral</summary>
-          <div style="margin-top:12px;">
+        <!-- Intervalo e padrão geral recolhidos -->
+        <details style="margin-top:10px; border-top:1px dashed var(--border); padding-top:9px;">
+          <summary style="font-size:0.76rem; font-weight:800; color:var(--text-muted); cursor:pointer;">⚙️ Intervalo entre horários e padrão geral</summary>
+          <div style="margin-top:9px;">
             <div class="field">
-              <label>Intervalo entre horários (minutos)</label>
+              <label>Intervalo entre horários</label>
               <select id="cfgIntervalo" class="inp">
                 <option value="15">15 minutos</option>
                 <option value="30">30 minutos</option>
@@ -1339,197 +1671,290 @@
                 <label class="day-chk"><input type="checkbox" class="chk-dia" value="0"> Domingo</label>
               </div>
             </div>
-            <div class="form-row-2">
+            <div class="form-row-2-compact">
               <div class="field">
-                <label>Abertura padrão</label>
+                <label>Abre padrão</label>
                 <input type="time" id="cfgInicio" class="inp">
               </div>
               <div class="field">
-                <label>Fechamento padrão</label>
+                <label>Fecha padrão</label>
                 <input type="time" id="cfgFim" class="inp">
               </div>
             </div>
-            <div class="form-row-2">
+            <div class="form-row-2-compact">
               <div class="field">
-                <label>Início do Almoço</label>
+                <label>Almoço início</label>
                 <input type="time" id="cfgAlmocoInicio" class="inp">
               </div>
               <div class="field">
-                <label>Fim do Almoço</label>
+                <label>Almoço fim</label>
                 <input type="time" id="cfgAlmocoFim" class="inp">
               </div>
             </div>
           </div>
         </details>
 
-        <button id="btnSaveCfg" class="btn-main" style="margin-top:12px;" onclick="saveSettings()">
-          <i class="fa-solid fa-floppy-disk"></i> Salvar Minhas Configurações
+        <button type="button" id="btnSaveWeek" class="btn-main" style="margin-top:10px; min-height:40px; font-size:0.84rem;" onclick="saveWeekSchedule()">
+          <i class="fa-solid fa-check"></i> Salvar Horários da Semana
         </button>
       </div>
 
-      <!-- 4.5 DATAS ESPECIAIS (FERIADOS, FOLGAS, HORÁRIO REDUZIDO OU DIA EXTRA) -->
+      <!-- 2. DATAS ESPECIAIS & FOLGAS (FORMULÁRIO SUPER ENXUTO EM 2 COLUNAS) -->
       <div class="card-panel cfg-group-horarios" id="specialDaysCard">
-        <h2 class="section-title" style="margin-bottom:6px;"><i class="fa-solid fa-calendar-day" style="color:var(--primary)"></i> Datas Especiais & Folgas</h2>
-        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px; line-height:1.45;">
-          Feche um feriado, faça meio período ou <strong>abra um dia normalmente fechado</strong> (ex.: domingo antes do Natal).
-        </p>
-        <div class="form-row-2">
+        <h2 class="section-title" style="margin-bottom:8px;"><i class="fa-solid fa-calendar-day" style="color:var(--primary)"></i> Datas Especiais &amp; Folgas</h2>
+        <div class="form-row-2-compact">
           <div class="field">
             <label>Data *</label>
             <input type="date" id="spData" class="inp" onchange="onSpTipoChange()">
           </div>
           <div class="field">
-            <label>Regra do Dia</label>
+            <label>Regra</label>
             <select id="spTipo" class="inp" onchange="onSpTipoChange()">
-              <option value="FECHADO">🚫 Fechado (folga / feriado)</option>
-              <option value="ESPECIAL">⏰ Horário especial / Abrir dia</option>
+              <option value="FECHADO">🚫 Fechado</option>
+              <option value="ESPECIAL">⏰ Especial / Abrir</option>
             </select>
           </div>
         </div>
         <div id="spTimes" class="hidden">
-          <div class="form-row-2">
+          <div class="form-row-2-compact">
             <div class="field"><label>Abre</label><input type="time" id="spInicio" class="inp"></div>
             <div class="field"><label>Fecha</label><input type="time" id="spFim" class="inp"></div>
           </div>
-          <div class="form-row-2">
-            <div class="field"><label>Pausa início (opcional)</label><input type="time" id="spPausaInicio" class="inp"></div>
-            <div class="field"><label>Pausa fim (opcional)</label><input type="time" id="spPausaFim" class="inp"></div>
+          <div class="form-row-2-compact">
+            <div class="field"><label>Pausa</label><input type="time" id="spPausaInicio" class="inp"></div>
+            <div class="field"><label>até</label><input type="time" id="spPausaFim" class="inp"></div>
           </div>
           <div class="field">
-            <label>Ou horários fixos só deste dia (opcional)</label>
+            <label>Horários fixos do dia (opcional)</label>
             <input type="text" id="spHorarios" class="inp" placeholder="Ex: 09:00, 11:30, 14:00">
           </div>
         </div>
-        <div class="field">
-          <label>Motivo / Nota (opcional)</label>
-          <input type="text" id="spMotivo" class="inp" maxlength="80" placeholder="Ex: Feriado, Atendimento especial de Natal">
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+          <input type="text" id="spMotivo" class="inp" maxlength="80" placeholder="Motivo (ex: Feriado, Natal)" style="flex:1; min-height:38px; font-size:14px;">
+          <button type="button" id="btnSaveSpecial" class="btn-main" style="width:auto; min-height:38px; padding:0 14px; font-size:0.8rem; flex-shrink:0;" onclick="saveSpecialDay()">
+            <i class="fa-solid fa-plus"></i> Salvar
+          </button>
         </div>
-        <button type="button" id="btnSaveSpecial" class="btn-main" style="margin-bottom:14px;" onclick="saveSpecialDay()">
-          <i class="fa-solid fa-check"></i> Salvar Data Especial
-        </button>
         <div id="specialDaysList"></div>
       </div>
 
-      <!-- 5. OPÇÕES AVANÇADAS E SEGURANÇA (RECOLHIDO POR PADRÃO) -->
+      <!-- 3. IDENTIDADE DO STUDIO & APARÊNCIA -->
+      <div class="card-panel cfg-group-studio">
+        <h2 class="section-title" style="margin-bottom:10px;"><i class="fa-solid fa-store" style="color:var(--primary)"></i> Dados do Studio</h2>
+        <div class="form-row-2-compact">
+          <div class="field">
+            <label>Nome do Studio</label>
+            <input type="text" id="cfgNome" class="inp" placeholder="Studio Bella Nails">
+          </div>
+          <div class="field">
+            <label>Seu Nome</label>
+            <input type="text" id="cfgProfissional" class="inp" placeholder="Camila • Nails">
+          </div>
+        </div>
+        <div class="form-row-2-compact">
+          <div class="field">
+            <label>WhatsApp (DDD)</label>
+            <input type="tel" id="cfgWhatsapp" class="inp" placeholder="(11) 99999-9999">
+          </div>
+          <div class="field">
+            <label>Instagram</label>
+            <input type="text" id="cfgInstagram" class="inp" placeholder="@studiobella">
+          </div>
+        </div>
+        <div class="field">
+          <label>Endereço / Localização (Opcional)</label>
+          <input type="text" id="cfgEndereco" class="inp" placeholder="Rua das Flores, 123 - Centro">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Cor do App</label>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px;">
+            <button type="button" onclick="selectVisualTheme('pink-gold')" style="height:36px; padding:0 4px; border-radius:10px; border:1.5px solid #ff1675; background:linear-gradient(135deg,#ff1675,#f59e0b); color:#fff; font-weight:800; font-size:0.7rem; cursor:pointer; white-space:nowrap;">🌸 Rosa</button>
+            <button type="button" onclick="selectVisualTheme('purple-neon')" style="height:36px; padding:0 4px; border-radius:10px; border:1.5px solid #8b2cf5; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; font-weight:800; font-size:0.7rem; cursor:pointer; white-space:nowrap;">🔮 Roxo</button>
+            <button type="button" onclick="selectVisualTheme('rose-luxury')" style="height:36px; padding:0 4px; border-radius:10px; border:1.5px solid #e11d48; background:linear-gradient(135deg,#be123c,#d97706); color:#fff; font-weight:800; font-size:0.7rem; cursor:pointer; white-space:nowrap;">💎 Rubi</button>
+            <button type="button" onclick="selectVisualTheme('emerald-chic')" style="height:36px; padding:0 4px; border-radius:10px; border:1.5px solid #059669; background:linear-gradient(135deg,#047857,#f59e0b); color:#fff; font-weight:800; font-size:0.7rem; cursor:pointer; white-space:nowrap;">🌿 Verde</button>
+          </div>
+          <select id="cfgTema" class="inp hidden" onchange="document.body.setAttribute('data-theme', this.value)">
+            <option value="pink-gold">Rosa Vibrante, Magenta & Dourado</option>
+            <option value="purple-neon">Lilás, Roxo Neon & Rosa</option>
+            <option value="rose-luxury">Rubi Luxo & Rose Gold</option>
+            <option value="emerald-chic">Esmeralda Chic & Ouro</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 4. RECEBIMENTO VIA PIX -->
+      <div class="card-panel cfg-group-pix">
+        <h2 class="section-title" style="margin-bottom:10px;"><i class="fa-brands fa-pix" style="color:var(--primary)"></i> Recebimento via Pix</h2>
+        <div class="field">
+          <label>Chave Pix (Celular, CPF, E-mail ou Aleatória)</label>
+          <input type="text" id="cfgPixChave" class="inp" placeholder="Digite sua chave Pix" oninput="validatePixKeyInput(this.value)">
+          <div id="pixKeyFeedback" style="font-size:0.75rem; margin-top:5px; font-weight:600; padding:6px 10px; border-radius:9px; display:none;"></div>
+        </div>
+        <div class="form-row-2-compact">
+          <div class="field">
+            <label>Titular Pix</label>
+            <input type="text" id="cfgPixRecebedor" class="inp" maxlength="25" placeholder="Seu nome">
+          </div>
+          <div class="field">
+            <label>Cidade (sem acento)</label>
+            <input type="text" id="cfgPixCidade" class="inp" maxlength="15" placeholder="SAO PAULO">
+          </div>
+        </div>
+        <button type="button" class="btn-sm" style="width:100%; min-height:36px; background:var(--primary-soft); color:var(--primary-dark); border:1px solid var(--border);" onclick="testMyPixModal()">
+          <i class="fa-solid fa-qrcode"></i> Testar QR Code Pix (R$ 50)
+        </button>
+      </div>
+
+      <!-- 5. CONTA GOOGLE & AGENDA -->
+      <div class="card-panel cfg-group-pix" style="border:1px solid #bfdbfe; background:linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            <h2 style="font-size:0.94rem; color:#0f172a; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="gcalStatusTitle">Google Agenda</h2>
+          </div>
+          <span id="gcalStatusBadge" style="padding:3px 9px; border-radius:99px; font-size:0.68rem; font-weight:800; background:#fee2e2; color:#b91c1c; white-space:nowrap;">
+            ⚪ Não Conectada
+          </span>
+        </div>
+
+        <div id="gcalStatusDesc" style="font-size:0.78rem; color:#475569; margin-bottom:10px; line-height:1.4;">
+          Sincronize novos agendamentos direto com o calendário do celular.
+        </div>
+
+        <div id="gcalConnectedActions" class="hidden" style="display:flex; gap:6px;">
+          <button type="button" class="btn-sm" style="background:#10b981; color:#fff; min-height:36px;" onclick="testGcalSync()">
+            <i class="fa-solid fa-check-circle"></i> Testar
+          </button>
+          <button type="button" class="btn-sm" style="background:#f1f5f9; border:1px solid #cbd5e1; color:#ef4444; min-height:36px;" onclick="disconnectGcal()">
+            <i class="fa-solid fa-link-slash"></i> Desconectar
+          </button>
+        </div>
+
+        <div id="gcalOptionOAuth" style="display:flex; flex-direction:column; gap:6px;">
+          <button id="btnConnectGCal" type="button" class="btn-main" style="background:#2563eb; min-height:40px; font-size:0.84rem; box-shadow:0 4px 12px rgba(37,99,235,0.22);" onclick="connectGoogleCalendarOAuth()">
+            <i class="fa-brands fa-google"></i> Conectar Google Agenda
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTÃO ÚNICO DE SALVAR CONFIGURAÇÕES (STUDIO, PIX, PIN E HORÁRIOS) -->
+      <div class="cfg-group-studio cfg-group-pix" style="margin-bottom:10px;">
+        <button id="btnSaveCfg" class="btn-main" onclick="saveSettings()">
+          <i class="fa-solid fa-floppy-disk"></i> Salvar Configurações
+        </button>
+      </div>
+
+      <!-- 6. OPÇÕES AVANÇADAS E SEGURANÇA (RECOLHIDO POR PADRÃO) -->
       <details class="adv-details cfg-group-pix" id="advOptionsDetails">
         <summary>
-          <span style="white-space:nowrap;"><i class="fa-solid fa-screwdriver-wrench" style="color:#64748b; margin-right:6px;"></i> Opções Avançadas &amp; Segurança</span>
-          <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; color:#64748b;"></i>
+          <span style="white-space:nowrap;"><i class="fa-solid fa-screwdriver-wrench" style="color:#64748b; margin-right:6px;"></i> Avançado &amp; Segurança (PIN / Sair)</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:0.78rem; color:#64748b;"></i>
         </summary>
 
-        <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:16px; display:flex; flex-direction:column; gap:16px;">
-
-          <!-- 5.1 Passo a Passo da Sincronização na Nuvem (Caso vínculo direto Google não dê certo) -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
-            <div style="font-weight:800; font-size:0.9rem; color:#1e293b; margin-bottom:4px;">
-              ☁️ Sincronização Alternativa na Nuvem (Passo a Passo)
+        <div style="margin-top:12px; border-top:1px solid #e2e8f0; padding-top:12px; display:flex; flex-direction:column; gap:10px;">
+          <!-- Conta & PIN -->
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px;">
+            <div style="font-weight:800; font-size:0.84rem; color:#1e293b; margin-bottom:8px;">
+              🔐 E-mail Titular &amp; PIN
             </div>
-            <p style="font-size:0.8rem; color:#64748b; line-height:1.4; margin-bottom:10px;">
-              Use esta opção <strong>apenas caso o botão principal "Conectar com Minha Conta Google" não funcione</strong> no seu aparelho:
-            </p>
-            <button type="button" class="btn-sm" style="width:100%; background:#2563eb; color:#fff;" onclick="openAppsScriptWizardModal()">
-              <i class="fa-solid fa-list-check"></i> Ver Passo a Passo (Nuvem)
-            </button>
-
-            <details style="margin-top:10px;">
-              <summary style="font-size:0.76rem; color:#64748b; cursor:pointer; font-weight:700;">
-                Configurar URL de Webhook Manual (Opcional)
-              </summary>
-              <div style="margin-top:8px;">
-                <input type="url" id="cfgGcalWebhookUrl" class="inp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;">
-                <div style="display:flex; gap:8px;">
-                  <button type="button" class="btn-sm" style="background:#0f172a; color:#fff;" onclick="saveGcalWebhook()">Salvar Webhook</button>
-                  <button type="button" class="btn-sm" style="background:#e2e8f0; color:#334155;" onclick="toggleAppsScriptGuide()">Código</button>
-                </div>
-                <div id="boxAppsScriptGuide" class="hidden" style="background:#1e293b; color:#f8fafc; border-radius:10px; padding:10px; margin-top:8px; font-family:monospace; font-size:0.72rem;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <span>Código Apps Script:</span>
-                    <button type="button" onclick="copyAppsScriptCode()" style="background:#3b82f6; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer;">Copiar</button>
-                  </div>
-                  <pre id="codeAppsScriptSnippet" style="white-space:pre-wrap; margin:0; max-height:100px; overflow-y:auto; color:#a5f3fc;">function doPost(e) { return ContentService.createTextOutput(JSON.stringify({success:true})); }</pre>
-                </div>
+            <div class="form-row-2-compact">
+              <div class="field" style="margin-bottom:0;">
+                <label>E-mail</label>
+                <input type="text" id="cfgLoginId" class="inp" placeholder="Seu e-mail" readonly style="background:#f1f5f9;">
               </div>
-            </details>
+              <div class="field" style="margin-bottom:0;">
+                <label>Trocar PIN</label>
+                <input type="password" id="cfgNovoPin" class="inp" inputmode="numeric" maxlength="6" placeholder="Manter atual">
+              </div>
+            </div>
           </div>
 
-          <!-- 5.2 Armazenamento na Nuvem / Planilha -->
-          <div id="cloudStorageCard" class="hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:16px; padding:14px;">
-            <div style="font-weight:800; font-size:0.9rem; color:#166534; margin-bottom:4px;">
+          <!-- Armazenamento na Nuvem / Planilha -->
+          <div id="cloudStorageCard" class="hidden" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:11px;">
+            <div style="font-weight:800; font-size:0.84rem; color:#166534; margin-bottom:2px;">
               ☁️ Banco de Dados na Nuvem Ativo
             </div>
-            <p style="font-size:0.8rem; color:#15803d; margin:0; line-height:1.45;">
-              Todos os seus serviços, clientes, horários e agendamentos são salvos automaticamente na nuvem com backup seguro — sem precisar de planilhas.
+            <p style="font-size:0.75rem; color:#15803d; margin:0; line-height:1.4;">
+              Serviços, clientes, horários e agendamentos salvos automaticamente com backup seguro.
             </p>
           </div>
-          <div id="sheetManageCard" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
-            <div style="font-weight:800; font-size:0.9rem; color:#1e293b; margin-bottom:4px;">
-              📊 Planilha Google Conectada (Banco de Dados)
+          <div id="sheetManageCard" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px;">
+            <div style="font-weight:800; font-size:0.84rem; color:#1e293b; margin-bottom:6px;">
+              📊 Planilha Google Conectada
             </div>
-            <p style="font-size:0.8rem; color:#64748b; margin-bottom:10px;">
-              Sua planilha é gerenciada automaticamente pela sua conta Google. Se desejar inspecionar ou trocar de planilha manualmente:
-            </p>
-            <input type="text" id="mySheetUrlInput" class="inp" readonly style="font-size:16px; margin-bottom:10px; background:#fff;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a id="mySheetOpenBtn" href="#" target="_blank" class="btn-sm" style="background:#059669; color:#fff;">
+            <input type="text" id="mySheetUrlInput" class="inp" readonly style="font-size:13px; min-height:36px; margin-bottom:8px; background:#fff;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a id="mySheetOpenBtn" href="#" target="_blank" class="btn-sm" style="background:#059669; color:#fff; min-height:36px;">
                 <i class="fa-solid fa-table"></i> Abrir Planilha
               </a>
               <a id="hdrSheetLink" href="#" target="_blank" class="hidden"></a>
             </div>
           </div>
 
-          <!-- 5.3 Conta & PIN Manual -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; padding:14px;">
-            <div style="font-weight:800; font-size:0.9rem; color:#1e293b; margin-bottom:10px;">
-              🔐 E-mail Titular & PIN
+          <!-- Sincronização Alternativa -->
+          <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 11px;">
+            <summary style="font-size:0.78rem; color:#475569; cursor:pointer; font-weight:700;">
+              ☁️ Sincronização Alternativa (Webhook Apps Script)
+            </summary>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn-sm" style="width:100%; background:#2563eb; color:#fff; min-height:36px; margin-bottom:8px;" onclick="openAppsScriptWizardModal()">
+                <i class="fa-solid fa-list-check"></i> Ver Passo a Passo
+              </button>
+              <input type="url" id="cfgGcalWebhookUrl" class="inp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:6px; min-height:38px; font-size:14px;">
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-sm" style="background:#0f172a; color:#fff; min-height:36px;" onclick="saveGcalWebhook()">Salvar Webhook</button>
+                <button type="button" class="btn-sm" style="background:#e2e8f0; color:#334155; min-height:36px;" onclick="toggleAppsScriptGuide()">Código</button>
+              </div>
+              <div id="boxAppsScriptGuide" class="hidden" style="background:#1e293b; color:#f8fafc; border-radius:10px; padding:9px; margin-top:8px; font-family:monospace; font-size:0.7rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                  <span>Código Apps Script:</span>
+                  <button type="button" onclick="copyAppsScriptCode()" style="background:#3b82f6; color:#fff; border:none; padding:3px 8px; border-radius:6px; cursor:pointer;">Copiar</button>
+                </div>
+                <pre id="codeAppsScriptSnippet" style="white-space:pre-wrap; margin:0; max-height:90px; overflow-y:auto; color:#a5f3fc;">function doPost(e) { return ContentService.createTextOutput(JSON.stringify({success:true})); }</pre>
+              </div>
             </div>
-            <div class="field">
-              <label>E-mail da Conta</label>
-              <input type="text" id="cfgLoginId" class="inp" placeholder="Seu e-mail" readonly style="background:#f1f5f9;">
-            </div>
-            <div class="field">
-              <label>Trocar PIN (Opcional)</label>
-              <input type="password" id="cfgNovoPin" class="inp" inputmode="numeric" maxlength="6" placeholder="Manter atual">
-            </div>
-          </div>
+          </details>
 
-          <!-- 5.4 Segurança & Sair -->
-          <button type="button" id="btnLogoutAll" class="btn-main" style="background:#f59e0b; box-shadow:none;" onclick="logoutAllDevices()">
-            <i class="fa-solid fa-shield-halved"></i> Sair de todos os dispositivos
-          </button>
-          <button type="button" class="btn-main" style="background:#dc2626; box-shadow:none;" onclick="logoutApp()">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair / Trocar de Conta Google
-          </button>
+          <!-- Segurança & Sair -->
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btnLogoutAll" class="btn-sm" style="background:#f59e0b; color:#fff; min-height:40px;" onclick="logoutAllDevices()">
+              <i class="fa-solid fa-shield-halved"></i> Sair de Tudo
+            </button>
+            <button type="button" class="btn-sm" style="background:#dc2626; color:#fff; min-height:40px;" onclick="logoutApp()">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta
+            </button>
+          </div>
         </div>
       </details>
 
       <!-- MODAL ASSISTENTE PASSO A PASSO APPS SCRIPT -->
       <div id="modalAppsScriptWizard" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px;">
-        <div style="background:#fff; border-radius:22px; max-width:460px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column;">
-          <div style="background:linear-gradient(135deg, #1e293b, #0f172a); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="margin:0; font-size:1rem; font-weight:700;">☁️ Passo a Passo: Sincronização na Nuvem</h3>
-            <button type="button" onclick="closeAppsScriptWizardModal()" style="background:none; border:none; color:#94a3b8; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <div style="background:#fff; border-radius:20px; max-width:460px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.25); overflow:hidden; max-height:90vh; display:flex; flex-direction:column;">
+          <div style="background:linear-gradient(135deg, #1e293b, #0f172a); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:0.96rem; font-weight:700;">☁️ Passo a Passo: Sincronização na Nuvem</h3>
+            <button type="button" onclick="closeAppsScriptWizardModal()" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">&times;</button>
           </div>
-          <div style="padding:18px; overflow-y:auto; line-height:1.45; font-size:0.85rem; color:#334155; display:flex; flex-direction:column; gap:12px;">
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px;">
+          <div style="padding:14px 16px; overflow-y:auto; line-height:1.4; font-size:0.82rem; color:#334155; display:flex; flex-direction:column; gap:10px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px;">
               <strong>1. Copie o Código Automático:</strong>
-              <button type="button" class="btn-sm" style="background:#10b981; color:#fff; width:100%; margin-top:8px;" onclick="copyAppsScriptMasterCode()">
+              <button type="button" class="btn-sm" style="background:#10b981; color:#fff; width:100%; margin-top:6px;" onclick="copyAppsScriptMasterCode()">
                 <i class="fa-solid fa-copy"></i> Copiar Código (1 Toque)
               </button>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px;">
               <strong>2. Abra sua Planilha no Computador:</strong>
-              <p style="font-size:0.78rem; color:#64748b; margin:4px 0 8px;">No menu superior da planilha, clique em <strong>Extensões &gt; Apps Script</strong>.</p>
+              <p style="font-size:0.76rem; color:#64748b; margin:4px 0 6px;">No menu superior da planilha, clique em <strong>Extensões &gt; Apps Script</strong>.</p>
               <button type="button" class="btn-sm" style="background:#3b82f6; color:#fff; width:100%;" onclick="openActiveSpreadsheetInNewTab()">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir Minha Planilha
               </button>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px;">
               <strong>3. Cole e Salve:</strong>
-              <p style="font-size:0.78rem; color:#64748b; margin-top:4px;">Cole o código no editor, clique em Salvar (💾), atualize a planilha e clique no menu <strong>💅 Nail Studio Pro &gt; Ativar Minha Google Agenda</strong>.</p>
+              <p style="font-size:0.76rem; color:#64748b; margin-top:4px;">Cole o código no editor, clique em Salvar (💾), atualize a planilha e clique no menu <strong>💅 Nail Studio Pro &gt; Ativar Minha Google Agenda</strong>.</p>
             </div>
           </div>
-          <div style="padding:12px 18px; background:#f8fafc; border-top:1px solid #e2e8f0;">
-            <button type="button" class="btn-main" style="min-height:44px; background:#0f172a;" onclick="closeAppsScriptWizardModal()">Fechar Passo a Passo</button>
+          <div style="padding:10px 16px; background:#f8fafc; border-top:1px solid #e2e8f0;">
+            <button type="button" class="btn-main" style="min-height:40px; background:#0f172a;" onclick="closeAppsScriptWizardModal()">Fechar</button>
           </div>
         </div>
       </div>
@@ -1537,42 +1962,44 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 5: MEU LINK DE AGENDAMENTO (PARA CLIENTES)                       -->
+    <!-- ABA 5: MEU LINK DE AGENDAMENTO (COMPACTO)                            -->
     <!-- =================================================================== -->
     <section id="tabShare" class="hidden">
       <div class="card-panel" style="text-align:center;">
-        <div style="width:60px; height:60px; border-radius:20px; background:var(--primary-soft); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.7rem; margin:0 auto 12px;">
-          <i class="fa-solid fa-link"></i>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:6px;">
+          <div style="width:36px; height:36px; border-radius:11px; background:var(--primary-soft); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.05rem;">
+            <i class="fa-solid fa-link"></i>
+          </div>
+          <h2 style="font-size:1.05rem; margin:0;">Link das Clientes</h2>
         </div>
-        <h2 style="font-size:1.22rem; margin-bottom:6px;">Link de Agendamento das Clientes</h2>
-        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px; line-height:1.45;">
-          Coloque este link na Bio do seu Instagram ou envie no WhatsApp. Suas clientes escolhem o serviço, o horário livre e pagam via Pix!
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px; line-height:1.35;">
+          Coloque na Bio do Instagram ou envie no WhatsApp para agendarem online.
         </p>
 
-        <input type="text" id="clientPageUrlInput" class="inp" readonly style="text-align:center; font-weight:700; margin-bottom:14px; background:#fff;">
+        <input type="text" id="clientPageUrlInput" class="inp" readonly style="text-align:center; font-weight:700; font-size:13px; min-height:38px; margin-bottom:10px; background:#fff;">
 
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <button type="button" onclick="shareClientLinkNative()" class="btn-main" style="box-shadow:0 8px 20px var(--primary-glow);">
-            <i class="fa-solid fa-share-nodes"></i> Compartilhar Meu Link
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:7px;">
+          <button type="button" onclick="shareClientLinkNative()" class="btn-main" style="min-height:40px; font-size:0.82rem; box-shadow:0 4px 12px var(--primary-glow);">
+            <i class="fa-solid fa-share-nodes"></i> Compartilhar
           </button>
-          <a id="whatsShareClientBtn" href="javascript:void(0)" onclick="shareClientLinkOnWhatsApp()" class="btn-main" style="background:#25d366; text-decoration:none; box-shadow:0 8px 20px rgba(37,211,102,0.25);">
-            <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;"></i> Enviar Meu Link no WhatsApp
+          <a id="whatsShareClientBtn" href="javascript:void(0)" onclick="shareClientLinkOnWhatsApp()" class="btn-main" style="min-height:40px; font-size:0.82rem; background:#25d366; text-decoration:none; box-shadow:0 4px 12px rgba(37,211,102,0.22);">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
           </a>
-          <div style="display:flex; gap:10px;">
-            <button type="button" class="btn-sm" style="background:var(--primary); color:#fff;" onclick="copyClientLink()">
-              <i class="fa-regular fa-copy"></i> Copiar Link
-            </button>
-            <a href="Pagina_Cliente.html" onclick="openClientPage(event)" class="btn-sm" style="background:var(--primary-soft); color:var(--primary-dark);">
-              <i class="fa-solid fa-eye"></i> Ver Página
-            </a>
-          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+          <button type="button" class="btn-sm" style="background:var(--primary-soft); color:var(--primary-dark); min-height:36px;" onclick="copyClientLink()">
+            <i class="fa-regular fa-copy"></i> Copiar Link
+          </button>
+          <a href="Pagina_Cliente.html" onclick="openClientPage(event)" class="btn-sm" style="background:#f1f5f9; color:#334155; min-height:36px;">
+            <i class="fa-solid fa-eye"></i> Ver Página
+          </a>
         </div>
 
-        <div style="margin-top:18px; padding-top:16px; border-top:1px dashed var(--border);">
-          <div style="font-weight:800; font-size:0.88rem; margin-bottom:8px;">QR Code do Studio (para bancada ou cartão)</div>
-          <div id="shareQrBox" style="display:inline-block; padding:12px; background:#fff; border:2px solid var(--border); border-radius:18px; margin-bottom:10px;"></div>
+        <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+          <div style="font-weight:800; font-size:0.8rem; margin-bottom:6px; color:var(--text-muted);">QR Code para bancada ou cartão</div>
+          <div id="shareQrBox" style="display:inline-block; padding:9px; background:#fff; border:1.5px solid var(--border); border-radius:14px; margin-bottom:8px;"></div>
           <div>
-            <button type="button" class="btn-sm" style="background:#f1f5f9; color:#334155;" onclick="downloadShareQr()">
+            <button type="button" class="btn-sm" style="background:#f1f5f9; color:#334155; min-height:36px;" onclick="downloadShareQr()">
               <i class="fa-solid fa-download"></i> Baixar QR Code
             </button>
           </div>
@@ -1630,8 +2057,60 @@
       setTimeout(() => t.style.display = 'none', 3400);
     }
 
-    function toggleBox(id) {
-      document.getElementById(id).classList.toggle('hidden');
+    function toggleBox(id, scrollIntoView = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      if (scrollIntoView && !el.classList.contains('hidden')) {
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      }
+    }
+
+    function openCategoryDrawer(focusInput = false) {
+      const srvBox = document.getElementById('boxSrvForm');
+      const catBox = document.getElementById('boxCatCrud');
+      if (!catBox) return;
+      const willOpen = focusInput || catBox.classList.contains('hidden');
+      if (willOpen) {
+        if (srvBox && !focusInput) srvBox.classList.add('hidden');
+        catBox.classList.remove('hidden');
+        setTimeout(() => {
+          catBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (focusInput) document.getElementById('catEditName')?.focus();
+        }, 40);
+      } else {
+        catBox.classList.add('hidden');
+      }
+    }
+
+    function openHorariosShortcut() {
+      const navBtns = document.querySelectorAll('.bottom-nav .nav-btn');
+      if (navBtns[4]) switchTab('tabConfig', navBtns[4]);
+      const horBtn = document.querySelector('#configSubNav .seg-btn[data-cfg-tab="horarios"]');
+      if (horBtn) setConfigSubtab('horarios', horBtn);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function quickFilterPixPending() {
+      if (agendaMode !== 'LISTA') {
+        const listBtn = document.querySelector('#agendaModeBar .seg-btn');
+        setAgendaMode('LISTA', listBtn);
+      }
+      const pixPill = document.querySelector('#agendaFilterPills .f-pill[data-filter="PIX_PENDENTE"]');
+      setAgendaFilter('PIX_PENDENTE', pixPill);
+    }
+
+    function fmtDuracao(min) {
+      const m = Number(min || 60);
+      if (m < 60) return m + 'm';
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return r ? `${h}h${String(r).padStart(2, '0')}` : `${h}h`;
+    }
+
+    function fmtPriceShort(v) {
+      const n = Number(v || 0);
+      return Number.isInteger(n) ? 'R$ ' + n : 'R$ ' + n.toFixed(2).replace('.', ',');
     }
 
     function showAuthMode(mode) {
@@ -2636,7 +3115,7 @@
       if (box.dataset.link === link) return;
       box.dataset.link = link;
       box.innerHTML = '';
-      try { new QRCode(box, { text: link, width: 170, height: 170 }); } catch (e) {}
+      try { new QRCode(box, { text: link, width: 144, height: 144 }); } catch (e) {}
     }
 
     function downloadShareQr() {
@@ -2718,49 +3197,52 @@
         const isPixWarn = !isBlock && !closed && ag.statusReserva !== 'CONCLUIDO' && String(ag.metodoPagamento || '').includes('PIX') && ag.statusPagamento !== 'PIX_CONFIRMADO';
         const el = document.createElement('div');
         el.className = 'booking-item' + (isPixWarn ? ' pix-warn' : '');
-        if (closed) el.style.opacity = '0.72';
+        if (closed) el.style.opacity = '0.68';
 
         let badge = '';
-        if (isBlock) badge = `<span class="badge b-cancel"><i class="fa-solid fa-ban"></i> Horário Bloqueado</span>`;
-        else if (ag.statusReserva === 'FALTOU') badge = `<span class="badge b-cancel"><i class="fa-solid fa-user-xmark"></i> Faltou</span>`;
-        else if (ag.statusReserva === 'CANCELADO') badge = `<span class="badge b-cancel">Cancelado (Vaga Livre)</span>`;
-        else if (ag.statusReserva === 'CONCLUIDO') badge = `<span class="badge b-ok"><i class="fa-solid fa-flag-checkered"></i> Concluído</span>`;
-        else if (ag.statusPagamento === 'CLIENTE_INFORMOU_PIX') badge = `<span class="badge b-warn"><i class="fa-brands fa-pix"></i> Cliente Avisou Pix • Validar!</span>`;
-        else if (ag.statusPagamento === 'AGUARDANDO_VALIDACAO_PIX') badge = `<span class="badge b-warn"><i class="fa-regular fa-clock"></i> Pix Pendente (${ag.metodoPagamento === 'PIX_SINAL_50' ? '50%' : 'Total'})</span>`;
-        else if (ag.statusPagamento === 'PIX_CONFIRMADO') badge = `<span class="badge b-ok"><i class="fa-solid fa-check-double"></i> Pix Validado</span>`;
-        else badge = `<span class="badge b-local">Pagar no Studio</span>`;
+        if (isBlock) badge = `<span class="badge b-cancel"><i class="fa-solid fa-lock"></i> Bloqueio</span>`;
+        else if (ag.statusReserva === 'FALTOU') badge = `<span class="badge b-cancel">Faltou</span>`;
+        else if (ag.statusReserva === 'CANCELADO') badge = `<span class="badge b-cancel">Cancelado</span>`;
+        else if (ag.statusReserva === 'CONCLUIDO') badge = `<span class="badge b-ok"><i class="fa-solid fa-check"></i> Concluído</span>`;
+        else if (ag.statusPagamento === 'CLIENTE_INFORMOU_PIX') badge = `<span class="badge b-warn"><i class="fa-brands fa-pix"></i> Validar Pix!</span>`;
+        else if (ag.statusPagamento === 'AGUARDANDO_VALIDACAO_PIX') badge = `<span class="badge b-warn">Pix ${ag.metodoPagamento === 'PIX_SINAL_50' ? '50%' : 'Pend.'}</span>`;
+        else if (ag.statusPagamento === 'PIX_CONFIRMADO') badge = `<span class="badge b-ok"><i class="fa-solid fa-check-double"></i> Pix OK</span>`;
+        else if (isPixWarn) badge = `<span class="badge b-warn"><i class="fa-brands fa-pix"></i> Pix ${ag.metodoPagamento === 'PIX_SINAL_50' ? '50%' : 'Pend.'}</span>`;
+        else badge = `<span class="badge b-local">No Studio</span>`;
 
         const dFmt = fmtBr(ag.data);
+        const dShort = dFmt.slice(0, 5);
         const wMsg = encodeURIComponent(`Olá ${ag.clienteNome}! Aqui é do ${dashState.studio.nome}. Confirmando seu horário de *${ag.servicoNome}* dia ${dFmt} às ${ag.horaInicio} 💅✨`);
         const nota = ag.observacoes || ag.nota || '';
+        const payShort = isBlock ? '' : (String(ag.metodoPagamento || '').includes('PIX') ? 'Pix' : 'No Studio');
+
+        const hasActions = isPixWarn || (!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO') || (!isBlock && ag.clienteWhatsApp) || (!isBlock && ag.statusReserva !== 'CONCLUIDO') || !isBlock || !closed;
 
         el.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; gap:10px; align-items:flex-start; min-width:0; flex:1;">
-              ${isBlock
-                ? '<div style="width:44px; height:44px; border-radius:12px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b; flex-shrink:0;"><i class="fa-solid fa-lock"></i></div>'
-                : `<img class="bk-thumb" src="${esc(bookingThumb(ag))}" alt="" loading="lazy" style="width:44px; height:44px; border-radius:12px; object-fit:cover; background:var(--primary-soft); flex-shrink:0;">`}
-              <div style="min-width:0;">
-                <div style="font-weight:800; font-size:0.95rem;">${esc(ag.clienteNome)}</div>
-                <div style="font-size:0.79rem; color:var(--text-muted);"><i class="fa-regular fa-calendar"></i> <strong>${esc(dFmt)}</strong> • <strong>${esc(ag.horaInicio)} às ${esc(ag.horaFim)}</strong></div>
-                <div style="font-size:0.81rem; font-weight:700; color:var(--primary-dark); margin-top:2px;">${esc(ag.servicoNome)} ${!isBlock ? '• ' + money(ag.valor) : ''}</div>
-                ${nota ? `<div style="font-size:0.76rem; color:#475569; margin-top:3px;"><i class="fa-regular fa-note-sticky"></i> ${esc(nota)}</div>` : ''}
-              </div>
-            </div>
+          <div class="bk-top">
+            <span class="bk-time-pill">${esc(dShort)} • ${esc(ag.horaInicio)}</span>
+            <div class="bk-name">${isBlock ? '🔒 ' : ''}${esc(ag.clienteNome)}</div>
             ${badge}
           </div>
-          <div class="btn-row">
-            ${isPixWarn ? `<button class="btn-sm" style="background:#10b981; color:#fff;" data-act="booking" data-id="${esc(ag.id)}" data-op="VALIDAR_PIX"><i class="fa-solid fa-check"></i> Validar Pix</button>` : ''}
-            ${!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO' ? `<button class="btn-sm" style="background:#0ea5e9; color:#fff;" data-act="booking" data-id="${esc(ag.id)}" data-op="CONCLUIR_ATENDIMENTO"><i class="fa-solid fa-check-double"></i> Concluir</button>` : ''}
-            ${!isBlock && ag.clienteWhatsApp ? `<a href="${esc(waLink(ag.clienteWhatsApp, wMsg))}" data-act="wa" data-phone="${esc(ag.clienteWhatsApp)}" data-text="${esc(wMsg)}" class="btn-sm" style="background:#25d366; color:#fff;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
-            ${!isBlock && ag.statusReserva !== 'CONCLUIDO' ? `<button class="btn-sm" style="background:#e0e7ff; color:#3730a3;" data-act="booking-reschedule" data-id="${esc(ag.id)}"><i class="fa-solid fa-calendar-day"></i> Reagendar</button>` : ''}
-            ${!isBlock ? `<button class="btn-sm" style="background:#f1f5f9; color:#334155;" data-act="booking-note" data-id="${esc(ag.id)}"><i class="fa-regular fa-note-sticky"></i> Obs.</button>` : ''}
-            ${!closed ? `<a href="${esc(buildGoogleCalendarUrl(ag, dashState.studio.nome))}" target="_blank" class="btn-sm" style="background:#3b82f6; color:#fff;"><i class="fa-regular fa-calendar-plus"></i> Agenda</a>` : ''}
-            ${!closed && ag.statusReserva !== 'CONCLUIDO' ? `<button class="btn-sm" style="background:#fee2e2; color:#b91c1c;" data-act="booking" data-id="${esc(ag.id)}" data-op="CANCELAR_RESERVA"><i class="fa-solid fa-xmark"></i> Liberar Vaga</button>` : ''}
+          <div class="bk-meta">
+            <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <strong style="color:var(--primary-dark);">${esc(ag.servicoNome)}</strong>${!isBlock ? ` • ${fmtPriceShort(ag.valor)} • ${payShort}` : ` • até ${esc(ag.horaFim)}`}
+            </span>
+            ${!isBlock && ag.horaFim ? `<span style="font-size:0.7rem; flex-shrink:0; white-space:nowrap;">${esc(ag.horaInicio)}–${esc(ag.horaFim)}</span>` : ''}
           </div>
+          ${nota ? `<div style="font-size:0.72rem; color:#475569; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><i class="fa-regular fa-note-sticky"></i> ${esc(nota)}</div>` : ''}
+          ${hasActions ? `<div class="bk-actions">
+            ${isPixWarn ? `<button type="button" class="bk-act-pill" style="background:#10b981; color:#fff;" data-act="booking" data-id="${esc(ag.id)}" data-op="VALIDAR_PIX"><i class="fa-solid fa-check"></i> Validar Pix</button>` : ''}
+            ${!isBlock && !closed && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-pill" style="background:#0ea5e9; color:#fff;" data-act="booking" data-id="${esc(ag.id)}" data-op="CONCLUIR_ATENDIMENTO"><i class="fa-solid fa-check-double"></i> Concluir</button>` : ''}
+            ${!isBlock && ag.clienteWhatsApp ? `<a href="${esc(waLink(ag.clienteWhatsApp, wMsg))}" data-act="wa" data-phone="${esc(ag.clienteWhatsApp)}" data-text="${esc(wMsg)}" class="bk-act-pill" style="background:#25d366; color:#fff;" title="Chamar no WhatsApp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
+            <div class="bk-act-icons">
+              ${!isBlock && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-icon" style="background:#e0e7ff; color:#3730a3;" data-act="booking-reschedule" data-id="${esc(ag.id)}" title="Reagendar" aria-label="Reagendar"><i class="fa-solid fa-calendar-day"></i></button>` : ''}
+              ${!isBlock ? `<button type="button" class="bk-act-icon" style="background:#f1f5f9; color:#334155;" data-act="booking-note" data-id="${esc(ag.id)}" title="Observação" aria-label="Observação"><i class="fa-regular fa-note-sticky"></i></button>` : ''}
+              ${!closed ? `<a href="${esc(buildGoogleCalendarUrl(ag, dashState.studio.nome))}" target="_blank" class="bk-act-icon" style="background:#dbeafe; color:#1d4ed8;" title="Google Agenda" aria-label="Google Agenda"><i class="fa-regular fa-calendar-plus"></i></a>` : ''}
+              ${!closed && ag.statusReserva !== 'CONCLUIDO' ? `<button type="button" class="bk-act-icon" style="background:#fee2e2; color:#b91c1c;" data-act="booking" data-id="${esc(ag.id)}" data-op="CANCELAR_RESERVA" title="Liberar Vaga" aria-label="Liberar Vaga"><i class="fa-solid fa-xmark"></i></button>` : ''}
+            </div>
+          </div>` : ''}
         `;
-        const imgEl = el.querySelector('.bk-thumb');
-        if (imgEl && window.NailBrand) NailBrand.attachFallback(imgEl, '', ag.servicoNome);
         bList.appendChild(el);
       });
     }
@@ -2896,38 +3378,47 @@
         nudge.classList.toggle('hidden', !semFoto.length);
         if (semFoto.length) {
           const firstIdx = catalogo.indexOf(semFoto[0]);
-          nudge.innerHTML = `📸 <strong>${semFoto.length} serviço(s) sem foto real.</strong> Clientes agendam mais quando veem unhas que você fez — adicione fotos dos seus trabalhos!
-            <button type="button" class="btn-sm" data-act="srv-edit" data-idx="${firstIdx}" style="margin-top:8px; width:100%; background:#ea580c; color:#fff;"><i class="fa-solid fa-camera"></i> Adicionar fotos em “${esc(semFoto[0].nome)}”</button>`;
+          nudge.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="min-width:0;">📸 <strong>${semFoto.length}</strong> sem foto real</span>
+            <button type="button" data-act="srv-edit" data-idx="${firstIdx}" style="height:28px; padding:0 10px; border:none; border-radius:8px; background:#ea580c; color:#fff; font-size:0.72rem; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0;"><i class="fa-solid fa-camera"></i> + Foto</button>
+          </div>`;
         }
       }
 
       renderedCatalogo = catalogo;
       catalogo.forEach((s, idx) => {
         const item = document.createElement('div');
-        item.className = 'booking-item';
-        if (!s.ativo) item.style.opacity = '0.65';
+        item.className = 'srv-row';
+        if (!s.ativo) item.style.opacity = '0.58';
         const nFotos = window.NailBrand ? NailBrand.ownPhotos(s).length : (s.fotoUrl ? 1 : 0);
         const photoSrc = window.NailBrand ? NailBrand.servicePhoto(s) : (s.fotoUrl || '');
-        const fotoBadge = nFotos
-          ? `<span class="badge b-local"><i class="fa-solid fa-camera"></i> ${nFotos} foto${nFotos > 1 ? 's' : ''}</span>`
-          : `<span class="badge b-warn"><i class="fa-solid fa-camera"></i> Sem foto</span>`;
+        const fotoMini = nFotos
+          ? `<span class="srv-photo-badge"><i class="fa-solid fa-camera" style="font-size:0.5rem;"></i>${nFotos}</span>`
+          : `<span class="srv-photo-badge no-photo" title="Sem foto">0</span>`;
         item.innerHTML = `
-          <div style="display:flex; align-items:center; gap:12px;">
-            <img class="srv-thumb" src="${esc(photoSrc)}" alt="" loading="lazy" data-act="srv-edit" data-idx="${idx}" style="width:56px; height:56px; border-radius:14px; object-fit:cover; background:var(--primary-soft); cursor:pointer;">
-            <div style="flex:1; min-width:0;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span style="font-weight:800; font-size:0.94rem;">${esc(s.nome)}</span>
-                <span class="badge ${s.ativo ? 'b-ok' : 'b-cancel'}">${s.ativo ? 'Visível' : 'Pausado'}</span>
-                ${fotoBadge}
-              </div>
-              <div style="font-size:0.78rem; color:var(--text-muted); display:flex; align-items:center; gap:5px; flex-wrap:wrap;">R$ ${Number(s.preco).toFixed(2).replace('.', ',')} • ${esc(s.duracaoMin)} min • ${window.NailBrand ? NailBrand.iconHtml(s.categoria, 16) : ''}<strong>${esc(s.categoria)}</strong></div>
+          <div class="srv-thumb-wrap" data-act="srv-edit" data-idx="${idx}" title="Editar serviço">
+            <img class="srv-thumb" src="${esc(photoSrc)}" alt="" loading="lazy">
+            ${fotoMini}
+          </div>
+          <div style="flex:1; min-width:0;" data-act="srv-edit" data-idx="${idx}">
+            <div style="display:flex; align-items:flex-start; gap:5px; min-width:0;">
+              <span class="srv-title" style="flex:1; min-width:0;">${esc(s.nome)}</span>
+              ${!s.ativo ? '<span class="badge b-cancel" style="padding:1px 5px; font-size:0.56rem; margin-top:1px;">Pausado</span>' : ''}
+            </div>
+            <div style="font-size:0.73rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
+              <strong style="color:var(--primary-dark);">${fmtPriceShort(s.preco)}</strong> • ${fmtDuracao(s.duracaoMin)} • ${esc(s.categoria)}
             </div>
           </div>
-          <div class="btn-row">
-            <button class="btn-sm" style="background:var(--primary-soft); color:var(--primary-dark);" data-act="srv-edit" data-idx="${idx}"><i class="fa-solid fa-pen"></i> Editar</button>
-            <button class="btn-sm" style="background:#e0e7ff; color:#3730a3;" data-act="srv-dup" data-idx="${idx}"><i class="fa-regular fa-copy"></i> Duplicar</button>
-            <button class="btn-sm" style="background:#fef3c7; color:#b45309;" data-act="srv-toggle" data-id="${esc(s.id)}"><i class="fa-solid ${s.ativo ? 'fa-eye-slash' : 'fa-eye'}"></i> ${s.ativo ? 'Pausar' : 'Ativar'}</button>
-            <button class="btn-sm" style="background:#fee2e2; color:#b91c1c;" data-act="srv-del" data-id="${esc(s.id)}"><i class="fa-solid fa-trash"></i></button>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            <button type="button" class="srv-icon-btn" style="background:var(--primary-soft); color:var(--primary-dark);" data-act="srv-edit" data-idx="${idx}" title="Editar" aria-label="Editar">
+              <i class="fa-solid fa-pen"></i><span class="sr-only">Editar</span>
+            </button>
+            <button type="button" class="srv-icon-btn" style="background:${s.ativo ? '#fef3c7' : '#d1fae5'}; color:${s.ativo ? '#b45309' : '#065f46'};" data-act="srv-toggle" data-id="${esc(s.id)}" title="${s.ativo ? 'Pausar' : 'Ativar'}" aria-label="${s.ativo ? 'Pausar' : 'Ativar'}">
+              <i class="fa-solid ${s.ativo ? 'fa-eye' : 'fa-eye-slash'}"></i><span class="sr-only">${s.ativo ? 'Pausar' : 'Ativar'}</span>
+            </button>
+            <button type="button" class="srv-icon-btn" style="background:#fee2e2; color:#b91c1c;" data-act="srv-del" data-id="${esc(s.id)}" title="Excluir" aria-label="Excluir">
+              <i class="fa-solid fa-trash"></i><span class="sr-only">Excluir</span>
+            </button>
           </div>
         `;
         const imgEl = item.querySelector('.srv-thumb');
@@ -2979,24 +3470,26 @@
       clients.forEach(c => {
         const [y, m, d] = String(c.lastDate || '').split('-');
         const dFmt = d ? `${d}/${m}/${y}` : c.lastDate;
+        const dShort = d ? `${d}/${m}` : dFmt;
         const needsMaint = c.daysAgo >= 15;
         const msg = encodeURIComponent(`Olá ${c.nome}! Tudo bem? Aqui é do ${studioNome} 💅 Passando para lembrar que já está chegando o período de manutenção do seu *${c.lastSrv}* (último atendimento em ${dFmt}). Vamos garantir seu horário desta semana?`);
         const el = document.createElement('div');
-        el.className = 'booking-item' + (needsMaint ? ' pix-warn' : '');
+        el.className = 'crm-row' + (needsMaint ? ' pix-warn' : '');
         const daysBadge = needsMaint
-          ? `<span class="badge b-warn"><i class="fa-solid fa-bell"></i> Há ${c.daysAgo} dias • Chamar p/ Manutenção!</span>`
-          : (c.daysAgo >= 0 ? `<span class="badge b-ok">Atendida há ${c.daysAgo} dia(s)</span>` : `<span class="badge b-local">Agendada para ${esc(dFmt)}</span>`);
+          ? `<span class="badge b-warn"><i class="fa-solid fa-bell"></i> ${c.daysAgo}d</span>`
+          : (c.daysAgo >= 0 ? `<span class="badge b-ok">${c.daysAgo}d</span>` : `<span class="badge b-local">${esc(dShort)}</span>`);
 
         el.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-            <div>
-              <div style="font-weight:800; font-size:0.95rem;">${esc(c.nome)}</div>
-              <div style="font-size:0.78rem; color:var(--text-muted);">Último: <strong>${esc(c.lastSrv)}</strong> (${esc(dFmt)})</div>
-              <div style="font-size:0.78rem; color:var(--primary-dark); font-weight:800;">${c.count} atendimento(s) • Total: R$ ${c.total.toFixed(2).replace('.', ',')}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+              <span style="font-weight:800; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(c.nome)}</span>
+              ${daysBadge}
             </div>
-            ${daysBadge}
+            <div style="font-size:0.74rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
+              ${esc(c.lastSrv)} • ${esc(dShort)} • <strong style="color:var(--primary-dark);">${c.count}x (${fmtPriceShort(c.total)})</strong>
+            </div>
           </div>
-          ${c.whats ? `<div class="btn-row"><a href="${esc(waLink(c.whats, msg))}" data-act="wa" data-phone="${esc(c.whats)}" data-text="${esc(msg)}" class="btn-sm" style="background:#25d366; color:#fff;"><i class="fa-brands fa-whatsapp"></i> Chamar p/ Manutenção no WhatsApp</a></div>` : ''}
+          ${c.whats ? `<a href="${esc(waLink(c.whats, msg))}" data-act="wa" data-phone="${esc(c.whats)}" data-text="${esc(msg)}" class="bk-act-pill" style="background:#25d366; color:#fff; height:34px; padding:0 10px;" title="Chamar no WhatsApp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
         `;
         box.appendChild(el);
       });
@@ -3228,12 +3721,19 @@
 
     function openNewServiceForm() {
       clearSrvForm();
+      const catBox = document.getElementById('boxCatCrud');
+      if (catBox) catBox.classList.add('hidden');
+      const dupBtn = document.getElementById('btnDupCurrentSrv');
+      if (dupBtn) dupBtn.classList.add('hidden');
       const titleEl = document.getElementById('srvFormTitle');
       if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:var(--primary)"></i> Novo Procedimento';
       const box = document.getElementById('boxSrvForm');
       if (box) {
         box.classList.remove('hidden');
-        setTimeout(() => document.getElementById('srvNome')?.focus(), 100);
+        setTimeout(() => {
+          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('srvNome')?.focus();
+        }, 60);
       }
     }
 
@@ -3244,8 +3744,12 @@
     }
 
     function editSrv(s) {
+      const catBox = document.getElementById('boxCatCrud');
+      if (catBox) catBox.classList.add('hidden');
       const box = document.getElementById('boxSrvForm');
       if (box) box.classList.remove('hidden');
+      const dupBtn = document.getElementById('btnDupCurrentSrv');
+      if (dupBtn) dupBtn.classList.remove('hidden');
       const titleEl = document.getElementById('srvFormTitle');
       if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-pen" style="color:var(--primary)"></i> Editar Procedimento';
       document.getElementById('srvId').value = s.id;
@@ -3256,13 +3760,23 @@
       document.getElementById('srvFotoUrl').value = '';
       loadServicePhotosIntoForm(s);
       document.getElementById('srvDesc').value = s.descricao;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showToast('Editando: ' + s.nome);
     }
 
+    function duplicateEditingSrv() {
+      const id = document.getElementById('srvId').value.trim();
+      const s = (dashState.catalogo || []).find(x => x.id === id);
+      if (s) duplicateSrv(s);
+    }
+
     function duplicateSrv(s) {
+      const catBox = document.getElementById('boxCatCrud');
+      if (catBox) catBox.classList.add('hidden');
       const box = document.getElementById('boxSrvForm');
       if (box) box.classList.remove('hidden');
+      const dupBtn = document.getElementById('btnDupCurrentSrv');
+      if (dupBtn) dupBtn.classList.add('hidden');
       const titleEl = document.getElementById('srvFormTitle');
       if (titleEl) titleEl.innerHTML = '<i class="fa-regular fa-copy" style="color:var(--primary)"></i> Duplicar Procedimento';
       document.getElementById('srvId').value = '';
@@ -3273,7 +3787,7 @@
       document.getElementById('srvFotoUrl').value = '';
       loadServicePhotosIntoForm(s);
       document.getElementById('srvDesc').value = s.descricao;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       showToast('Pronto para salvar cópia!');
     }
 
@@ -3529,6 +4043,9 @@
     const WEEK_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
     const WEEK_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     let weekEditorDirty = false;
+    let weekDraft = {};
+    let selectedWeekDay = 1;
+    let weekDayMode = {};
     let renderedSpecials = [];
 
     function getWeeklyFromDash(data) {
@@ -3557,8 +4074,20 @@
       return Array.isArray(list) ? list : Object.values(list);
     }
 
+    function normalizeWeekDay(src) {
+      src = src || {};
+      return {
+        ativo: !!src.ativo,
+        inicio: src.inicio || '09:00',
+        fim: src.fim || '19:00',
+        pausaInicio: src.pausaInicio || src.almocoInicio || '',
+        pausaFim: src.pausaFim || src.almocoFim || '',
+        horarios: parseTimesList(src.horarios)
+      };
+    }
+
     function weekSummary(r) {
-      if (!r.ativo) return 'Fechado';
+      if (!r.ativo) return 'Folga';
       const fix = parseTimesList(r.horarios);
       if (fix.length) return 'Fixos: ' + fix.join(' · ');
       const pIni = r.pausaInicio || r.almocoInicio || '';
@@ -3566,108 +4095,198 @@
       return (r.inicio || '09:00') + '–' + (r.fim || '19:00') + (pIni && pFim ? ` • pausa ${pIni}–${pFim}` : '');
     }
 
+    function updateWeekOpenBadge() {
+      const badge = document.getElementById('weekOpenCountBadge');
+      if (!badge) return;
+      const openCount = WEEK_ORDER.filter(d => weekDraft[String(d)] && weekDraft[String(d)].ativo).length;
+      badge.textContent = `${openCount}/7 abertos`;
+      badge.className = 'badge ' + (openCount ? 'b-ok' : 'b-cancel');
+    }
+
     function renderWeekEditor(semana) {
       const box = document.getElementById('weekEditor');
-      if (!box || weekEditorDirty) return;
-      box.innerHTML = '';
-      WEEK_ORDER.forEach(d => {
-        const src = (semana && (semana[String(d)] || semana[d])) || {};
-        const r = {
-          ativo: !!src.ativo,
-          inicio: src.inicio || '09:00',
-          fim: src.fim || '19:00',
-          pausaInicio: src.pausaInicio || src.almocoInicio || '',
-          pausaFim: src.pausaFim || src.almocoFim || '',
-          horarios: parseTimesList(src.horarios).join(', ')
-        };
-        const row = document.createElement('div');
-        row.className = 'wk-row' + (r.ativo ? '' : ' off');
-        row.dataset.d = String(d);
-        const hasExtra = !!(r.pausaInicio || r.horarios);
-        row.innerHTML = `
-          <div class="wk-head">
-            <label><input type="checkbox" class="wk-ativo" ${r.ativo ? 'checked' : ''}> ${WEEK_NAMES[d]}</label>
-            <span class="wk-summary">${esc(weekSummary(r))}</span>
-          </div>
-          <div class="wk-body ${r.ativo ? '' : 'hidden'}">
-            <div class="form-row-2">
-              <div class="field"><label>Abre</label><input type="time" class="inp wk-ini" value="${esc(r.inicio)}"></div>
-              <div class="field"><label>Fecha</label><input type="time" class="inp wk-fim" value="${esc(r.fim)}"></div>
+      if (!box) return;
+      if (!weekEditorDirty || !Object.keys(weekDraft).length) {
+        const next = {};
+        for (let d = 0; d < 7; d++) {
+          next[String(d)] = normalizeWeekDay(semana && (semana[String(d)] || semana[d]));
+        }
+        weekDraft = next;
+        weekDayMode = {};
+      }
+      renderWeekEditorUI();
+    }
+
+    function renderWeekEditorUI() {
+      const box = document.getElementById('weekEditor');
+      if (!box) return;
+      const d = selectedWeekDay;
+      const r = weekDraft[String(d)] || normalizeWeekDay({});
+      const mode = weekDayMode[d] || (r.horarios.length ? 'fixed' : 'range');
+      updateWeekOpenBadge();
+
+      const chipsHtml = WEEK_ORDER.map(day => {
+        const info = weekDraft[String(day)] || normalizeWeekDay({});
+        const isSel = day === d;
+        return `<button type="button" class="wk-chip${info.ativo ? '' : ' off'}${isSel ? ' selected' : ''}" data-act="wk-select-day" data-day="${day}" aria-pressed="${isSel ? 'true' : 'false'}">
+          <span>${WEEK_SHORT[day]}</span>
+          <span class="wk-dot"></span>
+        </button>`;
+      }).join('');
+
+      let bodyHtml = '';
+      if (!r.ativo) {
+        bodyHtml = `<div style="font-size:0.78rem; color:var(--text-muted); padding:4px 2px;">Folga — clientes não veem ${esc(WEEK_NAMES[d])} disponível.</div>`;
+      } else {
+        const modeBar = `<div class="wk-mode-bar">
+          <button type="button" class="wk-mode-btn ${mode === 'range' ? 'active' : ''}" data-act="wk-mode" data-mode="range"><i class="fa-regular fa-clock"></i> Faixa horária</button>
+          <button type="button" class="wk-mode-btn ${mode === 'fixed' ? 'active' : ''}" data-act="wk-mode" data-mode="fixed"><i class="fa-solid fa-list-ol"></i> Horários fixos${r.horarios.length ? ` (${r.horarios.length})` : ''}</button>
+        </div>`;
+
+        if (mode === 'range') {
+          bodyHtml = `${modeBar}
+            <div class="form-row-2-compact">
+              <div class="field"><label>Abre</label><input type="time" id="wkInpIni" class="inp" value="${esc(r.inicio)}"></div>
+              <div class="field"><label>Fecha</label><input type="time" id="wkInpFim" class="inp" value="${esc(r.fim)}"></div>
             </div>
-            <details ${hasExtra ? 'open' : ''}>
-              <summary>☕ Pausa e horários fixos</summary>
-              <div class="form-row-2">
-                <div class="field"><label>Pausa início</label><input type="time" class="inp wk-pini" value="${esc(r.pausaInicio)}"></div>
-                <div class="field"><label>Pausa fim</label><input type="time" class="inp wk-pfim" value="${esc(r.pausaFim)}"></div>
-              </div>
-              <div class="field">
-                <label>Ou horários fixos só deste dia (opcional)</label>
-                <input type="text" class="inp wk-fixos" placeholder="Ex: 08:00, 10:30, 13:00" value="${esc(r.horarios)}">
-                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Se preenchido, as clientes só veem esses horários neste dia.</div>
-              </div>
-            </details>
-            <button type="button" class="btn-sm" data-act="wk-copy-weekdays" data-day="${d}" style="width:100%; height:36px; margin-top:6px; background:#f1f5f9; color:#334155; font-size:0.75rem;">
-              <i class="fa-regular fa-copy"></i> Copiar ${WEEK_NAMES[d]} para Seg–Sex
+            <div class="form-row-2-compact">
+              <div class="field" style="margin-bottom:0;"><label>Pausa (opc.)</label><input type="time" id="wkInpPini" class="inp" value="${esc(r.pausaInicio)}"></div>
+              <div class="field" style="margin-bottom:0;"><label>até</label><input type="time" id="wkInpPfim" class="inp" value="${esc(r.pausaFim)}"></div>
+            </div>
+            ${r.horarios.length ? `<div style="margin-top:8px; padding:6px 8px; border-radius:9px; background:#fef3c7; color:#92400e; font-size:0.72rem; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span>⚠️ ${r.horarios.length} horário(s) fixo(s) ativos</span>
+              <button type="button" data-act="wk-clear-fix" style="border:none; background:#fff; color:#92400e; font-size:0.7rem; font-weight:800; padding:3px 7px; border-radius:7px; cursor:pointer; white-space:nowrap;">Usar faixa</button>
+            </div>` : ''}`;
+        } else {
+          const fixChips = r.horarios.length
+            ? r.horarios.map(t => `<span class="wk-fix-chip">${esc(t)}<button type="button" data-act="wk-del-fix" data-time="${esc(t)}" aria-label="Remover ${esc(t)}">&times;</button></span>`).join('')
+            : '<span style="font-size:0.73rem; color:var(--text-muted);">Adicione horários exatos (ex.: 08:00, 10:30, 13:00).</span>';
+          bodyHtml = `${modeBar}
+            <div class="wk-fix-list">${fixChips}</div>
+            <div class="wk-fix-add">
+              <input type="time" id="wkNewFixTime" class="inp" value="09:00">
+              <button type="button" data-act="wk-add-fix"><i class="fa-solid fa-plus"></i> Adicionar</button>
+            </div>
+            ${r.horarios.length ? `<div style="margin-top:6px; text-align:right;"><button type="button" data-act="wk-clear-fix" style="background:none; border:none; color:var(--text-muted); font-size:0.71rem; font-weight:700; cursor:pointer; text-decoration:underline;">Limpar fixos e usar faixa</button></div>` : ''}`;
+        }
+      }
+
+      box.innerHTML = `
+        <div class="wk-chips">${chipsHtml}</div>
+        <div class="wk-card">
+          <div class="wk-card-top">
+            <label class="wk-toggle">
+              <input type="checkbox" id="wkActiveChk" ${r.ativo ? 'checked' : ''}>
+              <span>${esc(WEEK_NAMES[d])} <small style="font-weight:700; color:${r.ativo ? '#059669' : '#64748b'};">(${r.ativo ? 'Aberto' : 'Folga'})</small></span>
+            </label>
+            <button type="button" class="wk-copy-link" data-act="wk-copy-weekdays" data-day="${d}">
+              <i class="fa-regular fa-copy"></i> Copiar p/ Seg–Sex
             </button>
-          </div>`;
-        const chk = row.querySelector('.wk-ativo');
+          </div>
+          ${bodyHtml}
+          <div class="wk-week-summary">
+            <span id="wkDaySummaryText">${esc(WEEK_SHORT[d])}: ${esc(weekSummary(r))}</span>
+            ${weekEditorDirty ? '<span style="color:var(--primary); font-weight:800;">• Alterações não salvas</span>' : ''}
+          </div>
+        </div>`;
+
+      const chk = document.getElementById('wkActiveChk');
+      if (chk) {
         chk.onchange = () => {
-          row.classList.toggle('off', !chk.checked);
-          row.querySelector('.wk-body').classList.toggle('hidden', !chk.checked);
+          weekDraft[String(d)].ativo = chk.checked;
           weekEditorDirty = true;
-          refreshWeekSummary(row);
+          renderWeekEditorUI();
         };
-        row.querySelectorAll('input:not(.wk-ativo)').forEach(inp => inp.addEventListener('input', () => {
+      }
+      const bindField = (id, key) => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        inp.addEventListener('input', () => {
+          weekDraft[String(d)][key] = inp.value || (key === 'inicio' ? '09:00' : (key === 'fim' ? '19:00' : ''));
           weekEditorDirty = true;
-          refreshWeekSummary(row);
-        }));
-        box.appendChild(row);
-      });
-    }
-
-    function readWeekRow(row) {
-      const fixos = parseTimesList(row.querySelector('.wk-fixos').value);
-      return {
-        ativo: row.querySelector('.wk-ativo').checked,
-        inicio: row.querySelector('.wk-ini').value || '09:00',
-        fim: row.querySelector('.wk-fim').value || '19:00',
-        pausaInicio: row.querySelector('.wk-pini').value || '',
-        pausaFim: row.querySelector('.wk-pfim').value || '',
-        horarios: fixos
+          const sumEl = document.getElementById('wkDaySummaryText');
+          if (sumEl) sumEl.textContent = `${WEEK_SHORT[d]}: ${weekSummary(weekDraft[String(d)])}`;
+        });
       };
+      bindField('wkInpIni', 'inicio');
+      bindField('wkInpFim', 'fim');
+      bindField('wkInpPini', 'pausaInicio');
+      bindField('wkInpPfim', 'pausaFim');
+
+      const newFix = document.getElementById('wkNewFixTime');
+      if (newFix) {
+        newFix.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); addFixedTimeToSelectedDay(); }
+        });
+      }
     }
 
-    function refreshWeekSummary(row) {
-      row.querySelector('.wk-summary').textContent = weekSummary(readWeekRow(row));
+    function selectWeekDay(day) {
+      selectedWeekDay = Number(day);
+      renderWeekEditorUI();
+    }
+
+    function setWeekDaySubMode(mode) {
+      weekDayMode[selectedWeekDay] = mode;
+      renderWeekEditorUI();
+    }
+
+    function addFixedTimeToSelectedDay() {
+      const inp = document.getElementById('wkNewFixTime');
+      const val = inp ? inp.value : '';
+      const parsed = parseTimesList([val]);
+      if (!parsed.length) return showToast('Escolha um horário válido.');
+      const cur = weekDraft[String(selectedWeekDay)] || normalizeWeekDay({});
+      cur.horarios = parseTimesList([...cur.horarios, ...parsed]);
+      weekDraft[String(selectedWeekDay)] = cur;
+      weekDayMode[selectedWeekDay] = 'fixed';
+      weekEditorDirty = true;
+      renderWeekEditorUI();
+    }
+
+    function removeFixedTimeFromSelectedDay(t) {
+      const cur = weekDraft[String(selectedWeekDay)];
+      if (!cur) return;
+      cur.horarios = cur.horarios.filter(x => x !== t);
+      weekEditorDirty = true;
+      renderWeekEditorUI();
+    }
+
+    function clearFixedTimesOnSelectedDay() {
+      const cur = weekDraft[String(selectedWeekDay)];
+      if (!cur) return;
+      cur.horarios = [];
+      weekDayMode[selectedWeekDay] = 'range';
+      weekEditorDirty = true;
+      renderWeekEditorUI();
     }
 
     function collectWeek() {
+      const fallback = getWeeklyFromDash();
       const out = {};
-      document.querySelectorAll('#weekEditor .wk-row').forEach(row => {
-        out[row.dataset.d] = readWeekRow(row);
-      });
+      for (let d = 0; d < 7; d++) {
+        const key = String(d);
+        const src = weekDraft[key] || fallback[key] || {};
+        out[key] = normalizeWeekDay(src);
+      }
       return out;
     }
 
     function copyDayToWeekdays(srcDay) {
-      const srcRow = document.querySelector(`#weekEditor .wk-row[data-d="${srcDay}"]`);
-      if (!srcRow) return;
-      const src = readWeekRow(srcRow);
+      const src = normalizeWeekDay(weekDraft[String(srcDay)] || getWeeklyFromDash()[String(srcDay)]);
       [1, 2, 3, 4, 5].forEach(d => {
-        if (String(d) === String(srcDay)) return;
-        const row = document.querySelector(`#weekEditor .wk-row[data-d="${d}"]`);
-        if (!row) return;
-        row.querySelector('.wk-ativo').checked = src.ativo;
-        row.querySelector('.wk-ini').value = src.inicio;
-        row.querySelector('.wk-fim').value = src.fim;
-        row.querySelector('.wk-pini').value = src.pausaInicio;
-        row.querySelector('.wk-pfim').value = src.pausaFim;
-        row.querySelector('.wk-fixos').value = src.horarios.join(', ');
-        row.classList.toggle('off', !src.ativo);
-        row.querySelector('.wk-body').classList.toggle('hidden', !src.ativo);
-        refreshWeekSummary(row);
+        weekDraft[String(d)] = {
+          ativo: src.ativo,
+          inicio: src.inicio,
+          fim: src.fim,
+          pausaInicio: src.pausaInicio,
+          pausaFim: src.pausaFim,
+          horarios: [...src.horarios]
+        };
+        weekDayMode[d] = src.horarios.length ? 'fixed' : 'range';
       });
       weekEditorDirty = true;
+      renderWeekEditorUI();
       showToast('Copiado para Seg–Sex! Toque em "Salvar Horários da Semana".');
     }
 
@@ -3726,24 +4345,22 @@
       const items = (list || []).filter(sp => sp && sp.data >= today).sort((a, b) => String(a.data).localeCompare(String(b.data)));
       renderedSpecials = items;
       if (!items.length) {
-        box.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:8px;">Nenhuma data especial programada.</div>';
+        box.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:4px;">Nenhuma data especial programada.</div>';
         return;
       }
       box.innerHTML = '';
       items.forEach((sp, idx) => {
-        const dName = WEEK_NAMES[new Date(sp.data + 'T12:00:00').getDay()] || '';
+        const dName = WEEK_SHORT[new Date(sp.data + 'T12:00:00').getDay()] || '';
+        const dShort = fmtBr(sp.data).slice(0, 5);
         const row = document.createElement('div');
-        row.className = 'booking-item';
-        row.style.padding = '10px 12px';
-        row.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="min-width:0;">
-              <div style="font-weight:800; font-size:0.88rem;">${esc(dName)}, ${esc(fmtBr(sp.data))}</div>
-              <div style="font-size:0.78rem; color:var(--text-muted);">${esc(describeSpecial(sp))}${sp.motivo ? ' • ' + esc(sp.motivo) : ''}</div>
-            </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              <button type="button" class="btn-sm" style="height:36px; background:var(--primary-soft); color:var(--primary-dark);" data-act="sp-edit" data-idx="${idx}"><i class="fa-solid fa-pen"></i></button>
-              <button type="button" class="btn-sm" style="height:36px; background:#fee2e2; color:#b91c1c;" data-act="sp-del" data-date="${esc(sp.data)}"><i class="fa-solid fa-trash"></i></button>
-            </div>
+        row.className = 'sp-row';
+        row.innerHTML = `
+          <div style="min-width:0; flex:1; font-size:0.77rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            <strong>${esc(dName)}, ${esc(dShort)}</strong> • ${esc(describeSpecial(sp))}${sp.motivo ? ' • <span style="color:var(--text-muted);">' + esc(sp.motivo) + '</span>' : ''}
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="srv-icon-btn" style="width:30px; height:30px; background:var(--primary-soft); color:var(--primary-dark);" data-act="sp-edit" data-idx="${idx}" aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="srv-icon-btn" style="width:30px; height:30px; background:#fee2e2; color:#b91c1c;" data-act="sp-del" data-date="${esc(sp.data)}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button>
           </div>`;
         box.appendChild(row);
       });
@@ -3762,6 +4379,8 @@
       onSpTipoChange();
       const navBtns = document.querySelectorAll('.bottom-nav .nav-btn');
       if (navBtns[4]) switchTab('tabConfig', navBtns[4]);
+      const horBtn = document.querySelector('#configSubNav .seg-btn[data-cfg-tab="horarios"]');
+      if (horBtn) setConfigSubtab('horarios', horBtn);
       setTimeout(() => document.getElementById('specialDaysCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     }
 
@@ -3832,11 +4451,12 @@
     function setConfigSubtab(subtab, btn) {
       document.querySelectorAll('#configSubNav .seg-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      const groups = ['studio', 'horarios', 'pix'];
-      groups.forEach((g) => {
-        document.querySelectorAll('#tabConfig .cfg-group-' + g).forEach((el) => {
-          el.classList.toggle('hidden', subtab !== 'all' && subtab !== g);
-        });
+      document.querySelectorAll('#tabConfig [class*="cfg-group-"]').forEach((el) => {
+        if (subtab === 'all') {
+          el.classList.remove('hidden');
+          return;
+        }
+        el.classList.toggle('hidden', !el.classList.contains('cfg-group-' + subtab));
       });
     }
 
@@ -4209,6 +4829,11 @@
         case 'booking-reschedule': openReschedule(d.id); break;
         case 'booking-note': editBookingNote(d.id); break;
         case 'wk-copy-weekdays': copyDayToWeekdays(Number(d.day)); break;
+        case 'wk-select-day': selectWeekDay(Number(d.day)); break;
+        case 'wk-mode': setWeekDaySubMode(d.mode); break;
+        case 'wk-add-fix': addFixedTimeToSelectedDay(); break;
+        case 'wk-del-fix': removeFixedTimeFromSelectedDay(d.time); break;
+        case 'wk-clear-fix': clearFixedTimesOnSelectedDay(); break;
         case 'sp-edit': if (renderedSpecials[d.idx]) openSpecialDayForm(renderedSpecials[d.idx].data, renderedSpecials[d.idx].tipo, renderedSpecials[d.idx]); break;
         case 'sp-del': deleteSpecialDay(d.date); break;
         case 'day-del-sp': deleteSpecialDay(d.date); break;

@@ -28,7 +28,7 @@
       --text-main: #1f1219;
       --text-muted: #6c5964;
       --border: rgba(31, 18, 25, 0.09);
-      --shadow-sm: 0 2px 10px rgba(24, 10, 18, 0.04);
+      --shadow-sm: 0 2px 8px rgba(24, 10, 18, 0.04);
     }
     [data-theme="purple-neon"] {
       --primary: #7c3aed;
@@ -42,7 +42,7 @@
       --text-main: #1a102b;
       --text-muted: #665880;
       --border: rgba(26, 16, 43, 0.09);
-      --shadow-sm: 0 2px 10px rgba(26, 16, 43, 0.04);
+      --shadow-sm: 0 2px 8px rgba(26, 16, 43, 0.04);
     }
     [data-theme="rose-luxury"] {
       --primary: #be123c;
@@ -56,7 +56,7 @@
       --text-main: #261016;
       --text-muted: #70555d;
       --border: rgba(38, 16, 22, 0.09);
-      --shadow-sm: 0 2px 10px rgba(38, 16, 22, 0.04);
+      --shadow-sm: 0 2px 8px rgba(38, 16, 22, 0.04);
     }
     [data-theme="emerald-chic"] {
       --primary: #059669;
@@ -70,7 +70,7 @@
       --text-main: #0c241c;
       --text-muted: #506b62;
       --border: rgba(12, 36, 28, 0.09);
-      --shadow-sm: 0 2px 10px rgba(12, 36, 28, 0.04);
+      --shadow-sm: 0 2px 8px rgba(12, 36, 28, 0.04);
     }
 
     * {
@@ -89,7 +89,7 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
-      padding-bottom: 80px;
+      padding-bottom: max(28px, env(safe-area-inset-bottom, 28px));
       -webkit-text-size-adjust: 100%;
     }
 
@@ -97,14 +97,14 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Topo Hero Mobile */
+    /* Topo Hero Minimalista e Enxuto */
     .hero {
       background: var(--gradient);
       color: #fff;
-      padding: max(18px, env(safe-area-inset-top, 18px)) 16px 20px;
-      border-bottom-left-radius: 28px;
-      border-bottom-right-radius: 28px;
-      box-shadow: 0 8px 24px var(--primary-glow);
+      padding: max(10px, env(safe-area-inset-top, 10px)) 12px 11px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 5px 16px var(--primary-glow);
       width: 100%;
     }
     .hero-inner {
@@ -112,91 +112,263 @@
       margin: 0 auto;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: rgba(255,255,255,0.22);
-      border: 2px solid rgba(255,255,255,0.8);
+      border: 1.5px solid rgba(255,255,255,0.78);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.5rem;
+      font-size: 1.25rem;
       flex-shrink: 0;
+    }
+    .hero-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .hero-title {
+      font-size: 1.08rem;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-sub {
+      font-size: 0.74rem;
+      opacity: 0.92;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Pílulas do Studio no Topo (WhatsApp / Instagram / Mapa) */
+    .studio-top-pills {
+      max-width: 480px;
+      margin: 7px auto 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .studio-top-pills:empty { display: none; }
+    .studio-pill {
+      height: 28px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.5);
+      color: #fff;
+      padding: 0 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      backdrop-filter: blur(4px);
+    }
+    .studio-pill span {
+      max-width: 132px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Container Principal Mobile-First */
     .container {
       max-width: 480px;
       width: 100%;
-      margin: 14px auto 0;
-      padding: 0 14px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+    }
+
+    .welcome-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Segmented Control: Agendar vs Meus Horários */
+    .client-mode-tabs {
+      display: flex;
+      background: rgba(31, 18, 25, 0.06);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+    .c-mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .c-mode-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+    }
+
+    /* Barra de Progresso Discreta de 3 Passos */
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+    .step-pill {
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .step-pill:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .step-num {
+      width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      background: rgba(31, 18, 25, 0.08);
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-pill.active {
+      border-color: var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      box-shadow: 0 2px 8px var(--primary-glow);
+    }
+    .step-pill.active .step-num {
+      background: var(--primary);
+      color: #fff;
+    }
+    .step-pill.done {
+      background: var(--primary-soft);
+      border-color: rgba(225, 29, 116, 0.18);
+      color: var(--primary-dark);
+    }
+    .step-pill.done .step-num {
+      background: var(--primary);
+      color: #fff;
     }
 
     .grid-layout {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 8px;
       width: 100%;
     }
 
-    /* Barra de Categorias Horizontal com Scroll Touch */
+    /* Barra de Categorias Horizontal Compacta */
     .chips-bar {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 6px 2px 12px;
+      padding: 2px 1px 8px;
       width: 100%;
     }
     .chip {
-      padding: 8px 14px;
+      height: 30px;
+      padding: 0 11px;
       border-radius: 99px;
       background: var(--bg-card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .chip.active {
       background: var(--gradient);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 4px 12px var(--primary-glow);
+      box-shadow: 0 3px 10px var(--primary-glow);
     }
 
-    /* Cards de Serviços Otimizados para Celular */
+    /* Lista Compacta de Serviços (~72px por item — 5 a 6 visíveis na primeira dobra) */
     .srv-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 13px;
+      border-radius: 14px;
+      padding: 8px 10px;
+      min-height: 72px;
       display: flex;
-      gap: 13px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 7px;
       cursor: pointer;
       box-shadow: var(--shadow-sm);
-      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
       width: 100%;
+    }
+    .srv-card:active {
+      transform: scale(0.99);
     }
     .srv-card.selected {
       border: 1.5px solid var(--primary);
       background: var(--primary-soft);
-      box-shadow: 0 6px 18px var(--primary-glow);
+      box-shadow: 0 4px 12px var(--primary-glow);
     }
     .srv-img {
-      width: 78px;
-      height: 78px;
-      border-radius: 14px;
+      width: 56px;
+      height: 56px;
+      border-radius: 11px;
       object-fit: cover;
       flex-shrink: 0;
       background: var(--primary-soft);
@@ -204,25 +376,88 @@
     }
     .srv-photo {
       position: relative;
+      width: 56px;
+      height: 56px;
       padding: 0;
       border: none;
       background: none;
-      border-radius: 14px;
+      border-radius: 11px;
       cursor: pointer;
       flex-shrink: 0;
       overflow: hidden;
+      display: block;
     }
     .srv-photo .count {
       position: absolute;
-      bottom: 4px;
-      right: 4px;
+      bottom: 2px;
+      right: 2px;
       background: rgba(15, 23, 42, 0.78);
       color: #fff;
-      font-size: 0.65rem;
+      font-size: 0.58rem;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 1px 5px;
       border-radius: 99px;
+      line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .srv-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .srv-title {
+      font-weight: 800;
+      font-size: 0.88rem;
       line-height: 1.2;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .srv-meta {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .srv-meta-cat {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .srv-desc {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      opacity: 0.86;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .srv-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: right;
+    }
+    .srv-price {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+    .srv-chev {
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--primary);
+      font-weight: 700;
+      opacity: 0.72;
     }
 
     /* Galeria de fotos do serviço */
@@ -260,7 +495,7 @@
     .gallery-stage img {
       max-width: 100%;
       max-height: 68vh;
-      border-radius: 18px;
+      border-radius: 16px;
       object-fit: contain;
       box-shadow: 0 14px 40px rgba(0,0,0,0.45);
     }
@@ -268,13 +503,13 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       background: rgba(255,255,255,0.22);
       color: #fff;
-      font-size: 1.1rem;
+      font-size: 1rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -305,100 +540,224 @@
       margin: 0 auto;
       text-align: center;
     }
-    .day-pill.special {
-      border-color: #f59e0b;
-    }
 
-    /* Caixa da Agenda (Escolha Data e Horário) */
+    /* Caixa da Agenda (Passo 2 & Passo 3) */
     .drawer-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px 16px;
+      border-radius: 16px;
+      padding: 12px;
       box-shadow: var(--shadow-sm);
       width: 100%;
     }
 
-    /* Barra de Dias */
+    /* Mini-banner compacto do serviço escolhido + botão Trocar */
+    .selected-srv-banner {
+      background: var(--primary-soft);
+      border: 1px solid rgba(225, 29, 116, 0.24);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .selected-srv-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .selected-srv-name {
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .selected-srv-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 1px;
+    }
+    .btn-change-srv {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .sec-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .sec-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    /* Barra de Dias Compacta (6 dias visíveis sem arrastar demais) */
     .days-row {
       display: flex;
-      gap: 8px;
+      gap: 5px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
+      padding: 1px 1px 6px;
+      margin-bottom: 10px;
       width: 100%;
     }
     .day-pill {
-      min-width: 62px;
-      padding: 10px 6px;
-      border-radius: 15px;
+      position: relative;
+      min-width: 52px;
+      padding: 7px 4px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: #ffffff;
       text-align: center;
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: var(--shadow-sm);
+      transition: all 0.14s ease;
+    }
+    .day-pill.special {
+      border-color: rgba(245, 158, 11, 0.7);
+    }
+    .day-pill.special::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f59e0b;
     }
     .day-pill.active {
       background: var(--gradient);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 4px 12px var(--primary-glow);
+      box-shadow: 0 3px 10px var(--primary-glow);
+    }
+    .day-pill.active.special::after {
+      background: #fef08a;
+    }
+    .day-wd {
+      font-size: 0.64rem;
+      font-weight: 700;
+      line-height: 1.1;
+      opacity: 0.86;
+    }
+    .day-num {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+    .day-mon {
+      font-size: 0.56rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.85;
+      margin-top: 1px;
     }
 
-    /* Grid de Horários Perfeito para Mobile (3 colunas automáticas) */
+    /* Grid de Horários em 4 Colunas (12 horários sem rolar!) */
     .slots-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
       width: 100%;
     }
-    @media (max-width: 340px) {
-      .slots-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 339px) {
+      .slots-grid { grid-template-columns: repeat(3, 1fr); }
     }
     .slot {
-      min-height: 48px;
-      border-radius: 13px;
+      height: 40px;
+      min-height: 40px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       color: var(--text-main);
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      padding: 0 4px;
       box-shadow: var(--shadow-sm);
+      transition: all 0.14s ease;
     }
     .slot.selected {
-      background: var(--primary);
+      background: var(--gradient);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 4px 12px var(--primary-glow);
+      box-shadow: 0 3px 10px var(--primary-glow);
     }
     .slot.busy {
       background: #f3f1f3;
-      color: #9ca3af;
+      color: #a1a1aa;
       border-color: transparent;
       box-shadow: none;
       text-decoration: line-through;
+      font-weight: 600;
       cursor: not-allowed;
     }
 
-    /* Inputs e Opções de Pagamento */
+    /* Passo 3: Formulário & Pagamento Compactos */
+    .form-section {
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    .form-summary-chip {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
     .inp {
       width: 100%;
-      min-height: 48px;
-      padding: 12px 14px;
-      border-radius: 14px;
+      height: 44px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--bg-input);
-      font-size: 16px; /* 16px impede o zoom automático chato do iOS e Chrome ao focar */
-      margin-bottom: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px; /* 16px evita zoom automático no iOS */
+      color: var(--text-main);
+      margin-bottom: 8px;
       outline: none;
     }
     .inp:focus {
@@ -406,50 +765,153 @@
       background: #fff;
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
+
+    /* Opções de Pagamento em Cards Finos de 1 Linha */
     .pay-card {
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
+      border-radius: 11px;
+      padding: 8px 11px;
+      min-height: 42px;
+      margin-bottom: 6px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       background: #ffffff;
       width: 100%;
+      transition: all 0.14s ease;
     }
     .pay-card.active {
       border: 1.5px solid var(--primary);
       background: var(--primary-soft);
     }
+    .pay-card-icon {
+      color: var(--primary);
+      font-size: 1rem;
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .pay-card-title {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .pay-card-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+    .pay-card-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pay-card.active .pay-card-dot {
+      border-color: var(--primary);
+      background: var(--primary);
+      box-shadow: inset 0 0 0 3px #fff;
+    }
+
+    .cta-sticky {
+      position: sticky;
+      bottom: max(8px, env(safe-area-inset-bottom, 8px));
+      z-index: 20;
+      padding-top: 4px;
+    }
 
     /* Botão Principal Call to Action */
     .btn-cta {
       width: 100%;
-      min-height: 52px;
+      min-height: 48px;
       border: none;
-      border-radius: 15px;
+      border-radius: 13px;
       background: var(--gradient);
       color: #fff;
       font-family: 'Outfit', sans-serif;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 18px var(--primary-glow);
+      box-shadow: 0 5px 15px var(--primary-glow);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
+      gap: 7px;
+      padding: 10px 14px;
       line-height: 1.2;
     }
+    .btn-cta:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
 
-    /* Bottom Sheet Modal para Celular */
+    /* Meus Horários Compactos */
+    .booking-item {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
+    }
+    .booking-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .booking-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .booking-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .booking-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .bk-btn {
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 0 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Bottom Sheet Modal Confirmação / Pix Compacto */
     .sheet-modal {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -461,103 +923,83 @@
       background: #fff;
       width: 100%;
       max-width: 480px;
-      border-radius: 24px 24px 0 0;
-      padding: 20px 16px 28px;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 14px max(18px, env(safe-area-inset-bottom, 18px));
       text-align: center;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
-      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.22);
     }
-
-    
-    /* Pílulas do Studio no Topo (Instagram / Mapa / WhatsApp) */
-    .studio-top-pills {
-      max-width: 480px;
-      margin: 10px auto 0;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .studio-pill {
-      background: rgba(255,255,255,0.22);
-      border: 1px solid rgba(255,255,255,0.55);
-      color: #fff;
-      padding: 6px 12px;
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
       border-radius: 99px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
+      background: #e2e8f0;
+      margin: 0 auto 10px;
     }
-
-    /* Segmented Control: Agendar vs Meus Horários */
-    .client-mode-tabs {
-      display: flex;
-      background: rgba(31, 18, 25, 0.06);
-      border-radius: 15px;
-      padding: 4px;
-      gap: 4px;
-      margin-bottom: 14px;
-    }
-    .c-mode-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.84rem;
-      font-weight: 700;
-      padding: 10px 8px;
-      border-radius: 11px;
-      cursor: pointer;
+    .sheet-head {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-    .c-mode-btn.active {
-      background: #ffffff;
-      color: var(--text-main);
-      font-weight: 800;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-
-    /* Card de Resumo do Procedimento Selecionado na Gaveta */
-    .selected-srv-banner {
-      background: var(--primary-soft);
-      border: 1.5px solid var(--primary);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 8px;
+      margin-bottom: 4px;
+    }
+    .sheet-check {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
     }
 
     /* Ticket Resumo no Modal */
     .ticket-summary-card {
       background: #f8fafc;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
       text-align: left;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
     }
     .ticket-row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 5px;
-      color: #334155;
+      gap: 8px;
+      margin-bottom: 4px;
+      color: #475569;
     }
     .ticket-row strong {
       color: #0f172a;
+      text-align: right;
+    }
+    .sheet-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .sheet-row:last-child { margin-bottom: 0; }
+    .sheet-btn {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      padding: 0 10px;
     }
 
     .hidden { display: none !important; }
@@ -568,38 +1010,40 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="avatar">💅</div>
-      <div style="flex:1;">
-        <h1 id="cStudioName" style="font-size:1.35rem; line-height:1.15;">Carregando Studio...</h1>
-        <p id="cProName" style="font-size:0.82rem; opacity:0.92; margin-top:2px;">Agendamento Online • Escolha seu horário</p>
+      <div class="hero-text">
+        <h1 id="cStudioName" class="hero-title">Carregando Studio...</h1>
+        <p id="cProName" class="hero-sub">Agendamento Online • Escolha seu horário</p>
       </div>
     </div>
-    <div id="cStudioTopPills" class="studio-top-pills"></div>
+    <div id="cStudioTopPills" class="studio-top-pills no-scrollbar"></div>
   </header>
 
   <main class="container">
     <!-- MENSAGEM DE BOAS-VINDAS / POLÍTICA DO STUDIO -->
-    <div id="cWelcome" class="drawer-box hidden" style="margin-bottom:14px; padding:12px 14px; font-size:0.84rem; line-height:1.45;"></div>
+    <div id="cWelcome" class="welcome-strip hidden"></div>
 
-    <!-- BARRA DE MODO: AGENDAR EM 3 TOQUES vs MEUS HORÁRIOS -->
+    <!-- BARRA DE MODO: AGENDAR vs MEUS HORÁRIOS -->
     <div class="client-mode-tabs">
       <button type="button" id="tabBtnBook" class="c-mode-btn active" onclick="switchClientView('book')">
-        <i class="fa-solid fa-wand-magic-sparkles"></i> Agendar Horário
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Agendar
       </button>
       <button type="button" id="tabBtnMy" class="c-mode-btn" onclick="switchClientView('my')">
-        <i class="fa-regular fa-calendar-check"></i> Meus Horários <span id="myBookingsBadge" class="hidden" style="background:#fff; color:var(--primary-dark); padding:1px 7px; border-radius:99px; font-size:0.72rem;">0</span>
+        <i class="fa-regular fa-calendar-check"></i> Meus Horários <span id="myBookingsBadge" class="hidden" style="background:var(--primary-soft); color:var(--primary-dark); padding:1px 6px; border-radius:99px; font-size:0.68rem;">0</span>
       </button>
     </div>
 
-    <!-- VISÃO 2: MEUS HORÁRIOS AGENDADOS (CONSULTA, PIX, AGENDA E CANCELAMENTO) -->
+    <!-- VISÃO 2: MEUS HORÁRIOS AGENDADOS -->
     <div id="cMyBookingsView" class="hidden">
-      <div class="drawer-box" style="margin-bottom:16px;">
-        <h2 style="font-size:1.08rem; margin-bottom:6px;"><i class="fa-solid fa-user-check" style="color:var(--primary)"></i> Consultar Meus Agendamentos</h2>
-        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
-          Digite seu WhatsApp com DDD para ver seus horários reservados, segunda via do QR Code Pix ou falar com o Studio:
+      <div class="drawer-box">
+        <div class="sec-head" style="margin-bottom:4px;">
+          <h2 style="font-size:0.98rem;"><i class="fa-solid fa-user-check" style="color:var(--primary)"></i> Meus Agendamentos</h2>
+        </div>
+        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">
+          Digite seu WhatsApp com DDD para ver reservas, QR Code Pix ou cancelar:
         </p>
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
           <input type="tel" id="cLookupWhats" class="inp" placeholder="(11) 99999-9999" style="margin-bottom:0; flex:1;" oninput="maskBrPhoneInput(this)" onkeydown="if(event.key==='Enter') searchMyBookings()">
-          <button type="button" class="btn-cta" style="width:auto; min-height:46px; padding:0 16px; font-size:0.86rem;" onclick="searchMyBookings()">
+          <button type="button" class="btn-cta" style="width:auto; min-height:44px; height:44px; padding:0 14px; font-size:0.82rem;" onclick="searchMyBookings()">
             <i class="fa-solid fa-magnifying-glass"></i> Buscar
           </button>
         </div>
@@ -607,121 +1051,149 @@
       </div>
     </div>
 
+    <!-- VISÃO 1: FLUXO GUIADO EM 3 PASSOS -->
     <div id="cBookingMainGrid" class="grid-layout">
-      <!-- CATÁLOGO DA CLIENTE -->
-      <div>
+      <nav id="cStepBar" class="step-bar" aria-label="Etapas do agendamento">
+        <button type="button" id="cStepBtn1" class="step-pill active" data-act="goto-step" data-step="1">
+          <span class="step-num">1</span><span>Serviço</span>
+        </button>
+        <button type="button" id="cStepBtn2" class="step-pill" data-act="goto-step" data-step="2" disabled>
+          <span class="step-num">2</span><span>Horário</span>
+        </button>
+        <button type="button" id="cStepBtn3" class="step-pill" data-act="goto-step" data-step="3" disabled>
+          <span class="step-num">3</span><span>Dados</span>
+        </button>
+      </nav>
+
+      <!-- PASSO 1: CATÁLOGO COMPACTO -->
+      <section id="cStepCatalog">
         <div id="cChips" class="chips-bar no-scrollbar"></div>
         <div id="cCatalog"></div>
-      </div>
+      </section>
 
-      <!-- AGENDA DA CLIENTE -->
-      <div id="cDrawer" class="drawer-box">
-        <h2 style="font-size:1.1rem; margin-bottom:12px;"><i class="fa-regular fa-calendar-check" style="color:var(--primary)"></i> Escolha Data e Horário</h2>
-        <div id="cPrompt" style="text-align:center; padding:24px 10px; color:var(--text-muted); font-size:0.86rem;">
+      <!-- PASSOS 2 & 3: DATA, HORÁRIO E DADOS -->
+      <section id="cDrawer" class="drawer-box hidden">
+        <div id="cPrompt" style="text-align:center; padding:18px 8px; color:var(--text-muted); font-size:0.82rem;">
           Toque em um procedimento do catálogo para ver os horários disponíveis.
         </div>
 
         <div id="cScheduleArea" class="hidden">
           <div id="cSelectedSrvBanner" class="selected-srv-banner"></div>
+
+          <div class="sec-head">
+            <span class="sec-label">Escolha o dia</span>
+            <span id="cSelectedDayLabel" class="sec-meta"></span>
+          </div>
           <div id="cDays" class="days-row no-scrollbar"></div>
+
+          <div class="sec-head">
+            <span class="sec-label">Horários</span>
+            <span id="cSlotsCount" class="sec-meta"></span>
+          </div>
           <div id="cSlots" class="slots-grid"></div>
 
-          <div id="cForm" class="hidden" style="border-top:1px dashed var(--border); padding-top:14px;">
-            <input type="text" id="cNome" class="inp" placeholder="Seu Nome Completo *">
-            <input type="tel" id="cWhats" class="inp" placeholder="Seu WhatsApp (Ex: 11 99999-9999)" oninput="maskBrPhoneInput(this)">
-            <input type="text" id="cObs" class="inp" maxlength="200" placeholder="Observação opcional (ex: cor, alergia, formato)">
+          <div id="cForm" class="form-section hidden">
+            <div id="cFormSummaryChip" class="form-summary-chip"></div>
 
-            <div style="font-size:0.78rem; font-weight:700; margin:6px 0;">Como deseja pagar?</div>
+            <input type="text" id="cNome" class="inp" placeholder="Seu Nome Completo *" autocomplete="name">
+            <input type="tel" id="cWhats" class="inp" placeholder="Seu WhatsApp (11) 99999-9999 *" autocomplete="tel" oninput="maskBrPhoneInput(this)">
+            <input type="text" id="cObs" class="inp" maxlength="200" placeholder="Observação opcional (cor, formato, alergia)">
+
+            <div class="sec-label" style="margin:2px 0 6px;">Pagamento</div>
             <div id="payCardPixTotal" class="pay-card active" onclick="setPay('PIX_TOTAL', this)">
-              <i class="fa-brands fa-pix" style="color:var(--primary); font-size:1.2rem;"></i>
-              <div>
-                <div style="font-weight:800; font-size:0.85rem;">Pix Valor Total (QR Code Agora)</div>
-                <div style="font-size:0.72rem; color:var(--text-muted);">Gera QR Code e Copia e Cola imediato</div>
-              </div>
+              <i class="fa-brands fa-pix pay-card-icon"></i>
+              <span class="pay-card-title">Pix Valor Total</span>
+              <span class="pay-card-sub">QR Code agora</span>
+              <span class="pay-card-dot"></span>
             </div>
             <div id="payCardSinal" class="pay-card" onclick="setPay('PIX_SINAL_50', this)">
-              <i class="fa-solid fa-percent" style="color:var(--primary); font-size:1.1rem;"></i>
-              <div>
-                <div style="font-weight:800; font-size:0.85rem;">Sinal de 50% via Pix</div>
-                <div style="font-size:0.72rem; color:var(--text-muted);">Metade agora e metade no Studio</div>
-              </div>
+              <i class="fa-solid fa-percent pay-card-icon"></i>
+              <span class="pay-card-title">Sinal 50% Pix</span>
+              <span class="pay-card-sub">Metade agora</span>
+              <span class="pay-card-dot"></span>
             </div>
             <div id="payCardLocal" class="pay-card" onclick="setPay('NO_LOCAL', this)">
-              <i class="fa-solid fa-store" style="color:var(--primary); font-size:1.1rem;"></i>
-              <div>
-                <div style="font-weight:800; font-size:0.85rem;">Pagar no Studio</div>
-                <div style="font-size:0.72rem; color:var(--text-muted);">Acertar diretamente no atendimento</div>
-              </div>
+              <i class="fa-solid fa-store pay-card-icon"></i>
+              <span class="pay-card-title">No Studio</span>
+              <span class="pay-card-sub">Pagar no atendimento</span>
+              <span class="pay-card-dot"></span>
             </div>
 
-            <button id="cBtnSubmit" class="btn-cta" onclick="submitBooking()">
-              Confirmar Meu Horário
-            </button>
+            <div class="cta-sticky">
+              <button id="cBtnSubmit" type="button" class="btn-cta" onclick="submitBooking()">
+                <i class="fa-solid fa-check"></i> Confirmar Meu Horário
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   </main>
 
-  <!-- MODAL QR CODE PIX DA CLIENTE -->
+  <!-- MODAL CONFIRMAÇÃO / QR CODE PIX DA CLIENTE -->
   <div id="cPixModal" class="sheet-modal">
     <div class="sheet-card">
-      <div style="width:50px; height:50px; border-radius:50%; background:#10b981; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin:0 auto 10px;">
-        <i class="fa-solid fa-check"></i>
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <span class="sheet-check"><i class="fa-solid fa-check"></i></span>
+        <h3 style="font-size:1.06rem;">Horário Reservado!</h3>
       </div>
-      <h3>Horário Reservado!</h3>
-      <p id="cModalSummary" style="font-size:0.84rem; color:var(--text-muted); margin:4px 0 10px;"></p>
+      <p id="cModalSummary" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;"></p>
       <div id="cTicketBox" class="ticket-summary-card"></div>
 
       <div id="cPixBox">
-        <div id="cPixVal" style="font-size:1.55rem; font-weight:900; color:var(--primary); margin-bottom:4px;">R$ 0,00</div>
-        <div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;">Pague via Pix Copia e Cola ou escaneie o QR Code:</div>
+        <div id="cPixVal" style="font-size:1.35rem; font-weight:900; color:var(--primary); margin-bottom:2px;">R$ 0,00</div>
+        <div style="font-size:0.74rem; color:#64748b; margin-bottom:8px;">Escaneie o QR Code ou use o Pix Copia e Cola:</div>
 
-        <!-- QR CODE PIX -->
-        <div id="cQrCanvas" style="display:inline-block; padding:12px; background:#fff; border:2px solid #e2e8f0; border-radius:18px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,0.06);"></div>
+        <div id="cQrCanvas" style="display:inline-block; padding:10px; background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; margin-bottom:8px; box-shadow:0 3px 12px rgba(0,0,0,0.05);"></div>
 
-        <!-- BOTAO COPIAR PIX COPIA E COLA -->
-        <div style="margin-bottom:10px;">
-          <button id="cBtnCopyPix" type="button" class="btn-cta" style="width:100%; min-height:46px; font-size:0.88rem; background:linear-gradient(135deg, #10b981, #059669); color:#fff; display:flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:12px; font-weight:800; cursor:pointer;" onclick="handleCopyPixCopiaCola()">
+        <div style="margin-bottom:8px;">
+          <button id="cBtnCopyPix" type="button" class="btn-cta" style="min-height:42px; font-size:0.84rem; background:linear-gradient(135deg, #10b981, #059669); box-shadow:none;" onclick="handleCopyPixCopiaCola()">
             <i class="fa-regular fa-copy"></i> Copiar Pix Copia e Cola
           </button>
-          <div id="cPixCopyFeedback" style="display:none; margin-top:6px; font-size:0.78rem; color:#10b981; font-weight:700;">✅ Código Copiado! Abra o app do seu banco e cole.</div>
+          <div id="cPixCopyFeedback" style="display:none; margin-top:4px; font-size:0.74rem; color:#10b981; font-weight:700;">✅ Código copiado! Cole no app do seu banco.</div>
         </div>
 
-        <!-- CHAVE PIX DIRETA (OPCAO ALTERNATIVA) -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:12px; text-align:left;">
-          <div style="font-size:0.72rem; color:#64748b; font-weight:700; text-transform:uppercase; margin-bottom:4px;">Chave Pix Direta:</div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:11px; padding:8px 10px; margin-bottom:8px; text-align:left;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="font-family:monospace; font-size:0.85rem; font-weight:700; color:#1e293b; word-break:break-all;" id="cChavePixText">---</div>
-            <button type="button" class="btn-sm" style="background:#e2e8f0; color:#334155; padding:6px 10px; font-size:0.75rem; border:none; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap;" onclick="handleCopyChavePix()">
+            <div style="min-width:0;">
+              <div style="font-size:0.66rem; color:#64748b; font-weight:700; text-transform:uppercase;">Chave Pix Direta</div>
+              <div style="font-family:monospace; font-size:0.8rem; font-weight:700; color:#1e293b; word-break:break-all;" id="cChavePixText">---</div>
+              <div id="cTitularPixText" style="font-size:0.7rem; color:#64748b; margin-top:1px;">Titular: ---</div>
+            </div>
+            <button type="button" style="background:#e2e8f0; color:#334155; padding:6px 10px; font-size:0.72rem; border:none; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0;" onclick="handleCopyChavePix()">
               <i class="fa-regular fa-copy"></i> Copiar
             </button>
           </div>
-          <div id="cTitularPixText" style="font-size:0.75rem; color:#64748b; margin-top:4px;">Titular: ---</div>
         </div>
 
-        <!-- CODIGO COMPLETO EXPANSIVEL -->
-        <div style="margin-bottom:12px;">
-          <details style="font-size:0.72rem; color:#94a3b8; text-align:left;">
+        <div style="margin-bottom:8px;">
+          <details style="font-size:0.7rem; color:#94a3b8; text-align:left;">
             <summary style="cursor:pointer; font-weight:600;">Ver código Pix completo</summary>
-            <div id="cPixRaw" style="background:#f1f5f9; padding:8px; border-radius:8px; font-family:monospace; word-break:break-all; margin-top:4px;"></div>
+            <div id="cPixRaw" style="background:#f1f5f9; padding:7px; border-radius:8px; font-family:monospace; word-break:break-all; margin-top:4px;"></div>
           </details>
         </div>
 
-        <button id="cBtnPaid" type="button" class="btn-cta" style="width:100%; min-height:42px; font-size:0.84rem; background:#0ea5e9; color:#fff; border:none; border-radius:12px; font-weight:700; margin-bottom:10px; cursor:pointer;" onclick="notifyPaid()">
+        <button id="cBtnPaid" type="button" class="sheet-btn" style="width:100%; background:#0ea5e9; color:#fff; margin-bottom:8px;" onclick="notifyPaid()">
           <i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio
         </button>
       </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a id="cWhatsLink" href="#" target="_blank" class="btn-cta" style="flex:1; min-height:42px; font-size:0.8rem; background:#25d366; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
-          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+      <div class="sheet-row">
+        <a id="cGCalLink" href="#" target="_blank" rel="noopener noreferrer" class="sheet-btn" style="background:#3b82f6; color:#fff;">
+          <i class="fa-regular fa-calendar-plus"></i> Google Agenda
         </a>
-        <a id="cGCalLink" href="#" target="_blank" class="btn-cta" style="flex:1; min-height:42px; font-size:0.8rem; background:#3b82f6; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:6px;">
-          <i class="fa-regular fa-calendar-plus"></i> Salvar na Agenda
+        <button id="cIcsBtn" type="button" class="sheet-btn" style="flex:0 0 auto; min-width:96px; background:#f1f5f9; color:#334155;" title="Baixar arquivo .ics (iPhone/Outlook)">
+          <i class="fa-solid fa-download"></i> .ics
+        </button>
+      </div>
+      <div class="sheet-row">
+        <a id="cWhatsLink" href="#" target="_blank" rel="noopener noreferrer" class="sheet-btn" style="background:#25d366; color:#fff;">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp Studio
         </a>
-        <button id="cIcsBtn" type="button" style="padding:10px 12px; border-radius:12px; border:none; background:#f1f5f9; color:#334155; font-weight:700; cursor:pointer; font-size:0.78rem;" title="Baixar arquivo .ics (iPhone/Outlook)">.ics</button>
-        <button onclick="document.getElementById('cPixModal').classList.remove('open')" style="padding:10px 14px; border-radius:12px; border:none; background:#e2e8f0; font-weight:700; cursor:pointer;">Fechar</button>
+        <button type="button" class="sheet-btn" style="flex:0 0 auto; min-width:88px; background:#e2e8f0; color:#1e293b;" onclick="closePixModal()">
+          Fechar
+        </button>
       </div>
     </div>
   </div>
@@ -730,10 +1202,10 @@
   <div id="cGallery" class="gallery-modal hidden" role="dialog" aria-modal="true" aria-label="Fotos do serviço">
     <div class="gallery-head">
       <div style="min-width:0;">
-        <div id="gTitle" style="font-weight:800; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-        <div id="gCount" style="font-size:0.75rem; opacity:0.78;"></div>
+        <div id="gTitle" style="font-weight:800; font-size:0.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        <div id="gCount" style="font-size:0.74rem; opacity:0.78;"></div>
       </div>
-      <button type="button" onclick="closeGallery()" style="width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:1.3rem; cursor:pointer; flex-shrink:0;" aria-label="Fechar galeria">&times;</button>
+      <button type="button" onclick="closeGallery()" style="width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:1.25rem; cursor:pointer; flex-shrink:0;" aria-label="Fechar galeria">&times;</button>
     </div>
     <div id="gStage" class="gallery-stage">
       <button type="button" class="gallery-nav prev" onclick="galleryStep(-1)" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left"></i></button>
@@ -742,7 +1214,7 @@
     </div>
     <div class="gallery-foot">
       <div id="gDots" class="gallery-dots"></div>
-      <button id="gChoose" type="button" class="btn-cta" style="min-height:46px; font-size:0.92rem;">
+      <button id="gChoose" type="button" class="btn-cta" style="min-height:44px; font-size:0.9rem;">
         <i class="fa-solid fa-wand-magic-sparkles"></i> Quero este! Escolher horário
       </button>
     </div>
@@ -754,8 +1226,11 @@
     let selSrv = null;
     let selDate = '';
     let selSlot = '';
+    let selTime = '';
     let payOpt = 'PIX_TOTAL';
     let lastRes = null;
+    let currentStep = 1;
+    let toastTimer = null;
 
     // Normaliza telefone brasileiro para o formato do WhatsApp: 55 + DDD + número
     function normalizeBrPhone(v) {
@@ -775,6 +1250,18 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function formatShortBrDate(iso) {
+      if (!iso) return '';
+      const parts = String(iso).split('-').map(Number);
+      if (parts.length !== 3) return iso;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const wdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const isToday = iso === getLocalIsoDate();
+      const prefix = isToday ? 'Hoje' : wdays[d.getDay()];
+      return `${prefix}, ${String(parts[2]).padStart(2, '0')} ${months[parts[1] - 1]}`;
     }
 
     function downloadIcs(r) {
@@ -801,7 +1288,7 @@
       const cleanStart = String(ag.horaInicio || '09:00').replace(/:/g, '') + '00';
       const cleanEnd = String(ag.horaFim || '10:00').replace(/:/g, '') + '00';
       const dates = cleanDate + 'T' + cleanStart + '/' + cleanDate + 'T' + cleanEnd;
-      const title = encodeURIComponent('💅 ' + (ag.servicoNome || 'Procedimento') + ' - ' + (ag.clienteNome || 'Cliente'));
+      const title = encodeURIComponent('💅 ' + (ag.servicoNome || 'Procedimento') + ' - ' + (studioName || ag.clienteNome || 'Studio'));
       const details = encodeURIComponent(
         'Cliente: ' + (ag.clienteNome || '') +
         '\nWhatsApp: ' + (ag.clienteWhatsApp || '') +
@@ -813,23 +1300,21 @@
       return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + dates + '&details=' + details;
     }
 
-
-    // Copiador universal compatível com todos os navegadores, WebViews e mobile
+    // Copiador universal compatível com navegadores, WebViews e mobile
     function copyToClipboardUniversal(text, label) {
       if (window.AndroidNative && typeof window.AndroidNative.copyToClipboard === 'function' && text) {
         window.AndroidNative.copyToClipboard(String(text));
-        showToast('✅ ' + (label || 'Código') + ' copiado com sucesso!');
+        showToast('✅ ' + (label || 'Código') + ' copiado!');
         return;
       }
       if (!text) {
-        alert('Nenhum dado para copiar.');
+        showToast('Nenhum dado para copiar.');
         return;
       }
-      let copied = false;
       try {
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(text).then(() => {
-            showToast('✅ ' + (label || 'Código') + ' copiado com sucesso!');
+            showToast('✅ ' + (label || 'Código') + ' copiado!');
           }).catch(() => {
             fallbackCopy(text, label);
           });
@@ -851,7 +1336,7 @@
       try {
         const success = document.execCommand('copy');
         if (success) {
-          showToast('✅ ' + (label || 'Código') + ' copiado com sucesso!');
+          showToast('✅ ' + (label || 'Código') + ' copiado!');
         } else {
           prompt('Copie o código abaixo manualmente:', text);
         }
@@ -866,12 +1351,13 @@
       if (!t) {
         t = document.createElement('div');
         t.id = 'appToast';
-        t.style.cssText = 'position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 20px; border-radius:30px; font-size:0.85rem; font-weight:700; z-index:99999; box-shadow:0 8px 24px rgba(0,0,0,0.2); transition:opacity 0.3s; opacity:0; pointer-events:none;';
+        t.style.cssText = 'position:fixed; bottom:max(18px, env(safe-area-inset-bottom, 18px)); left:50%; transform:translateX(-50%); max-width:calc(100vw - 28px); text-align:center; background:#0f172a; color:#fff; padding:10px 18px; border-radius:99px; font-size:0.82rem; font-weight:700; z-index:99999; box-shadow:0 8px 24px rgba(0,0,0,0.22); transition:opacity 0.25s; opacity:0; pointer-events:none;';
         document.body.appendChild(t);
       }
       t.textContent = msg;
       t.style.opacity = '1';
-      setTimeout(() => { t.style.opacity = '0'; }, 3500);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 3200);
     }
 
     // Toda leitura e gravação passa pelo servidor (/api/rpc); o studio vem do ?s= do link.
@@ -893,7 +1379,6 @@
       if (!json || !json.ok) throw new Error((json && json.error) || 'Erro inesperado. Tente novamente.');
       return json.data;
     }
-
 
     function maskBrPhoneInput(inp) {
       let d = String(inp.value || '').replace(/\D/g, '');
@@ -917,19 +1402,96 @@
       if (st.whatsapp) {
         const cleanW = normalizeBrPhone(st.whatsapp);
         const urlW = 'https://api.whatsapp.com/send?phone=' + cleanW + '&text=' + encodeURIComponent('Olá! Vim pela página de agendamento online do ' + (st.nome || 'Studio') + '.');
-        pillsHtml += `<a href="${esc(urlW)}" class="studio-pill"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`;
+        pillsHtml += `<a href="${esc(urlW)}" target="_blank" rel="noopener noreferrer" class="studio-pill"><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span></a>`;
       }
       if (st.instagram) {
         const cleanInsta = String(st.instagram).replace(/^@/, '').replace(/https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\//g, '').trim();
         if (cleanInsta) {
-          pillsHtml += `<a href="https://instagram.com/${encodeURIComponent(cleanInsta)}" target="_blank" class="studio-pill"><i class="fa-brands fa-instagram"></i> @${esc(cleanInsta)}</a>`;
+          pillsHtml += `<a href="https://instagram.com/${encodeURIComponent(cleanInsta)}" target="_blank" rel="noopener noreferrer" class="studio-pill"><i class="fa-brands fa-instagram"></i> <span>@${esc(cleanInsta)}</span></a>`;
         }
       }
       if (st.endereco) {
         const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.endereco);
-        pillsHtml += `<a href="${esc(mapUrl)}" target="_blank" class="studio-pill"><i class="fa-solid fa-location-dot"></i> Como Chegar</a>`;
+        pillsHtml += `<a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="studio-pill"><i class="fa-solid fa-location-dot"></i> <span>Mapa</span></a>`;
       }
       box.innerHTML = pillsHtml;
+    }
+
+    /* Fluxo guiado em 3 passos (Posicionamento e Redirecionamento inteligente) */
+    function updateStepBar(step) {
+      currentStep = step;
+      const b1 = document.getElementById('cStepBtn1');
+      const b2 = document.getElementById('cStepBtn2');
+      const b3 = document.getElementById('cStepBtn3');
+      if (!b1 || !b2 || !b3) return;
+
+      const hasSrv = !!selSrv;
+      const hasSlot = !!(selSrv && selDate && selSlot);
+
+      b1.disabled = false;
+      b2.disabled = !hasSrv;
+      b3.disabled = !hasSlot;
+
+      const applyState = (btn, num, state) => {
+        btn.classList.remove('active', 'done');
+        const numEl = btn.querySelector('.step-num');
+        if (state === 'active') {
+          btn.classList.add('active');
+          if (numEl) numEl.textContent = String(num);
+        } else if (state === 'done') {
+          btn.classList.add('done');
+          if (numEl) numEl.textContent = '✓';
+        } else {
+          if (numEl) numEl.textContent = String(num);
+        }
+      };
+
+      applyState(b1, 1, step === 1 ? 'active' : (hasSrv ? 'done' : ''));
+      applyState(b2, 2, step === 2 ? 'active' : (step === 3 && hasSlot ? 'done' : ''));
+      applyState(b3, 3, step === 3 ? 'active' : '');
+    }
+
+    function scrollSmoothTo(el, offset = 10) {
+      if (!el) return;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - offset);
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+
+    function goToStep(step) {
+      const catBox = document.getElementById('cStepCatalog');
+      const drawer = document.getElementById('cDrawer');
+      const formEl = document.getElementById('cForm');
+      const stepBar = document.getElementById('cStepBar');
+
+      if (step === 1) {
+        if (catBox) catBox.classList.remove('hidden');
+        if (drawer) drawer.classList.add('hidden');
+        updateStepBar(1);
+        setTimeout(() => scrollSmoothTo(stepBar, 8), 30);
+        return;
+      }
+
+      if (step === 2) {
+        if (!selSrv) return;
+        if (catBox) catBox.classList.add('hidden');
+        if (drawer) drawer.classList.remove('hidden');
+        document.getElementById('cPrompt').classList.add('hidden');
+        document.getElementById('cScheduleArea').classList.remove('hidden');
+        updateStepBar(2);
+        setTimeout(() => scrollSmoothTo(stepBar, 8), 30);
+        return;
+      }
+
+      if (step === 3) {
+        if (!selSrv || !selDate || !selSlot) return;
+        if (catBox) catBox.classList.add('hidden');
+        if (drawer) drawer.classList.remove('hidden');
+        document.getElementById('cPrompt').classList.add('hidden');
+        document.getElementById('cScheduleArea').classList.remove('hidden');
+        if (formEl) formEl.classList.remove('hidden');
+        updateStepBar(3);
+        setTimeout(() => scrollSmoothTo(formEl, 12), 50);
+      }
     }
 
     function switchClientView(mode) {
@@ -967,13 +1529,13 @@
       const listEl = document.getElementById('cMyBookingsList');
       if (!phone || normalizeBrPhone(phone).length < 10) {
         if (!silent && listEl) {
-          listEl.innerHTML = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.84rem;">Digite seu WhatsApp com DDD acima para consultar seus agendamentos.</div>';
+          listEl.innerHTML = '<div style="text-align:center; padding:14px; color:var(--text-muted); font-size:0.8rem;">Digite seu WhatsApp com DDD acima para consultar seus agendamentos.</div>';
         }
         return;
       }
       localStorage.setItem('NAIL_CLIENT_WHATS', phone);
       if (!silent && listEl) {
-        listEl.innerHTML = '<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Buscando seus horários...</div>';
+        listEl.innerHTML = '<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.82rem;"><i class="fa-solid fa-spinner fa-spin"></i> Buscando seus horários...</div>';
       }
       try {
         const items = await rpc('getClientBookingsByPhone', phone);
@@ -990,7 +1552,7 @@
         }
         if (!listEl) return;
         if (!myBookingsCache.length) {
-          listEl.innerHTML = '<div style="text-align:center; padding:18px; background:var(--bg-app); border-radius:14px; color:var(--text-muted); font-size:0.84rem;">Nenhum agendamento encontrado para este WhatsApp.</div>';
+          listEl.innerHTML = '<div style="text-align:center; padding:16px; background:var(--bg-app); border-radius:12px; color:var(--text-muted); font-size:0.8rem;">Nenhum agendamento encontrado para este WhatsApp.</div>';
           return;
         }
         listEl.innerHTML = myBookingsCache.map((r, idx) => {
@@ -998,59 +1560,60 @@
           const dFmt = d ? `${d}/${m}/${y}` : r.data;
           const isCancel = r.statusReserva === 'CANCELADO';
           const isDone = r.statusReserva === 'CONCLUIDO';
-          const isPix = r.metodoPagamento.includes('PIX') && r.statusPagamento !== 'PIX_CONFIRMADO' && !isCancel && !isDone;
+          const isPix = String(r.metodoPagamento || '').includes('PIX') && r.statusPagamento !== 'PIX_CONFIRMADO' && !isCancel && !isDone;
           const statusBadge = isCancel
-            ? '<span style="background:#fee2e2; color:#991b1b; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Cancelado</span>'
+            ? '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Cancelado</span>'
             : (isDone
-              ? '<span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Concluído</span>'
+              ? '<span style="background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Concluído</span>'
               : (r.statusPagamento === 'PIX_CONFIRMADO'
-                ? '<span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">✅ Pix Confirmado</span>'
+                ? '<span style="background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Pix OK</span>'
                 : (isPix
-                  ? '<span style="background:#fef3c7; color:#b45309; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">⏳ Aguardando Pix</span>'
-                  : '<span style="background:#e0e7ff; color:#3730a3; padding:3px 9px; border-radius:99px; font-size:0.7rem; font-weight:800;">Pagar no Studio</span>')));
+                  ? '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">Pix pendente</span>'
+                  : '<span style="background:#e0e7ff; color:#3730a3; padding:2px 8px; border-radius:99px; font-size:0.67rem; font-weight:800; flex-shrink:0;">No Studio</span>')));
 
           const studioW = normalizeBrPhone(r.whatsappStudio || pubData.studio.whatsapp || '');
           const msgReagendar = `Olá! Sou *${r.clienteNome}*. Gostaria de falar sobre meu agendamento de *${r.servicoNome}* do dia ${dFmt} às ${r.horaInicio} (Reserva #${r.id}).`;
           const waUrl = 'https://api.whatsapp.com/send?phone=' + studioW + '&text=' + encodeURIComponent(msgReagendar);
 
           return `
-            <div style="background:var(--bg-app); border:1.5px solid var(--border); border-radius:16px; padding:13px; margin-bottom:10px; opacity:${isCancel ? '0.72' : '1'};">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
-                <div>
-                  <div style="font-weight:800; font-size:0.95rem; color:var(--text-main);">💅 ${esc(r.servicoNome)}</div>
-                  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">📅 <strong>${esc(dFmt)}</strong> • ⏰ <strong>${esc(r.horaInicio)} às ${esc(r.horaFim)}</strong></div>
-                  <div style="font-size:0.8rem; font-weight:800; color:var(--primary-dark); margin-top:2px;">💵 R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')} • <span style="font-weight:600; color:var(--text-muted);">#${esc(r.id)}</span></div>
-                </div>
+            <div class="booking-item" style="opacity:${isCancel ? '0.72' : '1'};">
+              <div class="booking-top">
+                <div class="booking-title">💅 ${esc(r.servicoNome)}</div>
                 ${statusBadge}
               </div>
+              <div class="booking-meta">
+                ${esc(dFmt)} • <strong>${esc(r.horaInicio)}</strong> • <strong style="color:var(--primary-dark);">R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')}</strong> • #${esc(r.id)}
+              </div>
               ${!isCancel && !isDone ? `
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
-                  ${r.metodoPagamento.includes('PIX') ? `<button type="button" data-act="my-pix" data-idx="${idx}" style="flex:1; min-height:38px; border:none; border-radius:10px; background:var(--gradient); color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-pix"></i> QR Code Pix</button>` : ''}
-                  ${studioW ? `<a href="${esc(waUrl)}" style="flex:1; min-height:38px; border-radius:10px; background:#25d366; color:#fff; font-weight:800; font-size:0.76rem; padding:6px 10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:5px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
-                  <button type="button" data-act="my-cancel" data-idx="${idx}" style="min-height:38px; border:none; border-radius:10px; background:#fee2e2; color:#991b1b; font-weight:800; font-size:0.75rem; padding:6px 10px; cursor:pointer;"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                <div class="booking-actions">
+                  ${String(r.metodoPagamento || '').includes('PIX') ? `<button type="button" class="bk-btn" data-act="my-pix" data-idx="${idx}" style="flex:1; background:var(--gradient); color:#fff;"><i class="fa-brands fa-pix"></i> Pix</button>` : ''}
+                  ${studioW ? `<a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="bk-btn" style="flex:1; background:#25d366; color:#fff;"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
+                  <button type="button" class="bk-btn" data-act="my-cancel" data-idx="${idx}" style="background:#fee2e2; color:#991b1b;"><i class="fa-solid fa-xmark"></i> Cancelar</button>
                 </div>
               ` : `
-                <div style="margin-top:10px;">
-                  <button type="button" data-act="my-rebook" data-idx="${idx}" style="width:100%; min-height:38px; border:none; border-radius:10px; background:var(--gradient); color:#fff; font-weight:800; font-size:0.78rem; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;"><i class="fa-solid fa-rotate-right"></i> Agendar de novo</button>
+                <div class="booking-actions">
+                  <button type="button" class="bk-btn" data-act="my-rebook" data-idx="${idx}" style="width:100%; background:var(--gradient); color:#fff;"><i class="fa-solid fa-rotate-right"></i> Agendar de novo</button>
                 </div>
               `}
             </div>
           `;
         }).join('');
       } catch (e) {
-        if (!silent && listEl) listEl.innerHTML = '<div style="color:#dc2626; font-size:0.82rem; padding:10px;">Erro ao consultar: ' + esc(e.message) + '</div>';
+        if (!silent && listEl) listEl.innerHTML = '<div style="color:#dc2626; font-size:0.8rem; padding:10px;">Erro ao consultar: ' + esc(e.message) + '</div>';
       }
     }
 
     function bookAgain(servicoId, servicoNome) {
       switchClientView('book');
       const srv = (pubData.catalogo || []).find(x => x.id === servicoId) || (pubData.catalogo || []).find(x => x.nome === servicoNome);
-      if (!srv) return showToast('Esse serviço não está mais no catálogo. Escolha outro abaixo 💅');
+      if (!srv) {
+        goToStep(1);
+        return showToast('Esse serviço não está mais no catálogo. Escolha outro abaixo 💅');
+      }
       activeCat = 'Todos';
       renderChips();
       renderCatalog();
-      const card = [...document.querySelectorAll('.srv-card')].find(c => c.dataset.id === srv.id);
-      if (card) card.click();
+      selectService(srv);
     }
 
     function reopenBookingModal(idx) {
@@ -1070,7 +1633,7 @@
         await searchMyBookings();
         if (selSrv && selDate) loadSlots();
       } catch (e) {
-        alert(e.message);
+        showToast(e.message || 'Erro ao cancelar.');
       }
     }
 
@@ -1093,14 +1656,22 @@
       applyStudioOptions();
       document.body.setAttribute('data-theme', pubData.studio.temaCor || 'pink-gold');
       document.getElementById('cStudioName').textContent = pubData.studio.nome;
-      document.getElementById('cProName').textContent = pubData.studio.profissional + (pubData.studio.endereco ? ' • 📍 ' + pubData.studio.endereco : '');
+      document.getElementById('cProName').textContent = pubData.studio.profissional + (pubData.studio.endereco ? ' • ' + pubData.studio.endereco : '');
       renderStudioTopPills();
       renderChips();
       renderCatalog();
       renderDays();
+      updateStepBar(1);
 
       if (savedWhats) {
         searchMyBookings(true);
+      }
+
+      const pixModal = document.getElementById('cPixModal');
+      if (pixModal) {
+        pixModal.addEventListener('click', (ev) => {
+          if (ev.target === pixModal) closePixModal();
+        });
       }
     });
 
@@ -1109,8 +1680,8 @@
       const w = document.getElementById('cWelcome');
       const parts = [];
       if (st.mensagemBoasVindas) parts.push('<div>' + esc(st.mensagemBoasVindas) + '</div>');
-      if (st.politicaCancelamento) parts.push('<div style="margin-top:6px; font-size:0.78rem; color:var(--text-muted);"><i class="fa-solid fa-circle-info"></i> ' + esc(st.politicaCancelamento) + '</div>');
-      if (st.cancelamentoMinHoras > 0) parts.push('<div style="margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Cancelamento online até ' + Number(st.cancelamentoMinHoras) + 'h antes do horário.</div>');
+      if (st.politicaCancelamento) parts.push('<div style="margin-top:4px; font-size:0.73rem; color:var(--text-muted);"><i class="fa-solid fa-circle-info"></i> ' + esc(st.politicaCancelamento) + '</div>');
+      if (st.cancelamentoMinHoras > 0) parts.push('<div style="margin-top:2px; font-size:0.71rem; color:var(--text-muted);">Cancelamento online até ' + Number(st.cancelamentoMinHoras) + 'h antes do horário.</div>');
       if (w && parts.length) { w.innerHTML = parts.join(''); w.classList.remove('hidden'); }
       const hasPix = !!st.pixChave;
       const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
@@ -1122,14 +1693,21 @@
 
     function renderChips() {
       const usedCats = [...new Set((pubData.catalogo || []).map(s => s.categoria || 'Geral'))];
-      const cats = ['Todos', ...usedCats];
       const bar = document.getElementById('cChips');
+      if (!bar) return;
+      if (usedCats.length <= 1) {
+        bar.innerHTML = '';
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const cats = ['Todos', ...usedCats];
       bar.innerHTML = '';
       cats.forEach(c => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (activeCat === c ? ' active' : '');
-        b.innerHTML = (window.NailBrand ? NailBrand.iconHtml(c === 'Todos' ? 'geral' : c, 20) + ' ' : '') + esc(c);
+        b.innerHTML = (window.NailBrand ? NailBrand.iconHtml(c === 'Todos' ? 'geral' : c, 16) + ' ' : '') + esc(c);
         b.onclick = () => { activeCat = c; renderChips(); renderCatalog(); };
         bar.appendChild(b);
       });
@@ -1143,19 +1721,39 @@
       window.location.href = 'https://wa.me/' + cleanW + '?text=' + txt;
     }
 
+    function selectService(s) {
+      if (!s) return;
+      selSrv = s;
+      selSlot = '';
+      selTime = '';
+      renderCatalog();
+      const bnr = document.getElementById('cSelectedSrvBanner');
+      if (bnr) {
+        bnr.innerHTML = `
+          <div class="selected-srv-info">
+            <div class="selected-srv-name">💅 ${esc(s.nome)}</div>
+            <div class="selected-srv-meta">R$ ${Number(s.preco).toFixed(2).replace('.', ',')} • ${esc(s.duracaoMin)} min</div>
+          </div>
+          <button type="button" class="btn-change-srv" data-act="change-service">Trocar</button>
+        `;
+      }
+      goToStep(2);
+      loadSlots();
+    }
+
     function renderCatalog() {
       const box = document.getElementById('cCatalog');
       box.innerHTML = '';
       if (!pubData.catalogo || pubData.catalogo.length === 0) {
         box.innerHTML = `
-          <div style="background:var(--bg-card); border:1.5px dashed var(--primary); border-radius:22px; padding:28px 20px; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,0.05);">
-            <div style="font-size:2.4rem; margin-bottom:10px;">💅✨</div>
-            <h3 style="font-size:1.15rem; margin-bottom:8px; color:var(--text-main);">Agendamento Online</h3>
-            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">
-              Seja muito bem-vinda ao nosso Studio! Para escolher seu procedimento ou agendar um horário exclusivo, fale diretamente conosco pelo WhatsApp:
+          <div style="background:var(--bg-card); border:1.5px dashed var(--primary); border-radius:16px; padding:22px 16px; text-align:center; box-shadow:var(--shadow-sm);">
+            <div style="font-size:2rem; margin-bottom:8px;">💅✨</div>
+            <h3 style="font-size:1.05rem; margin-bottom:6px; color:var(--text-main);">Agendamento Online</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:14px;">
+              Para escolher seu procedimento ou agendar um horário exclusivo, fale diretamente pelo WhatsApp:
             </p>
-            <button type="button" onclick="openStudioWhatsAppFallback()" style="display:inline-flex; align-items:center; gap:8px; background:#25d366; color:#fff; border:none; padding:12px 22px; border-radius:14px; font-weight:800; font-size:0.9rem; cursor:pointer; box-shadow:0 4px 14px rgba(37,211,102,0.3);">
-              <i class="fa-brands fa-whatsapp" style="font-size:1.15rem;"></i> Agendar pelo WhatsApp
+            <button type="button" data-act="wa-fallback" style="display:inline-flex; align-items:center; gap:7px; background:#25d366; color:#fff; border:none; padding:10px 18px; border-radius:12px; font-weight:800; font-size:0.86rem; cursor:pointer;">
+              <i class="fa-brands fa-whatsapp"></i> Agendar pelo WhatsApp
             </button>
           </div>
         `;
@@ -1169,39 +1767,32 @@
         const el = document.createElement('div');
         el.className = 'srv-card' + (isSel ? ' selected' : '');
         el.dataset.id = s.id;
-        el.onclick = () => {
-          selSrv = s;
-          selSlot = '';
-          renderCatalog();
-          document.getElementById('cPrompt').classList.add('hidden');
-          document.getElementById('cScheduleArea').classList.remove('hidden');
-          const bnr = document.getElementById('cSelectedSrvBanner');
-          if (bnr) {
-            bnr.innerHTML = `<div><div style="font-size:0.7rem; font-weight:800; color:var(--primary); text-transform:uppercase;">Procedimento Escolhido</div><div style="font-weight:800; font-size:0.95rem;">💅 ${esc(s.nome)}</div></div><div style="text-align:right;"><div style="font-weight:900; font-size:1.05rem; color:var(--primary-dark);">R$ ${Number(s.preco).toFixed(2).replace('.', ',')}</div><div style="font-size:0.72rem; color:var(--text-muted);">⏱️ ${esc(s.duracaoMin)} min</div></div>`;
-          }
-          loadSlots();
-          setTimeout(() => {
-            const drawer = document.getElementById('cDrawer');
-            if (drawer) {
-              const topPos = drawer.getBoundingClientRect().top + window.pageYOffset - 16;
-              window.scrollTo({ top: topPos, behavior: 'smooth' });
-            }
-          }, 80);
-        };
+        el.onclick = () => selectService(s);
+
         const imgHtml = `<img class="srv-img" src="${esc(photoSrc)}" alt="${esc(s.nome)}" loading="lazy">`;
+        const countBadge = own.length > 1
+          ? `<span class="count"><i class="fa-solid fa-camera"></i> ${own.length}</span>`
+          : `<span class="count"><i class="fa-solid fa-camera"></i></span>`;
         const mediaHtml = own.length
-          ? `<button type="button" class="srv-photo" data-act="open-gallery" data-srv-id="${esc(s.id)}" aria-label="Ver fotos de ${esc(s.nome)}">${imgHtml}${own.length > 1 ? `<span class="count">📷 ${own.length}</span>` : ''}</button>`
+          ? `<button type="button" class="srv-photo" data-act="open-gallery" data-srv-id="${esc(s.id)}" aria-label="Ver fotos de ${esc(s.nome)}">${imgHtml}${countBadge}</button>`
           : imgHtml;
+
+        const descTrim = String(s.descricao || '').trim();
+        const showCat = activeCat === 'Todos' && s.categoria;
+
         el.innerHTML = `
           ${mediaHtml}
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:0.68rem; font-weight:800; color:var(--primary); text-transform:uppercase; display:flex; align-items:center; gap:5px;">${window.NailBrand ? NailBrand.iconHtml(s.categoria, 16) : ''} ${esc(s.categoria)} • ${esc(s.duracaoMin)} min</div>
-            <div style="font-weight:800; font-size:1rem; margin:2px 0;">${esc(s.nome)}</div>
-            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">${esc(s.descricao)}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:1.15rem; color:var(--primary-dark);">R$ ${Number(s.preco).toFixed(2).replace('.', ',')}</strong>
-              <span style="background:var(--gradient); color:#fff; padding:6px 12px; border-radius:10px; font-size:0.75rem; font-weight:800;">${isSel ? 'Selecionado' : 'Escolher'}</span>
+          <div class="srv-body">
+            <div class="srv-title">${esc(s.nome)}</div>
+            <div class="srv-meta">
+              <span><i class="fa-regular fa-clock"></i> ${esc(s.duracaoMin)} min</span>
+              ${showCat ? `<span>•</span><span class="srv-meta-cat">${esc(s.categoria)}</span>` : ''}
             </div>
+            ${descTrim ? `<div class="srv-desc">${esc(descTrim)}</div>` : ''}
+          </div>
+          <div class="srv-right">
+            <strong class="srv-price">R$ ${Number(s.preco).toFixed(2).replace('.', ',')}</strong>
+            <span class="srv-chev" aria-hidden="true">›</span>
           </div>
         `;
         const imgEl = el.querySelector('.srv-img');
@@ -1220,11 +1811,16 @@
       return allowedDays.includes(dow);
     }
 
+    function updateSelectedDayLabel() {
+      const el = document.getElementById('cSelectedDayLabel');
+      if (el) el.textContent = formatShortBrDate(selDate);
+    }
+
     function renderDays() {
       const box = document.getElementById('cDays');
       box.innerHTML = '';
-      const wdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-      const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+      const wdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
       const today = new Date();
       let firstSelected = false;
       const openSet = Array.isArray(pubData.diasAbertos) ? new Set(pubData.diasAbertos) : null;
@@ -1242,62 +1838,87 @@
           selDate = iso;
           firstSelected = true;
         }
-        const p = document.createElement('div');
+        const p = document.createElement('button');
+        p.type = 'button';
         p.className = 'day-pill' + (specialOpen.has(iso) ? ' special' : '') + (selDate === iso ? ' active' : '');
         const showMonth = i > 0 && d.getDate() === 1;
-        p.innerHTML = `<div style="font-size:0.68rem; font-weight:700;">${i === 0 ? 'Hoje' : wdays[d.getDay()]}</div><div style="font-size:1.15rem; font-weight:800;">${String(d.getDate()).padStart(2, '0')}</div>${showMonth ? `<div style="font-size:0.6rem; opacity:0.85;">${months[d.getMonth()]}</div>` : ''}`;
+        p.innerHTML = `<div class="day-wd">${i === 0 ? 'Hoje' : wdays[d.getDay()]}</div><div class="day-num">${String(d.getDate()).padStart(2, '0')}</div>${showMonth ? `<div class="day-mon">${months[d.getMonth()]}</div>` : ''}`;
         p.onclick = () => {
           selDate = iso;
           selSlot = '';
+          selTime = '';
           document.querySelectorAll('.day-pill').forEach(x => x.classList.remove('active'));
           p.classList.add('active');
+          updateSelectedDayLabel();
+          updateStepBar(2);
           loadSlots();
         };
         box.appendChild(p);
       }
+      updateSelectedDayLabel();
       if (!box.children.length) {
         selDate = '';
-        box.innerHTML = '<div style="padding:10px; font-size:0.84rem; color:var(--text-muted);">Agenda sem datas disponíveis no momento. Fale com o Studio pelo WhatsApp.</div>';
+        updateSelectedDayLabel();
+        box.innerHTML = '<div style="padding:8px; font-size:0.8rem; color:var(--text-muted);">Agenda sem datas disponíveis no momento. Fale com o Studio pelo WhatsApp.</div>';
       }
+    }
+
+    function updateFormSummaryChip() {
+      const chip = document.getElementById('cFormSummaryChip');
+      if (!chip || !selSrv || !selDate || !selSlot) return;
+      chip.innerHTML = `
+        <span><i class="fa-regular fa-calendar-check" style="color:var(--primary)"></i> ${esc(formatShortBrDate(selDate))} às <strong>${esc(selSlot)}</strong></span>
+        <span style="color:var(--primary-dark); font-weight:800;">R$ ${Number(selSrv.preco).toFixed(2).replace('.', ',')}</span>
+      `;
     }
 
     async function loadSlots() {
       if (!selSrv || !selDate) return;
       const grid = document.getElementById('cSlots');
-      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.84rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando agenda...</div>';
+      const countEl = document.getElementById('cSlotsCount');
+      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando horários...</div>';
+      if (countEl) countEl.textContent = '';
       document.getElementById('cForm').classList.add('hidden');
       let slots = [];
       try {
         const res = await rpc('getAvailableSlotsForDate', selDate, selSrv.id);
         slots = Array.isArray(res) ? res : (res && Array.isArray(res.slots) ? res.slots : []);
       } catch (e) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.84rem;">' + esc(e.message) + '</div>';
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:#dc2626; font-size:0.8rem;">' + esc(e.message) + '</div>';
         return;
       }
       grid.innerHTML = '';
       if (!slots.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.84rem;">Dia sem expediente. Escolha outra data acima!</div>';
+        if (countEl) countEl.textContent = 'Fechado';
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:12px; color:var(--text-muted); font-size:0.8rem;">Dia sem expediente. Escolha outra data acima!</div>';
         return;
       }
-      if (!slots.some(s => s.disponivel)) {
+      const freeCount = slots.filter(s => s.disponivel).length;
+      if (countEl) countEl.textContent = freeCount > 0 ? `${freeCount} ${freeCount === 1 ? 'livre' : 'livres'}` : 'Lotado';
+      if (!freeCount) {
         const note = document.createElement('div');
-        note.style.cssText = 'grid-column:1/-1; text-align:center; padding:6px; color:var(--text-muted); font-size:0.8rem;';
-        note.textContent = 'Dia lotado 😕 Tente outra data acima.';
+        note.style.cssText = 'grid-column:1/-1; text-align:center; padding:4px 6px; color:var(--text-muted); font-size:0.76rem;';
+        note.textContent = 'Dia lotado 😕 Toque em outra data acima.';
         grid.appendChild(note);
       }
       slots.forEach(s => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'slot ' + (s.disponivel ? '' : 'busy');
+        b.className = 'slot' + (s.disponivel ? '' : ' busy');
         b.disabled = !s.disponivel;
-        const lbl = s.disponivel ? 'LIVRE' : (s.motivo === 'PASSOU' ? 'ENCERRADO' : 'OCUPADO');
-        b.innerHTML = `<span>${esc(s.horaInicio)}</span><span style="font-size:0.58rem; color:${s.disponivel?'#10b981':'#94a3b8'}">${lbl}</span>`;
+        b.textContent = s.horaInicio;
+        b.title = s.disponivel ? 'Disponível' : (s.motivo === 'PASSOU' ? 'Encerrado' : 'Ocupado');
         if (s.disponivel) {
           b.onclick = () => {
             selSlot = s.horaInicio;
+            selTime = s.horaInicio;
             document.querySelectorAll('.slot').forEach(x => x.classList.remove('selected'));
             b.classList.add('selected');
-            document.getElementById('cForm').classList.remove('hidden');
+            updateFormSummaryChip();
+            const formEl = document.getElementById('cForm');
+            formEl.classList.remove('hidden');
+            updateStepBar(3);
+            setTimeout(() => scrollSmoothTo(formEl, 14), 60);
           };
         }
         grid.appendChild(b);
@@ -1307,17 +1928,26 @@
     function setPay(opt, el) {
       payOpt = opt;
       document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
+      if (el) el.classList.add('active');
     }
 
     async function submitBooking() {
       const clienteNome = document.getElementById('cNome').value.trim();
       const clienteWhatsApp = document.getElementById('cWhats').value.trim();
-      if (clienteNome.length < 2 || !isValidBrPhone(clienteWhatsApp)) return alert('Preencha seu Nome e WhatsApp com DDD, ex: (11) 99999-9999');
+      if (clienteNome.length < 2 || !isValidBrPhone(clienteWhatsApp)) {
+        showToast('Preencha seu Nome e WhatsApp com DDD, ex: (11) 99999-9999');
+        const target = clienteNome.length < 2 ? document.getElementById('cNome') : document.getElementById('cWhats');
+        if (target) target.focus();
+        return;
+      }
+      if (!selSrv || !selDate || !selSlot) {
+        showToast('Selecione o serviço, dia e horário.');
+        return;
+      }
       const btn = document.getElementById('cBtnSubmit');
       const old = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reservando seu horário...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reservando...';
       try {
         const res = await rpc('createCustomerBooking', {
           data: selDate,
@@ -1331,24 +1961,31 @@
         localStorage.setItem('NAIL_CLIENT_NAME', clienteNome);
         localStorage.setItem('NAIL_CLIENT_WHATS', clienteWhatsApp);
         lastRes = res.reserva;
+        selSlot = '';
+        selTime = '';
         showModal(res.reserva);
+        updateStepBar(2);
         loadSlots();
         searchMyBookings(true);
       } catch (e) {
-        alert(e.message);
+        showToast(e.message || 'Não foi possível concluir a reserva.');
       } finally {
         btn.disabled = false;
         btn.innerHTML = old;
       }
     }
 
-    
+    function closePixModal() {
+      const m = document.getElementById('cPixModal');
+      if (m) m.classList.remove('open');
+    }
+
     function handleCopyPixCopiaCola() {
       if (!lastRes || !lastRes.pixCopiaECola) {
-        alert('Código Pix não disponível para este agendamento.');
+        showToast('Código Pix não disponível para este agendamento.');
         return;
       }
-      copyToClipboardUniversal(lastRes.pixCopiaECola, 'Código Pix Copia e Cola');
+      copyToClipboardUniversal(lastRes.pixCopiaECola, 'Pix Copia e Cola');
       const fb = document.getElementById('cPixCopyFeedback');
       if (fb) {
         fb.style.display = 'block';
@@ -1359,23 +1996,22 @@
     function handleCopyChavePix() {
       const key = (pubData.studio && pubData.studio.pixChave) ? pubData.studio.pixChave : '';
       if (!key) {
-        alert('Chave Pix não cadastrada pelo Studio.');
+        showToast('Chave Pix não cadastrada pelo Studio.');
         return;
       }
       copyToClipboardUniversal(key, 'Chave Pix');
     }
 
     function showModal(r) {
-      const [y, m, d] = r.data.split('-');
+      const [y, m, d] = String(r.data || '').split('-');
       const ticketEl = document.getElementById('cTicketBox');
       if (ticketEl) {
-        const pagLabel = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal 50% via Pix' : 'Pix Valor Total');
+        const pagLabel = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal 50% Pix' : 'Pix Total');
         ticketEl.innerHTML = `
-          <div class="ticket-row"><span>💅 Procedimento:</span><strong>${esc(r.servicoNome)}</strong></div>
-          <div class="ticket-row"><span>📅 Data e Hora:</span><strong>${esc(d)}/${esc(m)}/${esc(y)} às ${esc(r.horaInicio)}</strong></div>
-          <div class="ticket-row"><span>👤 Cliente:</span><strong>${esc(r.clienteNome)}</strong></div>
-          <div class="ticket-row"><span>💵 Valor Total:</span><strong>R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')}</strong></div>
-          <div class="ticket-row" style="margin-bottom:0;"><span>💳 Pagamento:</span><strong>${pagLabel} (#${esc(r.id)})</strong></div>
+          <div class="ticket-row"><span>Procedimento</span><strong>${esc(r.servicoNome)}</strong></div>
+          <div class="ticket-row"><span>Data e Hora</span><strong>${esc(d)}/${esc(m)}/${esc(y)} às ${esc(r.horaInicio)}</strong></div>
+          <div class="ticket-row"><span>Cliente</span><strong>${esc(r.clienteNome)}</strong></div>
+          <div class="ticket-row" style="margin-bottom:0;"><span>Total • Pagamento</span><strong>R$ ${Number(r.valorTotal).toFixed(2).replace('.', ',')} • ${esc(pagLabel)} (#${esc(r.id)})</strong></div>
         `;
       }
       const icsBtn = document.getElementById('cIcsBtn');
@@ -1384,7 +2020,7 @@
       if (paidBtn) {
         const informed = /CLIENTE_INFORMOU_PIX|PIX_CONFIRMADO/.test(r.statusPagamento || '');
         paidBtn.disabled = informed;
-        paidBtn.innerHTML = informed ? 'Manicure Avisada!' : '<i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio';
+        paidBtn.innerHTML = informed ? '<i class="fa-solid fa-check"></i> Manicure Avisada!' : '<i class="fa-solid fa-check-double"></i> Já Paguei! Avisar Studio';
       }
       const gcalEl = document.getElementById('cGCalLink');
       if (gcalEl) {
@@ -1394,9 +2030,9 @@
           metodoPagamento: r.metodoPagamento, statusPagamento: r.statusPagamento
         }, pubData.studio.nome);
       }
-      document.getElementById('cModalSummary').textContent = `${r.clienteNome}, seu horário para ${r.servicoNome} dia ${d}/${m}/${y} às ${r.horaInicio} foi reservado!`;
+      document.getElementById('cModalSummary').textContent = `${r.clienteNome}, reservado para ${d}/${m}/${y} às ${r.horaInicio}.`;
       const pixBox = document.getElementById('cPixBox');
-      if (r.metodoPagamento.includes('PIX')) {
+      if (String(r.metodoPagamento || '').includes('PIX')) {
         pixBox.classList.remove('hidden');
         document.getElementById('cPixVal').textContent = `R$ ${Number(r.valorCobradoAgora).toFixed(2).replace('.', ',')}`;
         document.getElementById('cPixRaw').textContent = r.pixCopiaECola || '';
@@ -1405,13 +2041,13 @@
         const qr = document.getElementById('cQrCanvas');
         qr.innerHTML = '';
         if (typeof QRCode === 'function') {
-          new QRCode(qr, { text: r.pixCopiaECola || pubData.studio.pixChave || 'PIX', width: 165, height: 165 });
+          new QRCode(qr, { text: r.pixCopiaECola || pubData.studio.pixChave || 'PIX', width: 170, height: 170 });
         }
       } else {
         pixBox.classList.add('hidden');
       }
       const metodoTxt = r.metodoPagamento === 'NO_LOCAL' ? 'Pagar no Studio' : (r.metodoPagamento === 'PIX_SINAL_50' ? 'Sinal de 50% via Pix' : 'Pix Valor Total');
-      const msgTextoPuro = 
+      const msgTextoPuro =
 `Olá! Acabei de fazer um agendamento online:
 
 💅 Procedimento: ${r.servicoNome}
@@ -1428,13 +2064,13 @@ Gostaria de confirmar meu horário!`;
       const studioWhats = r.whatsappStudio || pubData.studio.whatsapp || '';
       const cleanStudioPhone = normalizeBrPhone(studioWhats);
       const waApiUrl = 'https://api.whatsapp.com/send?phone=' + cleanStudioPhone + '&text=' + encodeURIComponent(msgTextoPuro);
-      
+
       wEl.href = waApiUrl;
       wEl.onclick = (e) => {
         if (e) e.preventDefault();
         window.location.href = waApiUrl;
       };
-      wEl.style.display = cleanStudioPhone ? 'flex' : 'none';
+      wEl.style.display = cleanStudioPhone ? 'inline-flex' : 'none';
       document.getElementById('cPixModal').classList.add('open');
     }
 
@@ -1445,14 +2081,15 @@ Gostaria de confirmar meu horário!`;
       try {
         await rpc('notifyPixPaidByCustomer', lastRes.id, phone);
       } catch (e) {
-        alert(e.message);
+        showToast(e.message || 'Erro ao avisar Studio.');
         return;
       }
-      document.getElementById('cBtnPaid').textContent = 'Manicure Avisada!';
-      document.getElementById('cBtnPaid').disabled = true;
+      const btn = document.getElementById('cBtnPaid');
+      btn.textContent = 'Manicure Avisada!';
+      btn.disabled = true;
+      showToast('✅ Studio avisado sobre o Pix!');
     }
 
-    
     // ----------------------------------------------------------- GALERIA DE FOTOS
     let gal = { list: [], i: 0, srv: null };
 
@@ -1508,8 +2145,7 @@ Gostaria de confirmar meu horário!`;
             const srv = gal.srv;
             closeGallery();
             if (!srv) return;
-            const card = [...document.querySelectorAll('.srv-card')].find(c => c.dataset.id === srv.id);
-            if (card) card.click();
+            selectService(srv);
           };
         }
         document.addEventListener('keydown', e => {
@@ -1531,7 +2167,7 @@ Gostaria de confirmar meu horário!`;
       }
       const pixModal = document.getElementById('cPixModal');
       if (pixModal && pixModal.classList.contains('open')) {
-        pixModal.classList.remove('open');
+        closePixModal();
         return 'HANDLED';
       }
       const myView = document.getElementById('cMyBookingsView');
@@ -1541,7 +2177,15 @@ Gostaria de confirmar meu horário!`;
       }
       const formEl = document.getElementById('cForm');
       if (formEl && !formEl.classList.contains('hidden')) {
+        selSlot = '';
+        selTime = '';
+        document.querySelectorAll('.slot.selected').forEach(x => x.classList.remove('selected'));
         formEl.classList.add('hidden');
+        updateStepBar(2);
+        return 'HANDLED';
+      }
+      if (currentStep === 2) {
+        goToStep(1);
         return 'HANDLED';
       }
       return 'EXIT';
@@ -1563,20 +2207,33 @@ Gostaria de confirmar meu horário!`;
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
-    // Delegação segura (Meus Horários + Galeria): dados em data-*, nunca código dentro de on*="...".
+    // Delegação segura (Passos, Galeria, Catálogo e Meus Horários): dados em data-*, nunca código dentro de on*="...".
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-act]');
       if (!el) return;
-      if (el.dataset.act === 'open-gallery') {
+      const act = el.dataset.act;
+      if (act === 'open-gallery') {
         e.stopPropagation();
         openGallery(el.dataset.srvId);
         return;
       }
+      if (act === 'change-service') {
+        goToStep(1);
+        return;
+      }
+      if (act === 'goto-step') {
+        goToStep(Number(el.dataset.step));
+        return;
+      }
+      if (act === 'wa-fallback') {
+        openStudioWhatsAppFallback();
+        return;
+      }
       const r = myBookingsCache[el.dataset.idx];
       if (!r) return;
-      if (el.dataset.act === 'my-pix') reopenBookingModal(Number(el.dataset.idx));
-      else if (el.dataset.act === 'my-cancel') cancelMyBooking(r.id);
-      else if (el.dataset.act === 'my-rebook') bookAgain(r.servicoId || '', r.servicoNome || '');
+      if (act === 'my-pix') reopenBookingModal(Number(el.dataset.idx));
+      else if (act === 'my-cancel') cancelMyBooking(r.id);
+      else if (act === 'my-rebook') bookAgain(r.servicoId || '', r.servicoNome || '');
     });
   </script>
 </body>
