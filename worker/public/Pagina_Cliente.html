@@ -17,52 +17,60 @@
 
   <style>
     :root, [data-theme="pink-gold"] {
-      --primary: #ff1675;
-      --primary-dark: #b8004b;
-      --primary-soft: #ffe6f0;
-      --primary-glow: rgba(255, 22, 117, 0.24);
-      --gradient: linear-gradient(135deg, #ff1675 0%, #ff5c97 55%, #f59e0b 100%);
-      --bg-app: #fdf7fa;
+      --primary: #e11d74;
+      --primary-dark: #a60d52;
+      --primary-soft: #fde8f1;
+      --primary-glow: rgba(225, 29, 116, 0.20);
+      --gradient: linear-gradient(135deg, #e11d74 0%, #f43f85 60%, #f59e0b 100%);
+      --bg-app: #f7f4f6;
       --bg-card: #ffffff;
-      --text-main: #240c18;
-      --text-muted: #6e4e5e;
-      --border: #f3cce0;
+      --bg-input: #f8f6f8;
+      --text-main: #1f1219;
+      --text-muted: #6c5964;
+      --border: rgba(31, 18, 25, 0.09);
+      --shadow-sm: 0 2px 10px rgba(24, 10, 18, 0.04);
     }
     [data-theme="purple-neon"] {
-      --primary: #8b2cf5;
-      --primary-dark: #5b10b3;
-      --primary-soft: #f2e8ff;
-      --primary-glow: rgba(139, 44, 245, 0.24);
-      --gradient: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
-      --bg-app: #faf6ff;
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-soft: #f1eaff;
+      --primary-glow: rgba(124, 58, 237, 0.20);
+      --gradient: linear-gradient(135deg, #6d28d9 0%, #a855f7 60%, #ec4899 100%);
+      --bg-app: #f6f4fa;
       --bg-card: #ffffff;
-      --text-main: #1a0b2e;
-      --text-muted: #644f82;
-      --border: #e5d4ff;
+      --bg-input: #f7f5fb;
+      --text-main: #1a102b;
+      --text-muted: #665880;
+      --border: rgba(26, 16, 43, 0.09);
+      --shadow-sm: 0 2px 10px rgba(26, 16, 43, 0.04);
     }
     [data-theme="rose-luxury"] {
-      --primary: #e11d48;
-      --primary-dark: #9f1239;
-      --primary-soft: #ffe4e6;
-      --primary-glow: rgba(225, 29, 72, 0.24);
-      --gradient: linear-gradient(135deg, #be123c 0%, #f43f5e 55%, #d97706 100%);
-      --bg-app: #fff9f9;
+      --primary: #be123c;
+      --primary-dark: #881337;
+      --primary-soft: #ffe8ec;
+      --primary-glow: rgba(190, 18, 60, 0.20);
+      --gradient: linear-gradient(135deg, #9f1239 0%, #e11d48 60%, #d97706 100%);
+      --bg-app: #f9f5f6;
       --bg-card: #ffffff;
-      --text-main: #290d14;
-      --text-muted: #754d56;
-      --border: #fecdd3;
+      --bg-input: #faf6f7;
+      --text-main: #261016;
+      --text-muted: #70555d;
+      --border: rgba(38, 16, 22, 0.09);
+      --shadow-sm: 0 2px 10px rgba(38, 16, 22, 0.04);
     }
     [data-theme="emerald-chic"] {
       --primary: #059669;
       --primary-dark: #065f46;
-      --primary-soft: #d1fae5;
-      --primary-glow: rgba(5, 150, 105, 0.22);
-      --gradient: linear-gradient(135deg, #047857 0%, #10b981 55%, #f59e0b 100%);
-      --bg-app: #f4fbf8;
+      --primary-soft: #dff8ee;
+      --primary-glow: rgba(5, 150, 105, 0.18);
+      --gradient: linear-gradient(135deg, #047857 0%, #10b981 60%, #f59e0b 100%);
+      --bg-app: #f3f8f6;
       --bg-card: #ffffff;
-      --text-main: #0a261d;
-      --text-muted: #48695e;
-      --border: #b2f2d6;
+      --bg-input: #f5faf8;
+      --text-main: #0c241c;
+      --text-muted: #506b62;
+      --border: rgba(12, 36, 28, 0.09);
+      --shadow-sm: 0 2px 10px rgba(12, 36, 28, 0.04);
     }
 
     * {
@@ -168,20 +176,20 @@
     /* Cards de Serviços Otimizados para Celular */
     .srv-card {
       background: var(--bg-card);
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 12px;
+      padding: 13px;
       display: flex;
-      gap: 12px;
+      gap: 13px;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
-      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
       width: 100%;
     }
     .srv-card.selected {
-      border-color: var(--primary);
+      border: 1.5px solid var(--primary);
       background: var(--primary-soft);
       box-shadow: 0 6px 18px var(--primary-glow);
     }
@@ -304,10 +312,10 @@
     /* Caixa da Agenda (Escolha Data e Horário) */
     .drawer-box {
       background: var(--bg-card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
       width: 100%;
     }
 
@@ -322,14 +330,15 @@
       width: 100%;
     }
     .day-pill {
-      min-width: 60px;
-      padding: 8px 4px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-app);
+      min-width: 62px;
+      padding: 10px 6px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: #ffffff;
       text-align: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
     }
     .day-pill.active {
       background: var(--gradient);
@@ -350,29 +359,32 @@
       .slots-grid { grid-template-columns: repeat(2, 1fr); }
     }
     .slot {
-      min-height: 46px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-app);
+      min-height: 48px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: #ffffff;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
+      color: var(--text-main);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 4px;
+      box-shadow: var(--shadow-sm);
     }
     .slot.selected {
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
+      border-color: transparent;
       box-shadow: 0 4px 12px var(--primary-glow);
     }
     .slot.busy {
-      background: #f1f5f9;
-      color: #94a3b8;
-      border-color: #e2e8f0;
+      background: #f3f1f3;
+      color: #9ca3af;
+      border-color: transparent;
+      box-shadow: none;
       text-decoration: line-through;
       cursor: not-allowed;
     }
@@ -380,53 +392,56 @@
     /* Inputs e Opções de Pagamento */
     .inp {
       width: 100%;
+      min-height: 48px;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-app);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
       font-size: 16px; /* 16px impede o zoom automático chato do iOS e Chrome ao focar */
       margin-bottom: 10px;
       outline: none;
     }
     .inp:focus {
       border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
     .pay-card {
-      border: 1.5px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
       margin-bottom: 8px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--bg-app);
+      background: #ffffff;
       width: 100%;
     }
     .pay-card.active {
-      border-color: var(--primary);
+      border: 1.5px solid var(--primary);
       background: var(--primary-soft);
     }
 
     /* Botão Principal Call to Action */
     .btn-cta {
-      white-space: nowrap;
-      white-space: nowrap;
       width: 100%;
-      min-height: 50px;
+      min-height: 52px;
       border: none;
-      border-radius: 14px;
+      border-radius: 15px;
       background: var(--gradient);
       color: #fff;
       font-family: 'Outfit', sans-serif;
-      font-size: 1rem;
-      font-weight: 800;
+      font-size: 0.98rem;
+      font-weight: 700;
       cursor: pointer;
       box-shadow: 0 6px 18px var(--primary-glow);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      padding: 12px 16px;
+      line-height: 1.2;
     }
 
     /* Bottom Sheet Modal para Celular */
@@ -482,34 +497,34 @@
     /* Segmented Control: Agendar vs Meus Horários */
     .client-mode-tabs {
       display: flex;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
+      background: rgba(31, 18, 25, 0.06);
+      border-radius: 15px;
       padding: 4px;
+      gap: 4px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
     }
     .c-mode-btn {
       flex: 1;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-family: 'Outfit', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
       padding: 10px 8px;
-      border-radius: 12px;
+      border-radius: 11px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
     .c-mode-btn.active {
-      background: var(--gradient);
-      color: #fff;
-      box-shadow: 0 4px 12px var(--primary-glow);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
     /* Card de Resumo do Procedimento Selecionado na Gaveta */

@@ -21,52 +21,68 @@
 
   <style>
     :root, [data-theme="pink-gold"] {
-      --primary: #ff1675;
-      --primary-dark: #b8004b;
-      --primary-soft: #ffe6f0;
-      --primary-glow: rgba(255, 22, 117, 0.22);
-      --gradient: linear-gradient(135deg, #ff1675 0%, #ff5c97 55%, #f59e0b 100%);
-      --bg-app: #fdf7fa;
+      --primary: #e11d74;
+      --primary-dark: #a60d52;
+      --primary-soft: #fde8f1;
+      --primary-glow: rgba(225, 29, 116, 0.20);
+      --gradient: linear-gradient(135deg, #e11d74 0%, #f43f85 60%, #f59e0b 100%);
+      --bg-app: #f7f4f6;
       --bg-card: #ffffff;
-      --text-main: #240c18;
-      --text-muted: #6e4e5e;
-      --border: #f3cce0;
+      --bg-input: #f8f6f8;
+      --text-main: #1f1219;
+      --text-muted: #6c5964;
+      --border: rgba(31, 18, 25, 0.09);
+      --border-strong: rgba(225, 29, 116, 0.28);
+      --shadow-sm: 0 2px 10px rgba(24, 10, 18, 0.04);
+      --shadow-md: 0 8px 24px rgba(24, 10, 18, 0.07);
     }
     [data-theme="purple-neon"] {
-      --primary: #8b2cf5;
-      --primary-dark: #5b10b3;
-      --primary-soft: #f2e8ff;
-      --primary-glow: rgba(139, 44, 245, 0.22);
-      --gradient: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%);
-      --bg-app: #faf6ff;
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-soft: #f1eaff;
+      --primary-glow: rgba(124, 58, 237, 0.20);
+      --gradient: linear-gradient(135deg, #6d28d9 0%, #a855f7 60%, #ec4899 100%);
+      --bg-app: #f6f4fa;
       --bg-card: #ffffff;
-      --text-main: #1a0b2e;
-      --text-muted: #644f82;
-      --border: #e5d4ff;
+      --bg-input: #f7f5fb;
+      --text-main: #1a102b;
+      --text-muted: #665880;
+      --border: rgba(26, 16, 43, 0.09);
+      --border-strong: rgba(124, 58, 237, 0.28);
+      --shadow-sm: 0 2px 10px rgba(26, 16, 43, 0.04);
+      --shadow-md: 0 8px 24px rgba(26, 16, 43, 0.07);
     }
     [data-theme="rose-luxury"] {
-      --primary: #e11d48;
-      --primary-dark: #9f1239;
-      --primary-soft: #ffe4e6;
-      --primary-glow: rgba(225, 29, 72, 0.22);
-      --gradient: linear-gradient(135deg, #be123c 0%, #f43f5e 55%, #d97706 100%);
-      --bg-app: #fff9f9;
+      --primary: #be123c;
+      --primary-dark: #881337;
+      --primary-soft: #ffe8ec;
+      --primary-glow: rgba(190, 18, 60, 0.20);
+      --gradient: linear-gradient(135deg, #9f1239 0%, #e11d48 60%, #d97706 100%);
+      --bg-app: #f9f5f6;
       --bg-card: #ffffff;
-      --text-main: #290d14;
-      --text-muted: #754d56;
-      --border: #fecdd3;
+      --bg-input: #faf6f7;
+      --text-main: #261016;
+      --text-muted: #70555d;
+      --border: rgba(38, 16, 22, 0.09);
+      --border-strong: rgba(190, 18, 60, 0.28);
+      --shadow-sm: 0 2px 10px rgba(38, 16, 22, 0.04);
+      --shadow-md: 0 8px 24px rgba(38, 16, 22, 0.07);
     }
     [data-theme="emerald-chic"] {
       --primary: #059669;
       --primary-dark: #065f46;
-      --primary-soft: #d1fae5;
-      --primary-glow: rgba(5, 150, 105, 0.20);
-      --gradient: linear-gradient(135deg, #047857 0%, #10b981 55%, #f59e0b 100%);
-      --bg-app: #f4fbf8;
+      --primary-soft: #dff8ee;
+      --primary-glow: rgba(5, 150, 105, 0.18);
+      --gradient: linear-gradient(135deg, #047857 0%, #10b981 60%, #f59e0b 100%);
+      --bg-app: #f3f8f6;
       --bg-card: #ffffff;
-      --text-main: #0a261d;
-      --text-muted: #48695e;
-      --border: #b2f2d6;
+      --bg-input: #f5faf8;
+      --text-main: #0c241c;
+      --text-muted: #506b62;
+      --border: rgba(12, 36, 28, 0.09);
+      --border-strong: rgba(5, 150, 105, 0.28);
+      --shadow-sm: 0 2px 10px rgba(12, 36, 28, 0.04);
+      --shadow-md: 0 8px 24px rgba(12, 36, 28, 0.07);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -78,66 +94,90 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
-      padding-bottom: 104px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3, .outfit { font-family: 'Outfit', sans-serif; }
+    h1, h2, h3, .outfit { font-family: 'Outfit', sans-serif; letter-spacing: -0.01em; }
 
-    /* TELA DE LOGIN MOBILE-FIRST NATIVA */
+    /* TELA DE LOGIN MOBILE-FIRST NATIVA (FULL-BLEED NO CELULAR, CARTÃO NO DESKTOP) */
     .lock-screen {
       position: fixed;
       inset: 0;
       background: var(--gradient);
       z-index: 5000;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 18px 14px;
+      justify-content: flex-start;
+      padding: max(22px, env(safe-area-inset-top, 22px)) 0 0;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .lock-card {
       background: #ffffff;
       width: 100%;
-      max-width: 420px;
-      border-radius: 30px;
-      padding: 28px 22px;
+      flex: 1 0 auto;
+      border-radius: 30px 30px 0 0;
+      padding: 26px 22px max(32px, env(safe-area-inset-bottom, 28px));
       text-align: center;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.28);
-      margin: auto;
+      box-shadow: 0 -10px 34px rgba(0,0,0,0.16);
+      margin-top: 10px;
+    }
+    @media (min-width: 520px) {
+      .lock-screen {
+        justify-content: center;
+        padding: 24px 16px;
+      }
+      .lock-card {
+        flex: 0 0 auto;
+        max-width: 420px;
+        border-radius: 28px;
+        padding: 30px 26px;
+        margin: auto;
+        box-shadow: 0 24px 50px rgba(0,0,0,0.22);
+      }
     }
 
-    /* TOPBAR MOBILE-FIRST LIMPA */
+    /* TOPBAR MOBILE-FIRST LIMPA E HARMÔNICA */
     .admin-header {
       background: var(--gradient);
       color: #fff;
-      padding: max(16px, env(safe-area-inset-top, 16px)) 16px 18px;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      box-shadow: 0 6px 20px var(--primary-glow);
+      padding: max(14px, env(safe-area-inset-top, 14px)) 16px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 18px var(--primary-glow);
     }
     .admin-header-row {
       max-width: 520px;
       margin: 0 auto;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .admin-header-top {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-header-brand {
+      min-width: 0;
+      flex: 1;
+      text-align: left;
+    }
+    .admin-header-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.88;
+      letter-spacing: 0.02em;
+      margin-bottom: 1px;
     }
     .btn-header-pill {
-      background: rgba(255,255,255,0.24);
-      border: 1.5px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.38);
       color: #fff;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 12px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 99px;
       font-size: 0.78rem;
-      font-weight: 800;
+      font-weight: 700;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -147,54 +187,89 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .btn-header-pill:active { transform: scale(0.97); }
 
-    /* CONTAINER MOBILE-FIRST SEM MARGEM NEGATIVA (ZERO SOBREPOSIÇÃO DE CAIXAS) */
+    /* CONTAINER MOBILE-FIRST COM RESPIRO EQUILIBRADO */
     .container {
       max-width: 520px;
       width: 100%;
-      margin: 16px auto 0;
-      padding: 0 14px;
+      margin: 14px auto 0;
+      padding: 0 16px;
     }
 
-    /* PAINEL DE INDICADORES MOBILE-FIRST (1 DESTAQUE + 2 AMPLOS) */
+    /* SEGMENTED CONTROL ESTILO APP NATIVO (IOS / MATERIAL 3) */
+    .seg-control {
+      display: flex;
+      background: rgba(31, 18, 25, 0.06);
+      padding: 4px;
+      border-radius: 15px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* PAINEL DE INDICADORES MOBILE COMPACTO E HARMÔNICO */
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .kpi-box {
       background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 14px 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
       text-align: left;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     .kpi-box.kpi-featured {
       grid-column: 1 / -1;
-      background: linear-gradient(135deg, #ffffff 0%, var(--primary-soft) 100%);
-      border-color: var(--primary);
-      padding: 16px 18px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
     }
-    .kpi-val { font-family: 'Outfit', sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
-    .kpi-box.kpi-featured .kpi-val { font-size: 1.75rem; }
-    .kpi-lbl { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+    .kpi-val { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 800; line-height: 1.15; color: var(--text-main); }
+    .kpi-box.kpi-featured .kpi-val { font-size: 1.6rem; }
+    .kpi-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); margin-top: 2px; }
 
-    /* CARTÕES ESPAÇOSOS SEM "CAIXA DENTRO DE CAIXA" */
+    /* CARTÕES LIMPOS SEM POLUIÇÃO DE BORDAS */
     .card-panel {
       background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 24px;
-      padding: 20px 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
     }
 
     .section-head {
@@ -205,7 +280,7 @@
       margin-bottom: 14px;
     }
     .section-title {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--text-main);
       display: flex;
@@ -213,23 +288,23 @@
       gap: 8px;
     }
 
-    /* CAMPOS DE FORMULÁRIO MOBILE-FIRST (1 COLUNA LARGA E CONFORTÁVEL) */
+    /* CAMPOS DE FORMULÁRIO MOBILE-FIRST CONFORTÁVEIS */
     .field { margin-bottom: 14px; text-align: left; width: 100%; min-width: 0; max-width: 100%; }
-    .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main); }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main); }
     .inp {
       width: 100%;
       min-width: 0;
       max-width: 100%;
       min-height: 48px;
       padding: 12px 14px;
-      border-radius: 15px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-app);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
       font-size: 16px;
       font-family: inherit;
       color: var(--text-main);
       outline: none;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
     .inp:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px var(--primary-soft); }
 
@@ -245,7 +320,7 @@
       gap: 0;
       width: 100%;
     }
-    @media (min-width: 500px) {
+    @media (min-width: 480px) {
       .form-row-2 {
         grid-template-columns: 1fr 1fr;
         gap: 12px;
@@ -254,92 +329,96 @@
 
     .btn-main {
       width: 100%;
-      height: 50px;
+      min-height: 50px;
       border: none;
-      border-radius: 16px;
+      border-radius: 15px;
       background: var(--gradient);
       color: #fff;
       font-family: 'Outfit', sans-serif;
       font-size: 0.94rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 20px var(--primary-glow);
-      padding: 0 16px;
-      white-space: nowrap;
+      box-shadow: 0 6px 18px var(--primary-glow);
+      padding: 12px 16px;
+      line-height: 1.2;
+      text-align: center;
     }
-    .btn-main:active { transform: scale(0.99); }
+    .btn-main:active { transform: scale(0.985); }
 
-    /* CARDS DE AGENDAMENTO, SERVIÇO E CLIENTE AMPLOS */
+    /* CARDS DE AGENDAMENTO, SERVIÇO E CLIENTE AMPLOS E LEVES */
     .booking-item {
       background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
     }
     .booking-item.pix-warn {
-      background: #fffbeb;
-      border: 2px solid #f59e0b;
+      background: #fffdf5;
+      border: 1.5px solid #f59e0b;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 99px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       text-transform: uppercase;
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
-    .b-warn { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .b-warn { background: #fef3c7; color: #b45309; }
     .b-ok { background: #d1fae5; color: #065f46; }
     .b-local { background: #e0e7ff; color: #3730a3; }
     .b-cancel { background: #fee2e2; color: #991b1b; }
 
-    .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-sm {
-      flex: 1 1 calc(50% - 8px);
-      height: 44px;
-      border-radius: 13px;
+      flex: 1 1 calc(50% - 6px);
+      min-height: 44px;
+      border-radius: 12px;
       border: none;
-      font-weight: 800;
-      font-size: 0.82rem;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       text-decoration: none;
-      padding: 0 12px;
-      white-space: nowrap;
+      padding: 8px 12px;
+      line-height: 1.2;
+      text-align: center;
     }
+    .btn-sm:active { transform: scale(0.98); }
 
     /* PÍLULAS DESLIZANTES COM TOUCH NATIVO */
     .filter-pills {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 2px 2px 10px;
-      margin-bottom: 12px;
+      padding: 2px 2px 8px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
     .filter-pills::-webkit-scrollbar { display: none; }
     .f-pill {
-      min-height: 40px;
-      padding: 8px 15px;
+      min-height: 36px;
+      padding: 6px 14px;
       border-radius: 99px;
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       background: #ffffff;
-      font-size: 0.8rem;
-      font-weight: 800;
+      font-size: 0.78rem;
+      font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
       white-space: nowrap;
@@ -352,8 +431,8 @@
     .f-pill.active {
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px var(--primary-glow);
+      border-color: transparent;
+      box-shadow: 0 3px 10px var(--primary-glow);
     }
 
     /* GRADE DE DIAS DA SEMANA CONFORTÁVEL NO CELULAR */
@@ -367,12 +446,12 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--bg-app);
-      border: 1.5px solid var(--border);
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 13px;
-      font-size: 0.86rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -384,22 +463,22 @@
       flex-shrink: 0;
     }
 
-    /* BARRA INFERIOR ESTILO APP NATIVO */
+    /* BARRA INFERIOR ESTILO MATERIAL 3 / IOS NATIVO */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: calc(76px + env(safe-area-inset-bottom, 0px));
-      padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
-      background: rgba(255,255,255,0.98);
-      backdrop-filter: blur(16px);
-      border-top: 1.5px solid var(--border);
+      height: calc(74px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 6px max(10px, env(safe-area-inset-bottom, 10px));
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
       align-items: center;
       z-index: 999;
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.05);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
     }
     .nav-btn {
       flex: 1;
@@ -410,27 +489,38 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .nav-btn i { font-size: 1.22rem; }
-    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn i {
+      font-size: 1.1rem;
+      width: 48px;
+      height: 28px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-btn.active { color: var(--primary-dark); font-weight: 800; }
+    .nav-btn.active i { background: var(--primary-soft); color: var(--primary); }
 
     /* GAVETA DE OPÇÕES AVANÇADAS */
     .adv-details {
       background: #ffffff;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
       padding: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
     }
     .adv-details summary {
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      color: #475569;
+      color: var(--text-muted);
       cursor: pointer;
       list-style: none;
       display: flex;
@@ -440,24 +530,27 @@
     }
     .adv-details summary::-webkit-details-marker { display: none; }
 
+    /* SNACKBAR FLUTUANTE INFERIOR (NUNCA TAMPA O TOPO OU A CÂMERA) */
     .toast {
       position: fixed;
-      top: 18px;
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
-      background: #18181b;
+      background: rgba(24, 24, 27, 0.94);
+      backdrop-filter: blur(10px);
       color: #fff;
-      padding: 12px 20px;
-      border-radius: 99px;
-      font-size: 0.85rem;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 0.84rem;
       font-weight: 700;
       z-index: 100000;
       display: none;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
-      max-width: 92vw;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+      max-width: calc(100vw - 32px);
       text-align: center;
+      line-height: 1.35;
     }
 
     /* Fotos múltiplas por serviço */
@@ -800,24 +893,22 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- CABEÇALHO MOBILE ENXUTO (SEM BOTÕES AMONTOADOS)                        -->
+  <!-- CABEÇALHO MOBILE ENXUTO E HARMÔNICO                                    -->
   <!-- ===================================================================== -->
   <header class="admin-header">
     <div class="admin-header-row">
-      <div class="admin-header-top">
-        <span style="font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; background:rgba(255,255,255,0.2); padding:4px 9px; border-radius:99px; white-space:nowrap;">
-          💅 Meu Studio
-        </span>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button type="button" onclick="shareClientLinkNative()" class="btn-header-pill" style="background:#25d366; border-color:#86efac; color:#fff; height:34px; padding:0 10px; font-size:0.76rem;" title="Compartilhar Link das Clientes">
-            <i class="fa-solid fa-share-nodes" style="font-size:0.85rem;"></i> Compartilhar Link
-          </button>
-          <button type="button" onclick="copyClientLink()" class="btn-header-pill" title="Copiar Link das Clientes" style="height:34px; padding:0 10px;">
-            <i class="fa-regular fa-copy"></i>
-          </button>
-        </div>
+      <div class="admin-header-brand">
+        <div class="admin-header-sub">Painel do Studio</div>
+        <h1 id="hdrStudioName" style="font-size:1.22rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0;">Carregando Studio...</h1>
       </div>
-      <h1 id="hdrStudioName" style="font-size:1.32rem; font-weight:800; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; margin:0;">Carregando Studio...</h1>
+      <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+        <button type="button" onclick="shareClientLinkNative()" class="btn-header-pill" title="Compartilhar Link das Clientes">
+          <i class="fa-solid fa-share-nodes" style="font-size:0.82rem;"></i> <span>Link</span>
+        </button>
+        <button type="button" onclick="copyClientLink()" class="btn-header-pill" title="Copiar Link das Clientes" style="padding:0 11px;">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -932,10 +1023,10 @@
         </div>
       </div>
 
-      <!-- Alternador Lista vs Agenda do Dia -->
-      <div id="agendaModeBar" class="filter-pills" style="margin-bottom:10px;">
-        <button type="button" class="f-pill active" onclick="setAgendaMode('LISTA', this)">📋 Lista</button>
-        <button type="button" class="f-pill" onclick="setAgendaMode('DIA', this)">📅 Agenda do Dia</button>
+      <!-- Alternador Lista vs Agenda do Dia (Segmented Control nativo) -->
+      <div id="agendaModeBar" class="seg-control">
+        <button type="button" class="seg-btn active" onclick="setAgendaMode('LISTA', this)"><i class="fa-solid fa-list-ul"></i> Lista</button>
+        <button type="button" class="seg-btn" onclick="setAgendaMode('DIA', this)"><i class="fa-regular fa-calendar"></i> Agenda do Dia</button>
       </div>
 
       <!-- VISÃO: AGENDA DO DIA (TIMELINE INTERATIVA) -->
@@ -1095,12 +1186,18 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ABA 4: OPÇÕES (CONTA GOOGLE EM 1º LUGAR, BUROCRACIA EM AVANÇADAS)    -->
+    <!-- ABA 4: OPÇÕES (SUB-ABAS MOBILE LIMPAS: STUDIO | HORÁRIOS | PIX)      -->
     <!-- =================================================================== -->
     <section id="tabConfig" class="hidden">
+      <div id="configSubNav" class="seg-control">
+        <button type="button" class="seg-btn active" data-cfg-tab="all" onclick="setConfigSubtab('all', this)">Tudo</button>
+        <button type="button" class="seg-btn" data-cfg-tab="horarios" onclick="setConfigSubtab('horarios', this)">⏰ Horários</button>
+        <button type="button" class="seg-btn" data-cfg-tab="studio" onclick="setConfigSubtab('studio', this)">🏪 Studio</button>
+        <button type="button" class="seg-btn" data-cfg-tab="pix" onclick="setConfigSubtab('pix', this)">💸 Pix &amp; Conta</button>
+      </div>
 
       <!-- 1. CONECTAR CONTA GOOGLE & AGENDA (A MELHOR OPÇÃO, EM 1º LUGAR) -->
-      <div class="card-panel" style="border:2px solid #93c5fd; background:linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);">
+      <div class="card-panel cfg-group-pix" style="border:1px solid #bfdbfe; background:linear-gradient(180deg, #f5f9ff 0%, #ffffff 100%);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:10px;">
             <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0;"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
@@ -1137,7 +1234,7 @@
       </div>
 
       <!-- 2. IDENTIDADE DO STUDIO & APARÊNCIA -->
-      <div class="card-panel">
+      <div class="card-panel cfg-group-studio">
         <h2 class="section-title" style="margin-bottom:14px;"><i class="fa-solid fa-store" style="color:var(--primary)"></i> Dados do Meu Studio</h2>
         <div class="field">
           <label>Nome do Studio</label>
@@ -1177,7 +1274,7 @@
       </div>
 
       <!-- 3. CHAVE PIX & RECEBIMENTO -->
-      <div class="card-panel">
+      <div class="card-panel cfg-group-pix">
         <h2 class="section-title" style="margin-bottom:14px;"><i class="fa-brands fa-pix" style="color:var(--primary)"></i> Recebimento via Pix</h2>
         <div class="field">
           <label>Sua Chave Pix (Celular, CPF, E-mail ou Aleatória)</label>
@@ -1198,7 +1295,7 @@
       </div>
 
       <!-- 4. HORÁRIOS POR DIA DA SEMANA (FLEXÍVEL) -->
-      <div class="card-panel" id="weeklyScheduleCard">
+      <div class="card-panel cfg-group-horarios" id="weeklyScheduleCard">
         <div class="section-head" style="margin-bottom:8px;">
           <h2 class="section-title"><i class="fa-regular fa-clock" style="color:var(--primary)"></i> Horários por Dia da Semana</h2>
         </div>
@@ -1271,7 +1368,7 @@
       </div>
 
       <!-- 4.5 DATAS ESPECIAIS (FERIADOS, FOLGAS, HORÁRIO REDUZIDO OU DIA EXTRA) -->
-      <div class="card-panel" id="specialDaysCard">
+      <div class="card-panel cfg-group-horarios" id="specialDaysCard">
         <h2 class="section-title" style="margin-bottom:6px;"><i class="fa-solid fa-calendar-day" style="color:var(--primary)"></i> Datas Especiais & Folgas</h2>
         <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px; line-height:1.45;">
           Feche um feriado, faça meio período ou <strong>abra um dia normalmente fechado</strong> (ex.: domingo antes do Natal).
@@ -1313,10 +1410,10 @@
         <div id="specialDaysList"></div>
       </div>
 
-      <!-- 5. OPÇÕES AVANÇADAS E SINCRONIZAÇÃO MANUAL (RECOLHIDO POR PADRÃO) -->
-      <details class="adv-details" id="advOptionsDetails">
+      <!-- 5. OPÇÕES AVANÇADAS E SEGURANÇA (RECOLHIDO POR PADRÃO) -->
+      <details class="adv-details cfg-group-pix" id="advOptionsDetails">
         <summary>
-          <span style="white-space:nowrap;"><i class="fa-solid fa-screwdriver-wrench" style="color:#64748b; margin-right:6px;"></i> Opções Avançadas e Planilha</span>
+          <span style="white-space:nowrap;"><i class="fa-solid fa-screwdriver-wrench" style="color:#64748b; margin-right:6px;"></i> Opções Avançadas &amp; Segurança</span>
           <i class="fa-solid fa-chevron-down" style="font-size:0.8rem; color:#64748b;"></i>
         </summary>
 
@@ -3721,7 +3818,7 @@
 
     function setAgendaMode(mode, btn) {
       agendaMode = mode;
-      document.querySelectorAll('#agendaModeBar .f-pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#agendaModeBar .seg-btn, #agendaModeBar .f-pill').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.getElementById('dayView').classList.toggle('hidden', mode !== 'DIA');
       document.getElementById('listView').classList.toggle('hidden', mode === 'DIA');
@@ -3730,6 +3827,17 @@
         renderDayStrip();
         loadDayView();
       }
+    }
+
+    function setConfigSubtab(subtab, btn) {
+      document.querySelectorAll('#configSubNav .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const groups = ['studio', 'horarios', 'pix'];
+      groups.forEach((g) => {
+        document.querySelectorAll('#tabConfig .cfg-group-' + g).forEach((el) => {
+          el.classList.toggle('hidden', subtab !== 'all' && subtab !== g);
+        });
+      });
     }
 
     function scheduleDayReload() {
